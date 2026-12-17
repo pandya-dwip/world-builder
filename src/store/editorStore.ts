@@ -2,13 +2,19 @@ import { create } from 'zustand';
 import { ASSET_MAP, getAssetById } from '../data/assetCatalog';
 import {
   createInitialWorld,
+  paintTerrainBrush,
   validatePlacement,
 } from '../engine/worldModel';
+import type { SavedWorldSummary } from '../persistence/indexedDbStorage';
 import type {
   AssetCategory,
   BuildingRotation,
   EditorTool,
   PlacementMode,
+  TerrainBrushSize,
+  TerrainPaintMode,
+  TerrainType,
+  WorldChunk,
   WorldData,
   WorldObject,
   WorldPosition,
@@ -16,8 +22,22 @@ import type {
 
 const MAX_HISTORY = 50;
 
+export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
+
+export interface HistorySnapshot {
+  objects: WorldObject[];
+  chunks: Record<string, WorldChunk>;
+}
+
+interface PendingTerrainStroke {
+  snapshot: HistorySnapshot;
+  changed: boolean;
+}
+
 export interface EditorState {
   world: WorldData;
+  worldRevision: number;
+  worldLoadToken: number;
   activeTool: EditorTool;
   selectedCategory: AssetCategory;
   selectedAssetId: string | null;
@@ -31,10 +51,26 @@ export interface EditorState {
   searchQuery: string;
   zoom: number;
   settingsOpen: boolean;
+  worldManagerOpen: boolean;
   lastError: string | null;
 
-  historyPast: WorldObject[][];
-  historyFuture: WorldObject[][];
+  // Persistence UI state (Milestone 02B)
+  saveStatus: SaveStatus;
+  lastSavedAt: number | null;
+  saveError: string | null;
+  recoveryMessage: string | null;
+  storageAvailable: boolean;
+  savedWorlds: SavedWorldSummary[];
+  isHydratingWorld: boolean;
+
+  // Terrain tool state (Milestone 02A)
+  selectedTerrain: TerrainType;
+  terrainBrushSize: TerrainBrushSize;
+  terrainPaintMode: TerrainPaintMode;
+  pendingTerrainStroke: PendingTerrainStroke | null;
+
+  historyPast: HistorySnapshot[];
+  historyFuture: HistorySnapshot[];
 
   // Camera action bridge (registered by Phaser scene)
   cameraActions: {
@@ -58,8 +94,38 @@ export interface EditorState {
   setSearchQuery: (query: string) => void;
   setZoom: (zoom: number) => void;
   setSettingsOpen: (open: boolean) => void;
+  setWorldManagerOpen: (open: boolean) => void;
   setWorldName: (name: string) => void;
   clearError: () => void;
+  clearRecoveryMessage: () => void;
+
+  // Persistence state setters
+  setPersistenceMeta: (meta: Partial<Pick<
+    EditorState,
+    | 'saveStatus'
+    | 'lastSavedAt'
+    | 'saveError'
+    | 'recoveryMessage'
+    | 'storageAvailable'
+    | 'savedWorlds'
+    | 'isHydratingWorld'
+  >>) => void;
+
+  hydrateWorld: (
+    world: WorldData,
+    options?: {
+      recoveryMessage?: string | null;
+      markSavedAt?: number | null;
+    }
+  ) => void;
+
+  // Terrain actions (Milestone 02A)
+  setSelectedTerrain: (terrain: TerrainType) => void;
+  setTerrainBrushSize: (size: TerrainBrushSize) => void;
+  setTerrainPaintMode: (mode: TerrainPaintMode) => void;
+  beginTerrainStroke: () => void;
+  applyTerrainBrushAt: (anchorGx: number, anchorGy: number) => number;
+  endTerrainStroke: () => void;
 
   placeObject: (
     assetId: string,
@@ -83,18 +149,36 @@ export interface EditorState {
   resetStoreForTesting: () => void;
 }
 
-function createId(): string {
+function createId(prefix = 'obj'): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return `obj_${crypto.randomUUID().slice(0, 8)}`;
+    return `${prefix}_${crypto.randomUUID().slice(0, 8)}`;
   }
-  return `obj_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
-function pushHistory(
-  past: WorldObject[][],
-  currentObjects: WorldObject[]
-): WorldObject[][] {
-  const next = [...past, currentObjects.map((o) => ({ ...o, position: { ...o.position } }))];
+function cloneChunks(chunks: Record<string, WorldChunk>): Record<string, WorldChunk> {
+  const cloned: Record<string, WorldChunk> = {};
+  for (const [key, chunk] of Object.entries(chunks)) {
+    cloned[key] = {
+      ...chunk,
+      tiles: [...chunk.tiles],
+    };
+  }
+  return cloned;
+}
+
+function createSnapshot(world: WorldData): HistorySnapshot {
+  return {
+    objects: world.objects.map((o) => ({ ...o, position: { ...o.position } })),
+    chunks: cloneChunks(world.chunks),
+  };
+}
+
+function pushSnapshot(
+  past: HistorySnapshot[],
+  snapshot: HistorySnapshot
+): HistorySnapshot[] {
+  const next = [...past, snapshot];
   if (next.length > MAX_HISTORY) {
     return next.slice(next.length - MAX_HISTORY);
   }
@@ -110,6 +194,8 @@ const nextRotationMap: Record<BuildingRotation, BuildingRotation> = {
 
 export const useEditorStore = create<EditorState>((set, get) => ({
   world: createInitialWorld('My First Village'),
+  worldRevision: 0,
+  worldLoadToken: 0,
   activeTool: 'select',
   selectedCategory: 'residential',
   selectedAssetId: 'house_001',
@@ -123,20 +209,40 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   searchQuery: '',
   zoom: 1,
   settingsOpen: false,
+  worldManagerOpen: false,
   lastError: null,
+
+  saveStatus: 'idle',
+  lastSavedAt: null,
+  saveError: null,
+  recoveryMessage: null,
+  storageAvailable: true,
+  savedWorlds: [],
+  isHydratingWorld: false,
+
+  selectedTerrain: 'dirt',
+  terrainBrushSize: 1,
+  terrainPaintMode: 'paint',
+  pendingTerrainStroke: null,
+
   historyPast: [],
   historyFuture: [],
   cameraActions: null,
 
   registerCameraActions: (actions) => set({ cameraActions: actions }),
 
-  setActiveTool: (tool) =>
-    set((state) => ({
+  setActiveTool: (tool) => {
+    const state = get();
+    if (state.pendingTerrainStroke) {
+      state.endTerrainStroke();
+    }
+    set((curr) => ({
       activeTool: tool,
       movingObjectId: null,
-      selectedObjectId: tool === 'select' ? state.selectedObjectId : null,
+      selectedObjectId: tool === 'select' ? curr.selectedObjectId : null,
       lastError: null,
-    })),
+    }));
+  },
 
   setSelectedCategory: (category) => set({ selectedCategory: category }),
 
@@ -198,11 +304,120 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setSearchQuery: (query) => set({ searchQuery: query }),
   setZoom: (zoom) => set({ zoom }),
   setSettingsOpen: (open) => set({ settingsOpen: open }),
+  setWorldManagerOpen: (open) => set({ worldManagerOpen: open }),
+
   setWorldName: (name) =>
-    set((state) => ({
-      world: { ...state.world, name: name.trim() || 'My First Village' },
-    })),
+    set((state) => {
+      const trimmed = name.trim() || 'My First Village';
+      if (trimmed === state.world.name) return {};
+      return {
+        world: { ...state.world, name: trimmed },
+        worldRevision: state.worldRevision + 1,
+      };
+    }),
+
   clearError: () => set({ lastError: null }),
+  clearRecoveryMessage: () => set({ recoveryMessage: null }),
+
+  setPersistenceMeta: (meta) => set(meta),
+
+  hydrateWorld: (world, options) =>
+    set((state) => ({
+      world,
+      worldLoadToken: state.worldLoadToken + 1,
+      selectedObjectId: null,
+      movingObjectId: null,
+      pendingTerrainStroke: null,
+      historyPast: [],
+      historyFuture: [],
+      lastError: null,
+      recoveryMessage: options?.recoveryMessage ?? null,
+      ...(options?.markSavedAt !== undefined
+        ? {
+            saveStatus: 'saved' as const,
+            lastSavedAt: options.markSavedAt,
+            saveError: null,
+          }
+        : {}),
+    })),
+
+  setSelectedTerrain: (terrain) =>
+    set({
+      selectedTerrain: terrain,
+      terrainPaintMode: 'paint',
+      lastError: null,
+    }),
+
+  setTerrainBrushSize: (size) => set({ terrainBrushSize: size }),
+
+  setTerrainPaintMode: (mode) => set({ terrainPaintMode: mode }),
+
+  beginTerrainStroke: () => {
+    const state = get();
+    set({
+      pendingTerrainStroke: {
+        snapshot: createSnapshot(state.world),
+        changed: false,
+      },
+    });
+  },
+
+  applyTerrainBrushAt: (anchorGx, anchorGy) => {
+    const state = get();
+    const targetTerrain: TerrainType =
+      state.terrainPaintMode === 'erase' ? 'grass' : state.selectedTerrain;
+
+    const result = paintTerrainBrush(
+      state.world,
+      anchorGx,
+      anchorGy,
+      state.terrainBrushSize,
+      targetTerrain
+    );
+
+    if (result.changedCount === 0) {
+      return 0;
+    }
+
+    if (state.pendingTerrainStroke) {
+      set({
+        world: result.world,
+        pendingTerrainStroke: {
+          ...state.pendingTerrainStroke,
+          changed: true,
+        },
+        lastError: null,
+      });
+    } else {
+      // Single-shot brush paint outside an explicit begin/end stroke commits immediately
+      set({
+        world: result.world,
+        worldRevision: state.worldRevision + 1,
+        historyPast: pushSnapshot(state.historyPast, createSnapshot(state.world)),
+        historyFuture: [],
+        lastError: null,
+      });
+    }
+
+    return result.changedCount;
+  },
+
+  endTerrainStroke: () => {
+    const state = get();
+    const pending = state.pendingTerrainStroke;
+    if (!pending) return;
+
+    if (pending.changed) {
+      set({
+        pendingTerrainStroke: null,
+        worldRevision: state.worldRevision + 1,
+        historyPast: pushSnapshot(state.historyPast, pending.snapshot),
+        historyFuture: [],
+      });
+    } else {
+      set({ pendingTerrainStroke: null });
+    }
+  },
 
   placeObject: (assetId, position, rotation, placementMode) => {
     const state = get();
@@ -227,7 +442,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
 
     const newObject: WorldObject = {
-      id: createId(),
+      id: createId('obj'),
       assetId,
       position: { ...position },
       placementMode,
@@ -235,12 +450,14 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       createdAt: Date.now(),
     };
 
+    const snapshot = createSnapshot(state.world);
     set({
       world: {
         ...state.world,
         objects: [...state.world.objects, newObject],
       },
-      historyPast: pushHistory(state.historyPast, state.world.objects),
+      worldRevision: state.worldRevision + 1,
+      historyPast: pushSnapshot(state.historyPast, snapshot),
       historyFuture: [],
       lastError: null,
     });
@@ -274,6 +491,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       return false;
     }
 
+    const snapshot = createSnapshot(state.world);
     const nextObjects = state.world.objects.map((obj) =>
       obj.id === objectId
         ? {
@@ -287,8 +505,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
     set({
       world: { ...state.world, objects: nextObjects },
+      worldRevision: state.worldRevision + 1,
       movingObjectId: null,
-      historyPast: pushHistory(state.historyPast, state.world.objects),
+      historyPast: pushSnapshot(state.historyPast, snapshot),
       historyFuture: [],
       lastError: null,
     });
@@ -320,14 +539,16 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       return false;
     }
 
+    const snapshot = createSnapshot(state.world);
     const nextObjects = state.world.objects.map((obj) =>
       obj.id === existing.id ? { ...obj, rotation: nextRotation } : obj
     );
 
     set({
       world: { ...state.world, objects: nextObjects },
+      worldRevision: state.worldRevision + 1,
       previewRotation: nextRotation,
-      historyPast: pushHistory(state.historyPast, state.world.objects),
+      historyPast: pushSnapshot(state.historyPast, snapshot),
       historyFuture: [],
       lastError: null,
     });
@@ -339,12 +560,14 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const exists = state.world.objects.some((o) => o.id === objectId);
     if (!exists) return false;
 
+    const snapshot = createSnapshot(state.world);
     const nextObjects = state.world.objects.filter((o) => o.id !== objectId);
     set({
       world: { ...state.world, objects: nextObjects },
+      worldRevision: state.worldRevision + 1,
       selectedObjectId: state.selectedObjectId === objectId ? null : state.selectedObjectId,
       movingObjectId: state.movingObjectId === objectId ? null : state.movingObjectId,
-      historyPast: pushHistory(state.historyPast, state.world.objects),
+      historyPast: pushSnapshot(state.historyPast, snapshot),
       historyFuture: [],
       lastError: null,
     });
@@ -356,13 +579,27 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       if (state.historyPast.length === 0) return {};
       const previous = state.historyPast[state.historyPast.length - 1]!;
       const nextPast = state.historyPast.slice(0, -1);
-      const nextFuture = [
-        state.world.objects.map((o) => ({ ...o, position: { ...o.position } })),
-        ...state.historyFuture,
-      ];
-      const stillHasSelected = previous.some((o) => o.id === state.selectedObjectId);
+      const nextFuture = [createSnapshot(state.world), ...state.historyFuture];
+      const stillHasSelected = previous.objects.some((o) => o.id === state.selectedObjectId);
+
+      // Bump revision on chunks whose tiles changed so renderer repaints only affected chunks
+      const restoredChunks: Record<string, WorldChunk> = {};
+      for (const [key, prevChunk] of Object.entries(previous.chunks)) {
+        const currentChunk = state.world.chunks[key];
+        const changed = currentChunk !== prevChunk && currentChunk?.tiles !== prevChunk.tiles;
+        restoredChunks[key] = changed
+          ? { ...prevChunk, revision: (currentChunk?.revision ?? prevChunk.revision) + 1 }
+          : prevChunk;
+      }
+
       return {
-        world: { ...state.world, objects: previous },
+        world: {
+          ...state.world,
+          objects: previous.objects,
+          chunks: restoredChunks,
+        },
+        worldRevision: state.worldRevision + 1,
+        pendingTerrainStroke: null,
         historyPast: nextPast,
         historyFuture: nextFuture,
         selectedObjectId: stillHasSelected ? state.selectedObjectId : null,
@@ -376,10 +613,26 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       if (state.historyFuture.length === 0) return {};
       const next = state.historyFuture[0]!;
       const nextFuture = state.historyFuture.slice(1);
-      const nextPast = pushHistory(state.historyPast, state.world.objects);
-      const stillHasSelected = next.some((o) => o.id === state.selectedObjectId);
+      const nextPast = pushSnapshot(state.historyPast, createSnapshot(state.world));
+      const stillHasSelected = next.objects.some((o) => o.id === state.selectedObjectId);
+
+      const restoredChunks: Record<string, WorldChunk> = {};
+      for (const [key, nextChunk] of Object.entries(next.chunks)) {
+        const currentChunk = state.world.chunks[key];
+        const changed = currentChunk !== nextChunk && currentChunk?.tiles !== nextChunk.tiles;
+        restoredChunks[key] = changed
+          ? { ...nextChunk, revision: (currentChunk?.revision ?? nextChunk.revision) + 1 }
+          : nextChunk;
+      }
+
       return {
-        world: { ...state.world, objects: next },
+        world: {
+          ...state.world,
+          objects: next.objects,
+          chunks: restoredChunks,
+        },
+        worldRevision: state.worldRevision + 1,
+        pendingTerrainStroke: null,
         historyPast: nextPast,
         historyFuture: nextFuture,
         selectedObjectId: stillHasSelected ? state.selectedObjectId : null,
@@ -391,6 +644,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   resetStoreForTesting: () =>
     set({
       world: createInitialWorld('My First Village'),
+      worldRevision: 0,
+      worldLoadToken: 0,
       activeTool: 'select',
       selectedCategory: 'residential',
       selectedAssetId: 'house_001',
@@ -404,7 +659,19 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       searchQuery: '',
       zoom: 1,
       settingsOpen: false,
+      worldManagerOpen: false,
       lastError: null,
+      saveStatus: 'idle',
+      lastSavedAt: null,
+      saveError: null,
+      recoveryMessage: null,
+      storageAvailable: true,
+      savedWorlds: [],
+      isHydratingWorld: false,
+      selectedTerrain: 'dirt',
+      terrainBrushSize: 1,
+      terrainPaintMode: 'paint',
+      pendingTerrainStroke: null,
       historyPast: [],
       historyFuture: [],
     }),

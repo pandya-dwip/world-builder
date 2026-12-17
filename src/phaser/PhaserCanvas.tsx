@@ -49,7 +49,7 @@ export const PhaserCanvas: React.FC = () => {
   const cursorClass =
     activeTool === 'move'
       ? 'cursor-grab active:cursor-grabbing'
-      : activeTool === 'build' || movingObjectId
+      : activeTool === 'build' || activeTool === 'terrain' || movingObjectId
         ? 'cursor-cell'
         : activeTool === 'erase'
           ? 'cursor-crosshair'

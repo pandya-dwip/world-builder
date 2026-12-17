@@ -18,6 +18,11 @@ import {
   isTileInWorld,
   validatePlacement,
 } from '../engine/worldModel';
+import {
+  getBrushAnchorFromWorld,
+  getBrushCells,
+  TERRAIN_DEFINITIONS,
+} from '../engine/terrainSystem';
 import { useEditorStore } from '../store/editorStore';
 import type {
   AssetDefinition,
@@ -71,6 +76,8 @@ export class WorldScene extends Phaser.Scene {
   private hoveredWorldPoint: { x: number; y: number } | null = null;
   private hoveredObjectId: string | null = null;
   private lastAnimatedObjectId: string | null = null;
+  private isPaintingTerrain = false;
+  private lastTerrainAnchorKey: string | null = null;
 
   constructor() {
     super({ key: 'WorldScene' });
@@ -122,6 +129,7 @@ export class WorldScene extends Phaser.Scene {
     // 7. Store subscription (only react to relevant changes, never recreate sprites unnecessarily)
     let prevObjects = state.world.objects;
     let prevChunks = state.world.chunks;
+    let prevLoadToken = state.worldLoadToken;
     let prevSelectedId = state.selectedObjectId;
     let prevMovingId = state.movingObjectId;
     let prevTool = state.activeTool;
@@ -129,8 +137,28 @@ export class WorldScene extends Phaser.Scene {
     let prevPlacementMode = state.placementMode;
     let prevRotation = state.previewRotation;
     let prevAlwaysShowGrid = state.alwaysShowGrid;
+    let prevTerrain = state.selectedTerrain;
+    let prevBrushSize = state.terrainBrushSize;
+    let prevTerrainMode = state.terrainPaintMode;
 
     this.unsubscribeStore = useEditorStore.subscribe((next) => {
+      if (next.worldLoadToken !== prevLoadToken) {
+        prevLoadToken = next.worldLoadToken;
+        prevChunks = next.world.chunks;
+        prevObjects = next.world.objects;
+        this.lastAnimatedObjectId = null;
+        this.dragMoveCandidate = null;
+        this.isPaintingTerrain = false;
+        this.lastTerrainAnchorKey = null;
+        this.hoveredObjectId = null;
+        this.drawWorldSkirt(next.world.config);
+        this.configureCamera(next.world.config);
+        this.terrainRenderer?.syncWorld(next.world);
+        this.syncObjects(next.world.objects);
+        this.refreshOverlays();
+        return;
+      }
+
       if (next.world.chunks !== prevChunks) {
         prevChunks = next.world.chunks;
         this.terrainRenderer?.syncWorld(next.world);
@@ -149,6 +177,9 @@ export class WorldScene extends Phaser.Scene {
         next.placementMode !== prevPlacementMode ||
         next.previewRotation !== prevRotation ||
         next.alwaysShowGrid !== prevAlwaysShowGrid ||
+        next.selectedTerrain !== prevTerrain ||
+        next.terrainBrushSize !== prevBrushSize ||
+        next.terrainPaintMode !== prevTerrainMode ||
         next.world.objects !== prevObjects
       ) {
         prevSelectedId = next.selectedObjectId;
@@ -158,6 +189,9 @@ export class WorldScene extends Phaser.Scene {
         prevPlacementMode = next.placementMode;
         prevRotation = next.previewRotation;
         prevAlwaysShowGrid = next.alwaysShowGrid;
+        prevTerrain = next.selectedTerrain;
+        prevBrushSize = next.terrainBrushSize;
+        prevTerrainMode = next.terrainPaintMode;
         this.refreshOverlays();
       }
     });
@@ -174,6 +208,10 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private cleanup(): void {
+    this.isPaintingTerrain = false;
+    this.lastTerrainAnchorKey = null;
+    useEditorStore.getState().endTerrainStroke();
+
     this.unsubscribeStore?.();
     this.unsubscribeStore = null;
 
@@ -355,6 +393,15 @@ export class WorldScene extends Phaser.Scene {
       const worldPt = this.getPointerWorld(pointer);
       this.hoveredWorldPoint = worldPt;
 
+      if (store.activeTool === 'terrain') {
+        this.isPaintingTerrain = true;
+        this.lastTerrainAnchorKey = null;
+        store.beginTerrainStroke();
+        this.paintTerrainAtWorldPoint(worldPt);
+        this.refreshOverlays();
+        return;
+      }
+
       if (store.activeTool === 'build') {
         this.handleBuildClick(worldPt);
         return;
@@ -408,14 +455,35 @@ export class WorldScene extends Phaser.Scene {
       const worldPt = this.getPointerWorld(pointer);
       this.hoveredWorldPoint = worldPt;
 
-      const hit = this.hitTestObject(worldPt);
-      this.hoveredObjectId = hit?.id ?? null;
+      const store = useEditorStore.getState();
+      if (this.isPaintingTerrain) {
+        if (pointer.leftButtonDown() && store.activeTool === 'terrain') {
+          this.paintTerrainAtWorldPoint(worldPt);
+        } else {
+          this.isPaintingTerrain = false;
+          this.lastTerrainAnchorKey = null;
+          store.endTerrainStroke();
+        }
+      }
+
+      if (store.activeTool !== 'terrain') {
+        const hit = this.hitTestObject(worldPt);
+        this.hoveredObjectId = hit?.id ?? null;
+      } else {
+        this.hoveredObjectId = null;
+      }
 
       this.refreshOverlays();
     });
 
     this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
       this.dragMoveCandidate = null;
+
+      if (this.isPaintingTerrain) {
+        this.isPaintingTerrain = false;
+        this.lastTerrainAnchorKey = null;
+        useEditorStore.getState().endTerrainStroke();
+      }
 
       if (this.isPanning) {
         this.isPanning = false;
@@ -581,6 +649,21 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
+  private paintTerrainAtWorldPoint(worldPt: { x: number; y: number }): void {
+    const store = useEditorStore.getState();
+    const anchor = getBrushAnchorFromWorld(
+      worldPt,
+      store.terrainBrushSize,
+      store.world.config
+    );
+    const anchorKey = `${anchor.gx},${anchor.gy}`;
+    if (anchorKey === this.lastTerrainAnchorKey) {
+      return;
+    }
+    this.lastTerrainAnchorKey = anchorKey;
+    store.applyTerrainBrushAt(anchor.gx, anchor.gy);
+  }
+
   private hitTestObject(worldPt: { x: number; y: number }): WorldObject | null {
     const store = useEditorStore.getState();
     const fractional = worldToFractionalGrid(worldPt.x, worldPt.y, store.world.config);
@@ -701,10 +784,11 @@ export class WorldScene extends Phaser.Scene {
       }
     }
 
-    // 2. Grid lines (shown when placing, moving, selecting an object, or alwaysShowGrid)
+    // 2. Grid lines (shown when placing, moving, painting terrain, selecting an object, or alwaysShowGrid)
     this.renderGridOverlay(
       alwaysShowGrid ||
         activeTool === 'build' ||
+        activeTool === 'terrain' ||
         Boolean(movingObjectId) ||
         Boolean(selectedObjectId)
     );
@@ -760,6 +844,47 @@ export class WorldScene extends Phaser.Scene {
         validation.valid ? 0x10b981 : 0xef4444,
         0.24
       );
+    } else if (activeTool === 'terrain' && this.hoveredWorldPoint) {
+      this.previewSprite?.setVisible(false);
+
+      const anchor = getBrushAnchorFromWorld(
+        this.hoveredWorldPoint,
+        store.terrainBrushSize,
+        world.config
+      );
+      const brushCells = getBrushCells(anchor.gx, anchor.gy, store.terrainBrushSize);
+      const validCells = brushCells.filter((c) => isTileInWorld(world, c.gx, c.gy));
+
+      if (validCells.length > 0) {
+        const isErase = store.terrainPaintMode === 'erase';
+        const targetTerrain = isErase ? 'grass' : store.selectedTerrain;
+        const meta = TERRAIN_DEFINITIONS[targetTerrain];
+        const fillHex = Number.parseInt(meta.swatchHex.slice(1), 16);
+        const strokeHex = isErase ? 0xfca5a5 : 0xfef3c7;
+
+        for (const cell of validCells) {
+          this.drawDiamondOutline(
+            this.highlightGraphics!,
+            cell,
+            { width: 1, height: 1 },
+            fillHex,
+            fillHex,
+            0.34,
+            0.4
+          );
+        }
+
+        // Outer brush boundary outline when all cells are in-bounds (or around clamped bounds)
+        this.drawDiamondOutline(
+          this.highlightGraphics!,
+          anchor,
+          { width: store.terrainBrushSize, height: store.terrainBrushSize },
+          strokeHex,
+          fillHex,
+          0.06,
+          0.92
+        );
+      }
     } else {
       this.previewSprite?.setVisible(false);
 

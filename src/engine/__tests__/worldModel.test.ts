@@ -26,7 +26,7 @@ describe('worldModel & placement', () => {
     expect(isTileInWorld(world, 64, 0)).toBe(false);
 
     const terrain = getTerrainAt(world, 10, 10);
-    expect(terrain === 'grass' || terrain === 'grass_meadow').toBe(true);
+    expect(terrain).toBe('grass');
   });
 
   it('supports adding additional chunks for future world expansion', () => {

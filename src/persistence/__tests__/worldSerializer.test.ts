@@ -1,0 +1,181 @@
+import { describe, expect, it } from 'vitest';
+import { ASSET_MAP } from '../../data/assetCatalog';
+import {
+  createInitialWorld,
+  getTerrainAt,
+  getTerrainTileAt,
+  paintTerrainBrush,
+} from '../../engine/worldModel';
+import {
+  buildExportFilename,
+  deserializeWorld,
+  exportWorldToJson,
+  parseImportedWorldJson,
+  serializeWorld,
+  WORLD_SCHEMA_VERSION,
+} from '../worldSerializer';
+
+describe('worldSerializer', () => {
+  it('serializes and deserializes a world with terrain, transitions, and grid/free buildings accurately', () => {
+    let world = createInitialWorld('Sakura Valley');
+    world.id = 'world_sakura';
+
+    // Paint multiple terrain types across chunk boundary
+    world = paintTerrainBrush(world, 31, 10, 2, 'sand').world;
+    world = paintTerrainBrush(world, 5, 5, 3, 'stone').world;
+    world = paintTerrainBrush(world, 12, 12, 1, 'dirt').world;
+
+    // Place grid and free buildings
+    world = {
+      ...world,
+      objects: [
+        {
+          id: 'obj_1',
+          assetId: 'house_001',
+          position: { gx: 15, gy: 15 },
+          placementMode: 'grid',
+          rotation: 90,
+          createdAt: 1700000000000,
+        },
+        {
+          id: 'obj_2',
+          assetId: 'house_003',
+          position: { gx: 22, gy: 24, offsetX: 0.35, offsetY: -0.2 },
+          placementMode: 'free',
+          rotation: 180,
+          createdAt: 1700000005000,
+        },
+      ],
+    };
+
+    const serialized = serializeWorld(world);
+    expect(serialized.schemaVersion).toBe(WORLD_SCHEMA_VERSION);
+    expect(serialized.chunks).toHaveLength(4);
+    expect(serialized.objects).toHaveLength(2);
+    expect(serialized.objects[1]?.footprint).toEqual({ width: 4, height: 3 });
+
+    const deserialized = deserializeWorld(serialized, ASSET_MAP);
+    expect(deserialized.ok).toBe(true);
+    if (!deserialized.ok) return;
+
+    const restored = deserialized.world;
+    expect(restored.id).toBe('world_sakura');
+    expect(restored.name).toBe('Sakura Valley');
+    expect(getTerrainAt(restored, 31, 10)).toBe('sand');
+    expect(getTerrainAt(restored, 32, 10)).toBe('sand');
+    expect(getTerrainAt(restored, 5, 5)).toBe('stone');
+    expect(getTerrainAt(restored, 12, 12)).toBe('dirt');
+    expect(getTerrainTileAt(restored, 12, 12)?.transitions).toBeDefined();
+
+    expect(restored.objects).toHaveLength(2);
+    expect(restored.objects[0]).toMatchObject({
+      id: 'obj_1',
+      assetId: 'house_001',
+      rotation: 90,
+      placementMode: 'grid',
+      position: { gx: 15, gy: 15 },
+    });
+    expect(restored.objects[1]).toMatchObject({
+      id: 'obj_2',
+      assetId: 'house_003',
+      rotation: 180,
+      placementMode: 'free',
+      position: { gx: 22, gy: 24, offsetX: 0.35, offsetY: -0.2 },
+    });
+  });
+
+  it('exports formatted JSON with metadata, schemaVersion, timestamp, and clean filename', () => {
+    const world = createInitialWorld('My First Village!');
+    const { json, filename } = exportWorldToJson(world);
+
+    expect(filename).toBe('my-first-village-world.json');
+    expect(buildExportFilename('   ')).toBe('world-world.json');
+
+    const parsed = JSON.parse(json) as Record<string, unknown>;
+    expect(parsed.schemaVersion).toBe(WORLD_SCHEMA_VERSION);
+    expect(typeof parsed.exportedAt).toBe('string');
+    expect(parsed.metadata).toMatchObject({
+      app: 'Isometric World Builder',
+      tileCount: 4096,
+      objectCount: 0,
+    });
+
+    const imported = parseImportedWorldJson(json);
+    expect(imported.ok).toBe(true);
+  });
+
+  it('rejects malformed JSON and invalid structures without throwing', () => {
+    const badSyntax = parseImportedWorldJson('{ not valid json');
+    expect(badSyntax).toMatchObject({ ok: false, code: 'invalid_json' });
+
+    const notObject = deserializeWorld(['bad']);
+    expect(notObject).toMatchObject({ ok: false, code: 'invalid_structure' });
+
+    const missingChunks = deserializeWorld({
+      schemaVersion: WORLD_SCHEMA_VERSION,
+      id: 'w1',
+      name: 'Broken',
+      config: { tileWidth: 64, tileHeight: 32, chunkSize: 32, chunksX: 2, chunksY: 2 },
+      chunks: [],
+      objects: [],
+    });
+    expect(missingChunks).toMatchObject({ ok: false, code: 'invalid_structure' });
+  });
+
+  it('rejects incompatible schema versions cleanly', () => {
+    const world = createInitialWorld();
+    const exported = serializeWorld(world);
+    const futureSchema = { ...exported, schemaVersion: 99 };
+
+    const res = deserializeWorld(futureSchema);
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.code).toBe('unsupported_schema');
+      expect(res.error).toContain('99');
+    }
+  });
+
+  it('rejects invalid terrain types and invalid or out-of-bounds objects', () => {
+    const world = createInitialWorld();
+
+    // Invalid terrain type
+    const badTerrain = serializeWorld(world);
+    (badTerrain.chunks[0]!.tiles[0] as unknown as { type: string }).type = 'lava';
+    expect(deserializeWorld(badTerrain)).toMatchObject({
+      ok: false,
+      code: 'invalid_terrain',
+    });
+
+    // Unknown assetId
+    const badAsset = serializeWorld(world);
+    badAsset.objects.push({
+      id: 'bad_1',
+      assetId: 'castle_999',
+      position: { gx: 10, gy: 10 },
+      placementMode: 'grid',
+      rotation: 0,
+      footprint: { width: 2, height: 2 },
+      createdAt: 1,
+    });
+    expect(deserializeWorld(badAsset)).toMatchObject({
+      ok: false,
+      code: 'invalid_object',
+    });
+
+    // Out-of-bounds building
+    const oobObject = serializeWorld(world);
+    oobObject.objects.push({
+      id: 'oob_1',
+      assetId: 'house_002', // 3x3 at (63, 63) overflows 64x64
+      position: { gx: 63, gy: 63 },
+      placementMode: 'grid',
+      rotation: 0,
+      footprint: { width: 3, height: 3 },
+      createdAt: 1,
+    });
+    expect(deserializeWorld(oobObject)).toMatchObject({
+      ok: false,
+      code: 'invalid_object',
+    });
+  });
+});

@@ -1,13 +1,16 @@
 import React from 'react';
 import {
   AlertCircle,
+  Eraser,
   Grid3x3,
   Move,
+  Paintbrush,
   RotateCw,
   Trash2,
   X,
 } from 'lucide-react';
 import { getAssetById } from '../data/assetCatalog';
+import { TERRAIN_BRUSH_SIZES, TERRAIN_DEFINITIONS } from '../engine/terrainSystem';
 import { useEditorStore } from '../store/editorStore';
 
 export const BottomContextBar: React.FC = () => {
@@ -20,6 +23,9 @@ export const BottomContextBar: React.FC = () => {
   const placementMode = useEditorStore((s) => s.placementMode);
   const previewRotation = useEditorStore((s) => s.previewRotation);
   const lastError = useEditorStore((s) => s.lastError);
+  const selectedTerrain = useEditorStore((s) => s.selectedTerrain);
+  const terrainBrushSize = useEditorStore((s) => s.terrainBrushSize);
+  const terrainPaintMode = useEditorStore((s) => s.terrainPaintMode);
 
   const toggleGridSnapping = useEditorStore((s) => s.toggleGridSnapping);
   const rotatePreview = useEditorStore((s) => s.rotatePreview);
@@ -27,6 +33,8 @@ export const BottomContextBar: React.FC = () => {
   const startMovingObject = useEditorStore((s) => s.startMovingObject);
   const deleteObject = useEditorStore((s) => s.deleteObject);
   const setActiveTool = useEditorStore((s) => s.setActiveTool);
+  const setTerrainBrushSize = useEditorStore((s) => s.setTerrainBrushSize);
+  const setTerrainPaintMode = useEditorStore((s) => s.setTerrainPaintMode);
   const clearError = useEditorStore((s) => s.clearError);
 
   const selectedObject = selectedObjectId
@@ -39,6 +47,11 @@ export const BottomContextBar: React.FC = () => {
 
   const isMoving = Boolean(movingObjectId);
   const isBuilding = activeTool === 'build' && Boolean(buildAsset);
+  const isTerrain = activeTool === 'terrain';
+  const terrainMeta =
+    terrainPaintMode === 'erase'
+      ? TERRAIN_DEFINITIONS.grass
+      : TERRAIN_DEFINITIONS[selectedTerrain];
 
   return (
     <div className="pointer-events-none absolute right-0 bottom-4 left-0 z-10 flex flex-col items-center gap-2 px-4">
@@ -116,8 +129,81 @@ export const BottomContextBar: React.FC = () => {
           </>
         )}
 
+        {/* Terrain Painting Controls */}
+        {isTerrain && (
+          <>
+            <div className="flex items-center gap-2 pr-1">
+              <span
+                className="h-3 w-3 rounded-full ring-1 ring-white/30"
+                style={{ backgroundColor: terrainMeta.swatchHex }}
+              />
+              <span className="font-semibold text-stone-100">
+                {terrainPaintMode === 'erase'
+                  ? 'Terrain Erase (Grass)'
+                  : `Terrain: ${terrainMeta.label}`}
+              </span>
+              <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-stone-300 tabular-nums">
+                {terrainBrushSize}×{terrainBrushSize}
+              </span>
+            </div>
+
+            <div className="h-4 w-px bg-white/10" />
+
+            <button
+              type="button"
+              onClick={() =>
+                setTerrainPaintMode(terrainPaintMode === 'paint' ? 'erase' : 'paint')
+              }
+              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                terrainPaintMode === 'erase'
+                  ? 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-400/40'
+                  : 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40'
+              }`}
+            >
+              {terrainPaintMode === 'erase' ? (
+                <>
+                  <Eraser className="h-3.5 w-3.5" />
+                  <span>Erase Mode</span>
+                </>
+              ) : (
+                <>
+                  <Paintbrush className="h-3.5 w-3.5" />
+                  <span>Paint Mode</span>
+                </>
+              )}
+            </button>
+
+            <div className="flex items-center gap-1">
+              {TERRAIN_BRUSH_SIZES.map((size) => (
+                <button
+                  key={size}
+                  type="button"
+                  onClick={() => setTerrainBrushSize(size)}
+                  className={`rounded-lg px-2 py-1 text-[11px] font-medium tabular-nums transition ${
+                    terrainBrushSize === size
+                      ? 'bg-white/15 text-white'
+                      : 'bg-white/5 text-stone-400 hover:bg-white/10 hover:text-stone-200'
+                  }`}
+                >
+                  {size}×{size}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setActiveTool('select')}
+              title="Done (Esc)"
+              className="flex items-center gap-1 rounded-lg bg-white/5 px-2 py-1 text-stone-400 transition hover:bg-white/10 hover:text-stone-100"
+            >
+              <X className="h-3.5 w-3.5" />
+              <span>Done</span>
+            </button>
+          </>
+        )}
+
         {/* Selected Object Controls */}
-        {!isBuilding && !isMoving && selectedObject && selectedObjectAsset && (
+        {!isBuilding && !isMoving && !isTerrain && selectedObject && selectedObjectAsset && (
           <>
             <div className="flex items-center gap-2 pr-1">
               <span className="h-2 w-2 rounded-full bg-amber-400" />
@@ -166,7 +252,7 @@ export const BottomContextBar: React.FC = () => {
         )}
 
         {/* Default Idle / Pan / Erase Context Hint */}
-        {!isBuilding && !isMoving && !selectedObject && (
+        {!isBuilding && !isMoving && !isTerrain && !selectedObject && (
           <>
             <span className="text-stone-400">
               {activeTool === 'erase'

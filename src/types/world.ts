@@ -16,7 +16,31 @@ export type EditorTool =
   | 'decorate'
   | 'erase';
 
-export type TerrainType = 'grass' | 'grass_meadow';
+export type TerrainType = 'grass' | 'dirt' | 'sand' | 'stone';
+
+export type TerrainBrushSize = 1 | 2 | 3 | 5;
+
+export type TerrainPaintMode = 'paint' | 'erase';
+
+export interface TerrainTransitionEdges {
+  /** Neighbor at (gx, gy - 1) sharing the top-right diamond edge */
+  north?: TerrainType;
+  /** Neighbor at (gx + 1, gy) sharing the bottom-right diamond edge */
+  east?: TerrainType;
+  /** Neighbor at (gx, gy + 1) sharing the bottom-left diamond edge */
+  south?: TerrainType;
+  /** Neighbor at (gx - 1, gy) sharing the top-left diamond edge */
+  west?: TerrainType;
+}
+
+export interface TerrainTile {
+  type: TerrainType;
+  /** Deterministic visual variation index (0..3) */
+  variation: number;
+  gx: number;
+  gy: number;
+  transitions?: TerrainTransitionEdges;
+}
 
 export interface GridFootprint {
   width: number;
@@ -74,8 +98,10 @@ export interface WorldChunk {
   cx: number;
   cy: number;
   size: number;
-  /** Row-major terrain grid of length size * size */
-  terrain: TerrainType[];
+  /** Incremented whenever tiles or adjacent border transitions in this chunk change */
+  revision: number;
+  /** Row-major terrain tile grid of length size * size */
+  tiles: TerrainTile[];
 }
 
 export interface WorldConfig {

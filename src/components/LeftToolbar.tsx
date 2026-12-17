@@ -37,8 +37,8 @@ const TOOLS: ToolButtonDef[] = [
     id: 'terrain',
     label: 'Terrain',
     icon: Mountain,
-    enabled: false,
-    hint: 'Terrain sculpting (Coming Soon)',
+    enabled: true,
+    hint: 'Paint grass, dirt, sand & stone terrain',
   },
   {
     id: 'build',

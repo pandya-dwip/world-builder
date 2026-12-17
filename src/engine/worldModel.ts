@@ -5,6 +5,8 @@ import type {
   GridPoint,
   PlacementMode,
   PlacementValidationResult,
+  TerrainBrushSize,
+  TerrainTile,
   TerrainType,
   WorldChunk,
   WorldConfig,
@@ -16,6 +18,11 @@ import {
   DEFAULT_WORLD_CONFIG,
   getRotatedFootprint,
 } from './isoMath';
+import {
+  computeTerrainVariation,
+  getBrushCells,
+  resolveTileTransitions,
+} from './terrainSystem';
 
 export function chunkKey(cx: number, cy: number): string {
   return `${cx},${cy}`;
@@ -26,7 +33,7 @@ export function cellKey(gx: number, gy: number): string {
 }
 
 /**
- * Creates a new chunk initialized with default grass terrain (with deterministic subtle meadow patches).
+ * Creates a new chunk initialized with default grass terrain and deterministic visual variations.
  */
 export function createChunk(
   cx: number,
@@ -34,18 +41,20 @@ export function createChunk(
   size: number,
   defaultTerrain: TerrainType = 'grass'
 ): WorldChunk {
-  const terrain: TerrainType[] = new Array(size * size);
+  const tiles: TerrainTile[] = new Array(size * size);
   for (let ly = 0; ly < size; ly++) {
     for (let lx = 0; lx < size; lx++) {
       const gx = cx * size + lx;
       const gy = cy * size + ly;
-      // Deterministic organic grass variation for visual richness
-      const hash = Math.sin(gx * 12.9898 + gy * 78.233) * 43758.5453;
-      const frac = hash - Math.floor(hash);
-      terrain[ly * size + lx] = frac > 0.72 ? 'grass_meadow' : defaultTerrain;
+      tiles[ly * size + lx] = {
+        type: defaultTerrain,
+        variation: computeTerrainVariation(gx, gy),
+        gx,
+        gy,
+      };
     }
   }
-  return { cx, cy, size, terrain };
+  return { cx, cy, size, revision: 0, tiles };
 }
 
 /**
@@ -94,9 +103,9 @@ export function isTileInWorld(world: WorldData, gx: number, gy: number): boolean
 }
 
 /**
- * Returns the terrain type at (gx, gy), or null if outside loaded chunks.
+ * Returns the full terrain tile metadata at (gx, gy), or null if outside loaded chunks.
  */
-export function getTerrainAt(world: WorldData, gx: number, gy: number): TerrainType | null {
+export function getTerrainTileAt(world: WorldData, gx: number, gy: number): TerrainTile | null {
   if (!isTileInWorld(world, gx, gy)) {
     return null;
   }
@@ -107,7 +116,148 @@ export function getTerrainAt(world: WorldData, gx: number, gy: number): TerrainT
   if (!chunk) return null;
   const lx = gx - cx * chunkSize;
   const ly = gy - cy * chunkSize;
-  return chunk.terrain[ly * chunkSize + lx] ?? null;
+  return chunk.tiles[ly * chunkSize + lx] ?? null;
+}
+
+/**
+ * Returns the terrain type at (gx, gy), or null if outside loaded chunks.
+ */
+export function getTerrainAt(world: WorldData, gx: number, gy: number): TerrainType | null {
+  return getTerrainTileAt(world, gx, gy)?.type ?? null;
+}
+
+export interface TerrainPaintResult {
+  world: WorldData;
+  changedCount: number;
+  affectedChunkKeys: string[];
+}
+
+/**
+ * Paints a set of grid cells to `targetTerrain`, cloning and bumping `revision` ONLY
+ * for chunks whose tiles or shared border transitions are affected.
+ */
+export function paintTerrainCells(
+  world: WorldData,
+  cells: readonly GridPoint[],
+  targetTerrain: TerrainType
+): TerrainPaintResult {
+  const { chunkSize } = world.config;
+  const changedCells: GridPoint[] = [];
+  const seenCellKeys = new Set<string>();
+
+  for (const cell of cells) {
+    if (!isTileInWorld(world, cell.gx, cell.gy)) continue;
+    const cKey = cellKey(cell.gx, cell.gy);
+    if (seenCellKeys.has(cKey)) continue;
+    seenCellKeys.add(cKey);
+
+    const existing = getTerrainTileAt(world, cell.gx, cell.gy);
+    if (existing && existing.type !== targetTerrain) {
+      changedCells.push(cell);
+    }
+  }
+
+  if (changedCells.length === 0) {
+    return { world, changedCount: 0, affectedChunkKeys: [] };
+  }
+
+  const nextChunks: Record<string, WorldChunk> = { ...world.chunks };
+  const affectedChunkKeySet = new Set<string>();
+
+  const ensureMutableChunk = (cx: number, cy: number): WorldChunk | null => {
+    const key = chunkKey(cx, cy);
+    const existing = nextChunks[key];
+    if (!existing) return null;
+    if (!affectedChunkKeySet.has(key)) {
+      affectedChunkKeySet.add(key);
+      nextChunks[key] = {
+        ...existing,
+        revision: existing.revision + 1,
+        tiles: [...existing.tiles],
+      };
+    }
+    return nextChunks[key]!;
+  };
+
+  // Apply terrain type updates and collect tiles needing transition refresh (changed + 4 neighbors)
+  const transitionRefreshMap = new Map<string, GridPoint>();
+
+  for (const cell of changedCells) {
+    const cx = Math.floor(cell.gx / chunkSize);
+    const cy = Math.floor(cell.gy / chunkSize);
+    const chunk = ensureMutableChunk(cx, cy);
+    if (!chunk) continue;
+
+    const lx = cell.gx - cx * chunkSize;
+    const ly = cell.gy - cy * chunkSize;
+    const idx = ly * chunkSize + lx;
+    const prevTile = chunk.tiles[idx]!;
+    chunk.tiles[idx] = {
+      ...prevTile,
+      type: targetTerrain,
+    };
+
+    const coordsToRefresh: GridPoint[] = [
+      { gx: cell.gx, gy: cell.gy },
+      { gx: cell.gx, gy: cell.gy - 1 },
+      { gx: cell.gx + 1, gy: cell.gy },
+      { gx: cell.gx, gy: cell.gy + 1 },
+      { gx: cell.gx - 1, gy: cell.gy },
+    ];
+    for (const pt of coordsToRefresh) {
+      if (isTileInWorld(world, pt.gx, pt.gy)) {
+        transitionRefreshMap.set(cellKey(pt.gx, pt.gy), pt);
+        const ncx = Math.floor(pt.gx / chunkSize);
+        const ncy = Math.floor(pt.gy / chunkSize);
+        ensureMutableChunk(ncx, ncy);
+      }
+    }
+  }
+
+  const nextWorld: WorldData = {
+    ...world,
+    chunks: nextChunks,
+  };
+
+  const lookupType = (gx: number, gy: number): TerrainType | null =>
+    getTerrainAt(nextWorld, gx, gy);
+
+  for (const pt of transitionRefreshMap.values()) {
+    const cx = Math.floor(pt.gx / chunkSize);
+    const cy = Math.floor(pt.gy / chunkSize);
+    const chunk = nextChunks[chunkKey(cx, cy)];
+    if (!chunk) continue;
+
+    const lx = pt.gx - cx * chunkSize;
+    const ly = pt.gy - cy * chunkSize;
+    const idx = ly * chunkSize + lx;
+    const tile = chunk.tiles[idx]!;
+    const transitions = resolveTileTransitions(tile.type, pt.gx, pt.gy, lookupType);
+    chunk.tiles[idx] = {
+      ...tile,
+      transitions,
+    };
+  }
+
+  return {
+    world: nextWorld,
+    changedCount: changedCells.length,
+    affectedChunkKeys: Array.from(affectedChunkKeySet),
+  };
+}
+
+/**
+ * Paints a square isometric brush of size `brushSize` anchored at `(anchorGx, anchorGy)`.
+ */
+export function paintTerrainBrush(
+  world: WorldData,
+  anchorGx: number,
+  anchorGy: number,
+  brushSize: TerrainBrushSize,
+  targetTerrain: TerrainType
+): TerrainPaintResult {
+  const cells = getBrushCells(anchorGx, anchorGy, brushSize);
+  return paintTerrainCells(world, cells, targetTerrain);
 }
 
 /**

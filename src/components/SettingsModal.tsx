@@ -75,6 +75,7 @@ export const SettingsModal: React.FC = () => {
               <li>• R: Rotate preview or selected building</li>
               <li>• G: Toggle Grid Snap / Free placement mode</li>
               <li>• Del / Backspace: Delete selected building</li>
+              <li>• Ctrl+S: Save world immediately</li>
               <li>• Ctrl+Z / Ctrl+Y: Undo / Redo</li>
             </ul>
           </div>
