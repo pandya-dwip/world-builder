@@ -13,46 +13,71 @@ const PALETTE_KEYS: NatureBrushPalette[] = [
   'mixed',
 ];
 
-export const NatureBrushPanel: React.FC = () => {
+export const NatureBrushPanel: React.FC<{ embedded?: boolean }> = ({
+  embedded = false,
+}) => {
   const activeTool = useEditorStore((s) => s.activeTool);
   const brush = useEditorStore((s) => s.natureBrush);
   const setNatureBrushConfig = useEditorStore((s) => s.setNatureBrushConfig);
   const setActiveTool = useEditorStore((s) => s.setActiveTool);
 
-  if (activeTool !== 'decorate') {
+  if (activeTool !== 'decorate' && !embedded) {
     return null;
   }
 
   return (
-    <aside
+    <div
       aria-label="Nature Brush Controls"
-      className="pointer-events-auto absolute top-4 left-20 z-10 flex max-h-[calc(100vh-8.5rem)] w-72 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#171e1a]/92 text-stone-100 shadow-2xl backdrop-blur-md"
+      className={
+        embedded
+          ? 'flex min-h-0 flex-1 flex-col overflow-hidden text-slate-100'
+          : 'pointer-events-auto absolute top-4 left-20 z-10 flex max-h-[calc(100vh-8.5rem)] w-72 flex-col overflow-hidden rounded-xl border border-[#242b33] bg-[#14181c] text-slate-100 shadow-2xl'
+      }
     >
       {/* Header */}
-      <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-3.5 py-2.5">
-        <div className="flex items-center gap-2">
-          <Trees className="h-4 w-4 text-emerald-400" />
-          <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-200">
-              Nature Brush
-            </h2>
-            <p className="text-[11px] text-emerald-300">
-              {brush.mode === 'erase'
-                ? 'Erase objects in radius'
-                : NATURE_BRUSH_PALETTES[brush.palette].label}
-            </p>
+      {!embedded ? (
+        <div className="flex shrink-0 items-center justify-between border-b border-[#222930] px-3.5 py-2.5">
+          <div className="flex items-center gap-2">
+            <Trees className="h-4 w-4 text-emerald-400" />
+            <div>
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Nature Brush
+              </h3>
+              <p className="text-xs font-medium text-emerald-400">
+                {brush.mode === 'erase'
+                  ? 'Erase objects in radius'
+                  : NATURE_BRUSH_PALETTES[brush.palette].label}
+              </p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setActiveTool('select')}
+            title="Exit Nature Brush (Esc)"
+            aria-label="Close Nature Brush Panel"
+            className="flex h-6 w-6 items-center justify-center rounded text-slate-400 transition hover:bg-white/10 hover:text-slate-100"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setActiveTool('select')}
-          title="Exit Nature Brush (Esc)"
-          aria-label="Close Nature Brush Panel"
-          className="flex h-6 w-6 items-center justify-center rounded-lg text-stone-400 transition hover:bg-white/10 hover:text-stone-100"
-        >
-          <X className="h-3.5 w-3.5" />
-        </button>
-      </div>
+      ) : (
+        <div className="flex shrink-0 items-center justify-between border-b border-[#1d2329] bg-[#111519] px-3.5 py-2">
+          <span className="truncate text-xs font-medium text-emerald-400">
+            {brush.mode === 'erase'
+              ? 'Erase objects in radius'
+              : NATURE_BRUSH_PALETTES[brush.palette].label}
+          </span>
+          <button
+            type="button"
+            onClick={() => setActiveTool('select')}
+            title="Exit Nature Brush (Esc)"
+            aria-label="Close Nature Brush Panel"
+            className="rounded px-1.5 py-0.5 text-[10.5px] font-medium text-slate-400 hover:bg-white/10 hover:text-slate-200"
+          >
+            Done
+          </button>
+        </div>
+      )}
 
       <div className="flex-1 space-y-3.5 overflow-y-auto p-3.5">
         {/* Paint / Erase Mode */}
@@ -236,6 +261,6 @@ export const NatureBrushPanel: React.FC = () => {
           </label>
         </div>
       </div>
-    </aside>
+    </div>
   );
 };

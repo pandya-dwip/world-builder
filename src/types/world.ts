@@ -36,7 +36,10 @@ export type AssetSubcategory =
   | 'decorations'
   | 'forest_clusters'
   | 'mixed_clusters'
-  | 'jungle_clusters';
+  | 'jungle_clusters'
+  | 'traditional_shops'
+  | 'architectural_details'
+  | 'residential_compositions';
 
 export type AnchorMode = 'bottom' | 'center';
 
@@ -49,6 +52,8 @@ export type AssetTypeFilter = 'all' | 'individual' | 'modular' | 'cluster';
 export interface ModularConnectionMeta {
   type?: string;
   edges?: string[];
+  axis?: string;
+  lengthTiles?: number;
   laneWidthTiles?: number;
   spanTiles?: number;
   deckHeight?: number;
@@ -210,9 +215,13 @@ export interface WorldObject {
   rotation: BuildingRotation;
   flipX?: boolean;
   scale?: number;
+  locked?: boolean;
   clusterId?: string;
   createdAt: number;
 }
+
+export type ThumbnailDensity = 'compact' | 'comfortable' | 'spacious';
+export type AssetLibraryViewMode = 'all' | 'favorites' | 'recent';
 
 export interface ChunkCoord {
   cx: number;

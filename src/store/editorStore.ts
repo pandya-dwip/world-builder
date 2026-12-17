@@ -17,6 +17,7 @@ import {
 import type { SavedWorldSummary } from '../persistence/indexedDbStorage';
 import type {
   AssetCategory,
+  AssetLibraryViewMode,
   AssetSubcategory,
   AssetTypeFilter,
   BuildingRotation,
@@ -29,6 +30,7 @@ import type {
   TerrainBrushSize,
   TerrainPaintMode,
   TerrainType,
+  ThumbnailDensity,
   VariationMode,
   WorldChunk,
   WorldData,
@@ -74,6 +76,14 @@ export interface EditorState {
   previewScale: number;
   alwaysShowGrid: boolean;
   assetPanelOpen: boolean;
+  leftPanelOpen: boolean;
+  rightPanelOpen: boolean;
+  leftPanelWidth: number;
+  rightPanelWidth: number;
+  thumbnailDensity: ThumbnailDensity;
+  assetLibraryViewMode: AssetLibraryViewMode;
+  favoriteAssetIds: string[];
+  recentAssetIds: string[];
   searchQuery: string;
   zoom: number;
   settingsOpen: boolean;
@@ -82,6 +92,7 @@ export interface EditorState {
 
   // Persistence UI state (Milestone 02B)
   saveStatus: SaveStatus;
+  hasUnsavedChanges: boolean;
   lastSavedAt: number | null;
   saveError: string | null;
   recoveryMessage: string | null;
@@ -129,6 +140,16 @@ export interface EditorState {
   togglePreviewFlip: () => void;
   setAlwaysShowGrid: (show: boolean) => void;
   setAssetPanelOpen: (open: boolean) => void;
+  setLeftPanelOpen: (open: boolean) => void;
+  setRightPanelOpen: (open: boolean) => void;
+  setLeftPanelWidth: (width: number) => void;
+  setRightPanelWidth: (width: number) => void;
+  resetPanelLayout: () => void;
+  setThumbnailDensity: (density: ThumbnailDensity) => void;
+  setAssetLibraryViewMode: (mode: AssetLibraryViewMode) => void;
+  toggleFavoriteAsset: (assetId: string) => void;
+  setFavoriteAssetIds: (ids: string[]) => void;
+  setRecentAssetIds: (ids: string[]) => void;
   setSearchQuery: (query: string) => void;
   setZoom: (zoom: number) => void;
   setSettingsOpen: (open: boolean) => void;
@@ -141,6 +162,7 @@ export interface EditorState {
   setPersistenceMeta: (meta: Partial<Pick<
     EditorState,
     | 'saveStatus'
+    | 'hasUnsavedChanges'
     | 'lastSavedAt'
     | 'saveError'
     | 'recoveryMessage'
@@ -188,6 +210,8 @@ export interface EditorState {
 
   rotateSelectedObject: () => boolean;
   flipSelectedObject: () => boolean;
+  toggleObjectLock: (objectId: string) => boolean;
+  setObjectScale: (objectId: string, scale: number) => boolean;
   duplicateSelectedObject: () => boolean;
   deleteObject: (objectId: string) => boolean;
 
@@ -263,6 +287,14 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   previewScale: 1,
   alwaysShowGrid: false,
   assetPanelOpen: true,
+  leftPanelOpen: true,
+  rightPanelOpen: true,
+  leftPanelWidth: 340,
+  rightPanelWidth: 300,
+  thumbnailDensity: 'comfortable',
+  assetLibraryViewMode: 'all',
+  favoriteAssetIds: [],
+  recentAssetIds: [],
   searchQuery: '',
   zoom: 1,
   settingsOpen: false,
@@ -270,6 +302,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   lastError: null,
 
   saveStatus: 'idle',
+  hasUnsavedChanges: false,
   lastSavedAt: null,
   saveError: null,
   recoveryMessage: null,
@@ -322,7 +355,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   selectAsset: (assetId) => {
     const asset = getAssetById(assetId);
     const defaultMode: PlacementMode = asset?.placement ?? 'grid';
-    set({
+    set((state) => ({
       selectedAssetId: assetId,
       activeTool: assetId ? 'build' : 'select',
       selectedObjectId: null,
@@ -332,8 +365,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       previewScale: 1,
       placementMode: defaultMode,
       gridSnapping: defaultMode === 'grid',
+      recentAssetIds: asset
+        ? [asset.id, ...state.recentAssetIds.filter((id) => id !== asset.id)].slice(0, 18)
+        : state.recentAssetIds,
       lastError: null,
-    });
+    }));
   },
 
   selectObject: (objectId) =>
@@ -350,6 +386,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       }
       const existing = state.world.objects.find((o) => o.id === objectId);
       if (!existing) return {};
+      if (existing.locked) {
+        return { lastError: 'Object is locked. Unlock it in the Inspector to move.' };
+      }
       return {
         activeTool: 'select',
         selectedObjectId: objectId,
@@ -409,7 +448,34 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }),
 
   setAlwaysShowGrid: (show) => set({ alwaysShowGrid: show }),
-  setAssetPanelOpen: (open) => set({ assetPanelOpen: open }),
+  setAssetPanelOpen: (open) => set({ assetPanelOpen: open, leftPanelOpen: open }),
+  setLeftPanelOpen: (open) => set({ leftPanelOpen: open, assetPanelOpen: open }),
+  setRightPanelOpen: (open) => set({ rightPanelOpen: open }),
+  setLeftPanelWidth: (width) =>
+    set({ leftPanelWidth: Math.max(260, Math.min(520, Math.round(width))) }),
+  setRightPanelWidth: (width) =>
+    set({ rightPanelWidth: Math.max(240, Math.min(440, Math.round(width))) }),
+  resetPanelLayout: () =>
+    set({
+      leftPanelOpen: true,
+      assetPanelOpen: true,
+      rightPanelOpen: true,
+      leftPanelWidth: 340,
+      rightPanelWidth: 300,
+    }),
+  setThumbnailDensity: (density) => set({ thumbnailDensity: density }),
+  setAssetLibraryViewMode: (mode) => set({ assetLibraryViewMode: mode }),
+  toggleFavoriteAsset: (assetId) =>
+    set((state) => {
+      const exists = state.favoriteAssetIds.includes(assetId);
+      return {
+        favoriteAssetIds: exists
+          ? state.favoriteAssetIds.filter((id) => id !== assetId)
+          : [assetId, ...state.favoriteAssetIds],
+      };
+    }),
+  setFavoriteAssetIds: (ids) => set({ favoriteAssetIds: ids }),
+  setRecentAssetIds: (ids) => set({ recentAssetIds: ids }),
   setSearchQuery: (query) => set({ searchQuery: query }),
   setZoom: (zoom) => set({ zoom }),
   setSettingsOpen: (open) => set({ settingsOpen: open }),
@@ -700,6 +766,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const state = get();
     const existing = state.world.objects.find((o) => o.id === objectId);
     if (!existing) return false;
+    if (existing.locked) {
+      set({ movingObjectId: null, lastError: 'Object is locked. Unlock it in the Inspector to move.' });
+      return false;
+    }
 
     const asset = getAssetById(existing.assetId);
     const validation = validatePlacement(
@@ -751,6 +821,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (!state.selectedObjectId) return false;
     const existing = state.world.objects.find((o) => o.id === state.selectedObjectId);
     if (!existing) return false;
+    if (existing.locked) {
+      set({ lastError: 'Object is locked. Unlock it in the Inspector first.' });
+      return false;
+    }
 
     const asset = getAssetById(existing.assetId);
     if (!asset?.rotatable) return false;
@@ -792,6 +866,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (!state.selectedObjectId) return false;
     const existing = state.world.objects.find((o) => o.id === state.selectedObjectId);
     if (!existing) return false;
+    if (existing.locked) {
+      set({ lastError: 'Object is locked. Unlock it in the Inspector first.' });
+      return false;
+    }
 
     const asset = getAssetById(existing.assetId);
     if (asset?.flippable === false) return false;
@@ -806,6 +884,59 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       world: { ...state.world, objects: nextObjects },
       worldRevision: state.worldRevision + 1,
       previewFlipX: nextFlip,
+      historyPast: pushSnapshot(state.historyPast, snapshot),
+      historyFuture: [],
+      lastError: null,
+    });
+    return true;
+  },
+
+  toggleObjectLock: (objectId) => {
+    const state = get();
+    const existing = state.world.objects.find((o) => o.id === objectId);
+    if (!existing) return false;
+
+    const nextLocked = !existing.locked;
+    const snapshot = createSnapshot(state.world);
+    const nextObjects = state.world.objects.map((obj) =>
+      obj.id === objectId
+        ? nextLocked
+          ? { ...obj, locked: true }
+          : { ...obj, locked: undefined }
+        : obj
+    );
+
+    set({
+      world: { ...state.world, objects: nextObjects },
+      worldRevision: state.worldRevision + 1,
+      movingObjectId: nextLocked && state.movingObjectId === objectId ? null : state.movingObjectId,
+      historyPast: pushSnapshot(state.historyPast, snapshot),
+      historyFuture: [],
+      lastError: null,
+    });
+    return true;
+  },
+
+  setObjectScale: (objectId, scale) => {
+    const state = get();
+    const existing = state.world.objects.find((o) => o.id === objectId);
+    if (!existing) return false;
+    if (existing.locked) {
+      set({ lastError: 'Object is locked. Unlock it in the Inspector first.' });
+      return false;
+    }
+    const clamped = Math.round(Math.max(0.5, Math.min(1.5, scale)) * 100) / 100;
+    if ((existing.scale ?? 1) === clamped) return true;
+
+    const snapshot = createSnapshot(state.world);
+    const nextObjects = state.world.objects.map((obj) =>
+      obj.id === objectId ? { ...obj, scale: clamped } : obj
+    );
+
+    set({
+      world: { ...state.world, objects: nextObjects },
+      worldRevision: state.worldRevision + 1,
+      previewScale: clamped,
       historyPast: pushSnapshot(state.historyPast, snapshot),
       historyFuture: [],
       lastError: null,
@@ -840,8 +971,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   deleteObject: (objectId) => {
     const state = get();
-    const exists = state.world.objects.some((o) => o.id === objectId);
-    if (!exists) return false;
+    const existing = state.world.objects.find((o) => o.id === objectId);
+    if (!existing) return false;
+    if (existing.locked) {
+      set({ lastError: 'Object is locked. Unlock it in the Inspector to delete.' });
+      return false;
+    }
 
     const snapshot = createSnapshot(state.world);
     const nextObjects = state.world.objects.filter((o) => o.id !== objectId);
@@ -1055,12 +1190,21 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       previewScale: 1,
       alwaysShowGrid: false,
       assetPanelOpen: true,
+      leftPanelOpen: true,
+      rightPanelOpen: true,
+      leftPanelWidth: 340,
+      rightPanelWidth: 300,
+      thumbnailDensity: 'comfortable',
+      assetLibraryViewMode: 'all',
+      favoriteAssetIds: [],
+      recentAssetIds: [],
       searchQuery: '',
       zoom: 1,
       settingsOpen: false,
       worldManagerOpen: false,
       lastError: null,
       saveStatus: 'idle',
+      hasUnsavedChanges: false,
       lastSavedAt: null,
       saveError: null,
       recoveryMessage: null,

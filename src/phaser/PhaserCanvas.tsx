@@ -15,9 +15,9 @@ export const PhaserCanvas: React.FC = () => {
     const config: Phaser.Types.Core.GameConfig = {
       type: Phaser.AUTO,
       parent: container,
-      backgroundColor: '#131a16',
+      backgroundColor: '#111518',
       scale: {
-        mode: Phaser.Scale.RESIZE,
+        mode: Phaser.Scale.NONE,
         width: container.clientWidth || window.innerWidth,
         height: container.clientHeight || window.innerHeight,
       },
@@ -30,15 +30,22 @@ export const PhaserCanvas: React.FC = () => {
 
     const game = new Phaser.Game(config);
 
-    const resizeObserver = new ResizeObserver(() => {
+    const syncCanvasSize = () => {
       if (!container) return;
-      const w = container.clientWidth;
-      const h = container.clientHeight;
+      const w = Math.floor(container.clientWidth);
+      const h = Math.floor(container.clientHeight);
       if (w > 0 && h > 0 && game.scale) {
-        game.scale.resize(w, h);
+        if (game.scale.width !== w || game.scale.height !== h) {
+          game.scale.resize(w, h);
+        }
       }
+    };
+
+    const resizeObserver = new ResizeObserver(() => {
+      requestAnimationFrame(syncCanvasSize);
     });
     resizeObserver.observe(container);
+    syncCanvasSize();
 
     return () => {
       resizeObserver.disconnect();

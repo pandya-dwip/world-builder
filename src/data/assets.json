@@ -11468,5 +11468,4093 @@
       "width": 816,
       "height": 456
     }
+  },
+  {
+    "id": "estate_japanese_traditional_01",
+    "name": "Japanese Traditional Estate",
+    "category": "residential",
+    "subcategory": "mansions_estates",
+    "assetType": "individual",
+    "description": "Sukiya-style estate of three timber pavilions under tiled hip-and-gable roofs, joined by covered engawa corridors around a raked-gravel garden with a pond and stone lanterns.",
+    "image": "/assets/nature-pack-03/Mansions/estate_japanese_traditional_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 5,
+      "height": 4
+    },
+    "anchor": {
+      "x": 0.4832,
+      "y": 0.597
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "mansion",
+      "landmark",
+      "japanese",
+      "estate",
+      "pavilion"
+    ],
+    "spriteSize": {
+      "width": 476,
+      "height": 268
+    }
+  },
+  {
+    "id": "estate_timber_stone_01",
+    "name": "Timber-and-Stone Estate House",
+    "category": "residential",
+    "subcategory": "mansions_estates",
+    "assetType": "individual",
+    "description": "Arts-and-Crafts estate of rough stone and dark timber: cascading gables with deep eaves, carved balconies, a glazed great-room gable and massive stone chimneys.",
+    "image": "/assets/nature-pack-03/Mansions/estate_timber_stone_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 5,
+      "height": 4
+    },
+    "anchor": {
+      "x": 0.4153,
+      "y": 0.6111
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "mansion",
+      "landmark",
+      "timber",
+      "stone",
+      "arts-and-crafts"
+    ],
+    "spriteSize": {
+      "width": 472,
+      "height": 324
+    }
+  },
+  {
+    "id": "manor_medieval_01",
+    "name": "Medieval Manor House",
+    "category": "residential",
+    "subcategory": "mansions_estates",
+    "assetType": "individual",
+    "description": "Fortified medieval manor: stone great hall with a steep tiled roof, jettied timber-framed solar wing, square stair tower with crenellations and a studded arched door.",
+    "image": "/assets/nature-pack-03/Mansions/manor_medieval_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 4,
+      "height": 3
+    },
+    "anchor": {
+      "x": 0.4176,
+      "y": 0.6462
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "mansion",
+      "landmark",
+      "medieval",
+      "manor",
+      "timber"
+    ],
+    "spriteSize": {
+      "width": 364,
+      "height": 260
+    }
+  },
+  {
+    "id": "mansion_chateau_01",
+    "name": "Ch\u00e2teau Mansion",
+    "category": "residential",
+    "subcategory": "mansions_estates",
+    "assetType": "individual",
+    "description": "French ch\u00e2teau of pale limestone with steep slate mansard roofs and dormers, four turrets with needle spires, a tall central pavilion and balustraded terrace stairs.",
+    "image": "/assets/nature-pack-03/Mansions/mansion_chateau_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 5,
+      "height": 3
+    },
+    "anchor": {
+      "x": 0.3805,
+      "y": 0.6739
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "mansion",
+      "landmark",
+      "french",
+      "chateau",
+      "turrets"
+    ],
+    "spriteSize": {
+      "width": 452,
+      "height": 368
+    }
+  },
+  {
+    "id": "mansion_english_country_01",
+    "name": "English Country Estate House",
+    "category": "residential",
+    "subcategory": "mansions_estates",
+    "assetType": "individual",
+    "description": "Red-brick Jacobean-style country house on an H-plan with stone quoins and mullions, shaped gables, two-storey bay windows and towering chimney clusters.",
+    "image": "/assets/nature-pack-03/Mansions/mansion_english_country_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 5,
+      "height": 3
+    },
+    "anchor": {
+      "x": 0.4286,
+      "y": 0.5989
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "mansion",
+      "landmark",
+      "english",
+      "brick",
+      "jacobean"
+    ],
+    "spriteSize": {
+      "width": 532,
+      "height": 364
+    }
+  },
+  {
+    "id": "mansion_european_countryside_01",
+    "name": "European Countryside Mansion",
+    "category": "residential",
+    "subcategory": "mansions_estates",
+    "assetType": "individual",
+    "description": "Honey-stone three-storey manor with two forward gabled wings, slate hipped roof, pedimented portico, clustered chimneys and flower-boxed windows.",
+    "image": "/assets/nature-pack-03/Mansions/mansion_european_countryside_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 5,
+      "height": 3
+    },
+    "anchor": {
+      "x": 0.3968,
+      "y": 0.6071
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "mansion",
+      "landmark",
+      "european",
+      "stone",
+      "countryside"
+    ],
+    "spriteSize": {
+      "width": 504,
+      "height": 336
+    }
+  },
+  {
+    "id": "mansion_gothic_manor_01",
+    "name": "Gothic Manor",
+    "category": "residential",
+    "subcategory": "mansions_estates",
+    "assetType": "individual",
+    "description": "Brooding dark-stone Gothic manor with steep pointed gables, lancet and rose windows, a square tower with soaring spire, iron cresting, finials and creeping ivy.",
+    "image": "/assets/nature-pack-03/Mansions/mansion_gothic_manor_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 4,
+      "height": 3
+    },
+    "anchor": {
+      "x": 0.4021,
+      "y": 0.6747
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "mansion",
+      "landmark",
+      "gothic",
+      "dark",
+      "spire"
+    ],
+    "spriteSize": {
+      "width": 388,
+      "height": 332
+    }
+  },
+  {
+    "id": "mansion_grand_stone_01",
+    "name": "Grand Stone Mansion",
+    "category": "residential",
+    "subcategory": "mansions_estates",
+    "assetType": "individual",
+    "description": "Beaux-Arts limestone mansion: rusticated ground floor, giant-order columned centre with pediment, copper mansard wings, central dome and urn-topped balustrade parapet.",
+    "image": "/assets/nature-pack-03/Mansions/mansion_grand_stone_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 5,
+      "height": 4
+    },
+    "anchor": {
+      "x": 0.3778,
+      "y": 0.6
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "mansion",
+      "landmark",
+      "classical",
+      "beaux-arts",
+      "dome"
+    ],
+    "spriteSize": {
+      "width": 540,
+      "height": 340
+    }
+  },
+  {
+    "id": "mansion_italian_villa_01",
+    "name": "Italian Renaissance Villa",
+    "category": "residential",
+    "subcategory": "mansions_estates",
+    "assetType": "individual",
+    "description": "Ochre stucco Renaissance villa with a ground-floor loggia of arches, piano nobile balconies, shallow terracotta roofs, a belvedere tower and flanking cypresses.",
+    "image": "/assets/nature-pack-03/Mansions/mansion_italian_villa_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 5,
+      "height": 3
+    },
+    "anchor": {
+      "x": 0.4189,
+      "y": 0.689
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "mansion",
+      "landmark",
+      "italian",
+      "renaissance",
+      "villa"
+    ],
+    "spriteSize": {
+      "width": 444,
+      "height": 328
+    }
+  },
+  {
+    "id": "mansion_mountain_grand_01",
+    "name": "Grand Mountain Mansion",
+    "category": "residential",
+    "subcategory": "mansions_estates",
+    "assetType": "individual",
+    "description": "Massive alpine lodge-mansion on a rugged stone plinth: towering timber gables with full-height glazing, wraparound balconies, steep snow-shedding roofs and twin stone chimneys.",
+    "image": "/assets/nature-pack-03/Mansions/mansion_mountain_grand_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 5,
+      "height": 4
+    },
+    "anchor": {
+      "x": 0.4252,
+      "y": 0.6633
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "mansion",
+      "landmark",
+      "mountain",
+      "alpine",
+      "lodge"
+    ],
+    "spriteSize": {
+      "width": 508,
+      "height": 392
+    }
+  },
+  {
+    "id": "mansion_victorian_01",
+    "name": "Victorian Mansion",
+    "category": "residential",
+    "subcategory": "mansions_estates",
+    "assetType": "individual",
+    "description": "Asymmetric painted Victorian with a three-storey corner turret, scalloped-shingle gables, wraparound porch with gingerbread trim, bay windows, ridge cresting and tall chimneys.",
+    "image": "/assets/nature-pack-03/Mansions/mansion_victorian_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 4,
+      "height": 3
+    },
+    "anchor": {
+      "x": 0.4286,
+      "y": 0.6575
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "mansion",
+      "landmark",
+      "victorian",
+      "turret",
+      "painted"
+    ],
+    "spriteSize": {
+      "width": 364,
+      "height": 292
+    }
+  },
+  {
+    "id": "palace_residence_01",
+    "name": "Palace Residence",
+    "category": "residential",
+    "subcategory": "mansions_estates",
+    "assetType": "individual",
+    "description": "Sweeping palace-like residence in cream and gold: a domed central rotunda, long colonnaded wings, copper roofs, statue-lined balustrades and a grand cascading staircase.",
+    "image": "/assets/nature-pack-03/Mansions/palace_residence_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 7,
+      "height": 4
+    },
+    "anchor": {
+      "x": 0.4136,
+      "y": 0.5773
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "mansion",
+      "landmark",
+      "palace",
+      "royal",
+      "dome"
+    ],
+    "spriteSize": {
+      "width": 648,
+      "height": 388
+    }
+  },
+  {
+    "id": "estate_country_outbuildings_01",
+    "name": "Large Country Estate with Outbuildings",
+    "category": "residential",
+    "subcategory": "mansions_estates",
+    "assetType": "cluster",
+    "description": "Brick country house with its working estate: a stable block with clock cupola, carriage house, Victorian glasshouse, walled kitchen garden and parkland trees.",
+    "image": "/assets/nature-pack-03/Estates/estate_country_outbuildings_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 9,
+      "height": 7
+    },
+    "anchor": {
+      "x": 0.5145,
+      "y": 0.544
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "estate",
+      "mansion",
+      "composition",
+      "residential",
+      "estate",
+      "stables",
+      "country"
+    ],
+    "spriteSize": {
+      "width": 1104,
+      "height": 636
+    }
+  },
+  {
+    "id": "estate_fountain_driveway_01",
+    "name": "Mansion with Fountain and Circular Driveway",
+    "category": "residential",
+    "subcategory": "mansions_estates",
+    "assetType": "cluster",
+    "description": "Beaux-Arts stone mansion approached by a sweeping circular gravel driveway around a tiered fountain, edged with lawns, lamp posts and avenue trees.",
+    "image": "/assets/nature-pack-03/Estates/estate_fountain_driveway_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 7,
+      "height": 7
+    },
+    "anchor": {
+      "x": 0.5177,
+      "y": 0.5121
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "estate",
+      "mansion",
+      "composition",
+      "residential",
+      "fountain",
+      "driveway"
+    ],
+    "spriteSize": {
+      "width": 904,
+      "height": 496
+    }
+  },
+  {
+    "id": "estate_front_garden_01",
+    "name": "Mansion with Landscaped Front Garden",
+    "category": "residential",
+    "subcategory": "mansions_estates",
+    "assetType": "cluster",
+    "description": "Honey-stone country mansion fronted by a formal parterre: clipped box hedges, flower beds, topiary cones, a central gravel walk and a low wall with gate piers.",
+    "image": "/assets/nature-pack-03/Estates/estate_front_garden_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 7,
+      "height": 7
+    },
+    "anchor": {
+      "x": 0.5105,
+      "y": 0.5373
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "estate",
+      "mansion",
+      "composition",
+      "residential",
+      "garden",
+      "parterre"
+    ],
+    "spriteSize": {
+      "width": 956,
+      "height": 536
+    }
+  },
+  {
+    "id": "estate_private_garden_gazebo_01",
+    "name": "Mansion with Private Garden and Gazebo",
+    "category": "residential",
+    "subcategory": "mansions_estates",
+    "assetType": "cluster",
+    "description": "Victorian mansion with a romantic private garden: white gazebo, lily pond, rose beds, winding paths, picket fence and shade trees.",
+    "image": "/assets/nature-pack-03/Estates/estate_private_garden_gazebo_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 7,
+      "height": 6
+    },
+    "anchor": {
+      "x": 0.512,
+      "y": 0.5775
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "estate",
+      "mansion",
+      "composition",
+      "residential",
+      "garden",
+      "gazebo",
+      "victorian"
+    ],
+    "spriteSize": {
+      "width": 836,
+      "height": 516
+    }
+  },
+  {
+    "id": "estate_walled_courtyard_01",
+    "name": "Mansion with Walled Courtyard",
+    "category": "residential",
+    "subcategory": "mansions_estates",
+    "assetType": "cluster",
+    "description": "Italian villa set behind high ochre walls: an arched gateway opens onto a paved cortile with a central wellhead, potted lemon trees, cypresses and a shaded pergola.",
+    "image": "/assets/nature-pack-03/Estates/estate_walled_courtyard_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 7,
+      "height": 6
+    },
+    "anchor": {
+      "x": 0.5087,
+      "y": 0.5238
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "estate",
+      "mansion",
+      "composition",
+      "residential",
+      "courtyard",
+      "walled",
+      "italian"
+    ],
+    "spriteSize": {
+      "width": 920,
+      "height": 504
+    }
+  },
+  {
+    "id": "house_english_countryside_01",
+    "name": "English Countryside Home",
+    "category": "residential",
+    "subcategory": "old_world",
+    "assetType": "individual",
+    "description": "Rambling red-brick and tile-hung countryside home with a catslide roof, white casements, a gabled porch smothered in roses and a pair of chimneys.",
+    "image": "/assets/nature-pack-03/Old_World_Houses/house_english_countryside_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3968,
+      "y": 0.6698
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "english",
+      "brick",
+      "countryside"
+    ],
+    "spriteSize": {
+      "width": 252,
+      "height": 212
+    }
+  },
+  {
+    "id": "house_flower_entrance_01",
+    "name": "Cottage with Flower-Covered Entrance",
+    "category": "residential",
+    "subcategory": "old_world",
+    "assetType": "individual",
+    "description": "Pale-blue cottage whose arched entrance is buried under a wisteria and rose arbour, with matching window boxes, a picket gate and a cobbled step.",
+    "image": "/assets/nature-pack-03/Old_World_Houses/house_flower_entrance_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4583,
+      "y": 0.6375
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "cottage",
+      "flowers",
+      "storybook"
+    ],
+    "spriteSize": {
+      "width": 240,
+      "height": 160
+    }
+  },
+  {
+    "id": "house_french_country_01",
+    "name": "Old French Countryside House",
+    "category": "residential",
+    "subcategory": "old_world",
+    "assetType": "individual",
+    "description": "Proven\u00e7al mas of sun-faded rose plaster over stone with pale blue louvred shutters, a shallow Roman-tile roof, wrought-iron balcony and lavender beds.",
+    "image": "/assets/nature-pack-03/Old_World_Houses/house_french_country_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3906,
+      "y": 0.6531
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "french",
+      "provencal"
+    ],
+    "spriteSize": {
+      "width": 256,
+      "height": 196
+    }
+  },
+  {
+    "id": "house_german_halftimber_01",
+    "name": "German Half-Timbered House",
+    "category": "residential",
+    "subcategory": "old_world",
+    "assetType": "individual",
+    "description": "Tall Fachwerk town house with red-oxide timbers in Mann-figure bracing, jettied upper storeys, a steep gable facing the street and window boxes of red geraniums.",
+    "image": "/assets/nature-pack-03/Old_World_Houses/house_german_halftimber_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3521,
+      "y": 0.6894
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "german",
+      "fachwerk",
+      "half-timbered"
+    ],
+    "spriteSize": {
+      "width": 284,
+      "height": 264
+    }
+  },
+  {
+    "id": "house_italian_village_01",
+    "name": "Old Italian Village House",
+    "category": "residential",
+    "subcategory": "old_world",
+    "assetType": "individual",
+    "description": "Narrow terracotta-washed house of three storeys with green shutters, an iron balcony draped in laundry, terracotta pots on the steps and a pantiled roof.",
+    "image": "/assets/nature-pack-03/Old_World_Houses/house_italian_village_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3448,
+      "y": 0.6735
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "italian",
+      "village",
+      "mediterranean"
+    ],
+    "spriteSize": {
+      "width": 232,
+      "height": 196
+    }
+  },
+  {
+    "id": "house_medieval_cottage_01",
+    "name": "Medieval European Cottage",
+    "category": "residential",
+    "subcategory": "old_world",
+    "assetType": "individual",
+    "description": "Low rubble-stone cottage with a steep mossy tile roof, tiny deep-set windows, plank door with iron straps, lean-to log store and smoke-blackened chimney.",
+    "image": "/assets/nature-pack-03/Old_World_Houses/house_medieval_cottage_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4016,
+      "y": 0.6596
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "medieval",
+      "cottage",
+      "stone"
+    ],
+    "spriteSize": {
+      "width": 244,
+      "height": 188
+    }
+  },
+  {
+    "id": "house_old_balcony_01",
+    "name": "Old House with Small Balcony",
+    "category": "residential",
+    "subcategory": "old_world",
+    "assetType": "individual",
+    "description": "Narrow ochre town house with a carved timber balcony on the upper floor, flower boxes, arched ground-floor door and a hipped clay-tile roof with dormer.",
+    "image": "/assets/nature-pack-03/Old_World_Houses/house_old_balcony_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3839,
+      "y": 0.6395
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "balcony",
+      "town-house"
+    ],
+    "spriteSize": {
+      "width": 224,
+      "height": 172
+    }
+  },
+  {
+    "id": "house_outdoor_staircase_01",
+    "name": "Village House with Outdoor Staircase",
+    "category": "residential",
+    "subcategory": "old_world",
+    "assetType": "individual",
+    "description": "Mediterranean-style village house whose upper floor is reached by a stone outdoor stair with a pergola landing, blue door, potted geraniums and a vine.",
+    "image": "/assets/nature-pack-03/Old_World_Houses/house_outdoor_staircase_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4286,
+      "y": 0.6395
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "staircase",
+      "village",
+      "mediterranean"
+    ],
+    "spriteSize": {
+      "width": 224,
+      "height": 172
+    }
+  },
+  {
+    "id": "house_stone_courtyard_01",
+    "name": "Old House with Stone Courtyard",
+    "category": "residential",
+    "subcategory": "old_world",
+    "assetType": "individual",
+    "description": "L-shaped stone farmhouse wrapped around a cobbled courtyard with a stone well, a trough of flowers, an arched carriage gate in the boundary wall and a mature tree.",
+    "image": "/assets/nature-pack-03/Old_World_Houses/house_stone_courtyard_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 3,
+      "height": 3
+    },
+    "anchor": {
+      "x": 0.4639,
+      "y": 0.6136
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "courtyard",
+      "stone"
+    ],
+    "spriteSize": {
+      "width": 388,
+      "height": 264
+    }
+  },
+  {
+    "id": "house_stone_village_01",
+    "name": "Stone Village Cottage",
+    "category": "residential",
+    "subcategory": "old_world",
+    "assetType": "individual",
+    "description": "Two-room honey-stone village cottage with dressed quoins, a slate roof with two chimneys, painted shutters and a little gated front yard.",
+    "image": "/assets/nature-pack-03/Old_World_Houses/house_stone_village_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4444,
+      "y": 0.6667
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "stone",
+      "village"
+    ],
+    "spriteSize": {
+      "width": 252,
+      "height": 180
+    }
+  },
+  {
+    "id": "house_thatched_cottage_01",
+    "name": "Thatched-Roof Cottage",
+    "category": "residential",
+    "subcategory": "old_world",
+    "assetType": "individual",
+    "description": "Fairytale whitewashed cottage under a deep, rounded reed thatch with eyebrow dormer, scalloped ridge, rose-framed door and a wonky brick chimney.",
+    "image": "/assets/nature-pack-03/Old_World_Houses/house_thatched_cottage_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4224,
+      "y": 0.6556
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "thatch",
+      "cottage",
+      "storybook"
+    ],
+    "spriteSize": {
+      "width": 232,
+      "height": 180
+    }
+  },
+  {
+    "id": "house_tudor_01",
+    "name": "Tudor Timber-Framed House",
+    "category": "residential",
+    "subcategory": "old_world",
+    "assetType": "individual",
+    "description": "Jettied Tudor house with close-studded black-and-white framing, herringbone brick infill on the ground floor, leaded casements and a tall brick chimney.",
+    "image": "/assets/nature-pack-03/Old_World_Houses/house_tudor_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3889,
+      "y": 0.6852
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "tudor",
+      "timber-frame",
+      "english"
+    ],
+    "spriteSize": {
+      "width": 252,
+      "height": 216
+    }
+  },
+  {
+    "id": "house_village_two_storey_01",
+    "name": "Two-Storey Village Home",
+    "category": "residential",
+    "subcategory": "old_world",
+    "assetType": "individual",
+    "description": "Classic village house: lime-plastered upper floor over a stone ground floor, symmetrical sash windows, fanlight door, slate roof and twin end chimneys.",
+    "image": "/assets/nature-pack-03/Old_World_Houses/house_village_two_storey_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3814,
+      "y": 0.6562
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "village",
+      "georgian",
+      "two-storey"
+    ],
+    "spriteSize": {
+      "width": 236,
+      "height": 192
+    }
+  },
+  {
+    "id": "cabin_mountain_stone_01",
+    "name": "Mountain Stone Cabin",
+    "category": "residential",
+    "subcategory": "traditional",
+    "assetType": "individual",
+    "description": "Squat alpine cabin of heavy granite blocks with a steep slate roof weighted with stones, a timber gable balcony, deep-set windows and a stacked woodpile.",
+    "image": "/assets/nature-pack-03/Traditional_Houses/cabin_mountain_stone_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4083,
+      "y": 0.6562
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "mountain",
+      "stone",
+      "cabin",
+      "alpine"
+    ],
+    "spriteSize": {
+      "width": 240,
+      "height": 192
+    }
+  },
+  {
+    "id": "cottage_riverside_old_01",
+    "name": "Old Riverside Cottage",
+    "category": "residential",
+    "subcategory": "traditional",
+    "assetType": "individual",
+    "description": "Weather-boarded cottage on stone footings at the water's edge with a mossy roof, a little jetty, moored rowing boat, reeds and a lantern by the door.",
+    "image": "/assets/nature-pack-03/Traditional_Houses/cottage_riverside_old_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4937,
+      "y": 0.59
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "riverside",
+      "cottage",
+      "water"
+    ],
+    "spriteSize": {
+      "width": 316,
+      "height": 200
+    }
+  },
+  {
+    "id": "farmhouse_old_chimney_01",
+    "name": "Old Farmhouse with Chimney",
+    "category": "residential",
+    "subcategory": "traditional",
+    "assetType": "individual",
+    "description": "Long low stone-and-cob farmhouse with a massive external stone chimney, sagging pantile roof, stable-half doors, a lean-to dairy and a wooden bench by the door.",
+    "image": "/assets/nature-pack-03/Traditional_Houses/farmhouse_old_chimney_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 3,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4348,
+      "y": 0.6383
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "farmhouse",
+      "chimney",
+      "rural"
+    ],
+    "spriteSize": {
+      "width": 276,
+      "height": 188
+    }
+  },
+  {
+    "id": "house_brick_traditional_01",
+    "name": "Traditional Brick House",
+    "category": "residential",
+    "subcategory": "traditional",
+    "assetType": "individual",
+    "description": "Solid Victorian red-brick terrace house with stone lintels, a projecting bay window, recessed arched porch, decorative brick banding and a slate roof with chimney pots.",
+    "image": "/assets/nature-pack-03/Traditional_Houses/house_brick_traditional_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4,
+      "y": 0.625
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "brick",
+      "victorian",
+      "terrace"
+    ],
+    "spriteSize": {
+      "width": 240,
+      "height": 192
+    }
+  },
+  {
+    "id": "house_east_asian_courtyard_01",
+    "name": "Traditional East Asian Courtyard House",
+    "category": "residential",
+    "subcategory": "traditional",
+    "assetType": "individual",
+    "description": "Siheyuan-style compound: grey-brick halls with upswept tiled roofs and red-lacquered columns enclosing a paved courtyard with a scholar's rock, potted pine and moon gate.",
+    "image": "/assets/nature-pack-03/Traditional_Houses/house_east_asian_courtyard_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 3,
+      "height": 3
+    },
+    "anchor": {
+      "x": 0.4541,
+      "y": 0.5763
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "east-asian",
+      "courtyard",
+      "siheyuan"
+    ],
+    "spriteSize": {
+      "width": 392,
+      "height": 236
+    }
+  },
+  {
+    "id": "house_japanese_wooden_01",
+    "name": "Traditional Japanese Wooden Home",
+    "category": "residential",
+    "subcategory": "traditional",
+    "assetType": "individual",
+    "description": "Minka-style farmhouse of dark cedar with a heavy thatched irimoya roof, deep engawa veranda, sliding shoji and amado panels and a stone step garden.",
+    "image": "/assets/nature-pack-03/Traditional_Houses/house_japanese_wooden_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4403,
+      "y": 0.6023
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "japanese",
+      "minka",
+      "wooden"
+    ],
+    "spriteSize": {
+      "width": 268,
+      "height": 176
+    }
+  },
+  {
+    "id": "house_rustic_wooden_01",
+    "name": "Rustic Wooden Countryside House",
+    "category": "residential",
+    "subcategory": "traditional",
+    "assetType": "individual",
+    "description": "Weathered grey board-and-batten country house on fieldstone piers with a rusty tin roof, deep front porch with rockers, stovepipe and rain barrel.",
+    "image": "/assets/nature-pack-03/Traditional_Houses/house_rustic_wooden_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4483,
+      "y": 0.6279
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "residential",
+      "house",
+      "old-world",
+      "rustic",
+      "wooden",
+      "countryside"
+    ],
+    "spriteSize": {
+      "width": 232,
+      "height": 172
+    }
+  },
+  {
+    "id": "apothecary_old_01",
+    "name": "Old Apothecary",
+    "category": "residential",
+    "subcategory": "medieval",
+    "assetType": "individual",
+    "description": "Crooked timber-framed apothecary with a bowed bay window of coloured bottles, bundles of herbs drying under the eaves, green door and a mortar-and-pestle sign.",
+    "image": "/assets/nature-pack-03/Medieval_Houses/apothecary_old_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3818,
+      "y": 0.6702
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "medieval",
+      "fantasy",
+      "old-world",
+      "apothecary",
+      "herbs",
+      "shop"
+    ],
+    "spriteSize": {
+      "width": 220,
+      "height": 188
+    }
+  },
+  {
+    "id": "blacksmith_workshop_01",
+    "name": "Blacksmith Workshop",
+    "category": "residential",
+    "subcategory": "medieval",
+    "assetType": "individual",
+    "description": "Stone smithy with an open-fronted forge glowing orange, a hooded chimney trailing smoke, anvil and quench barrel under a timber lean-to and racks of tools.",
+    "image": "/assets/nature-pack-03/Medieval_Houses/blacksmith_workshop_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3621,
+      "y": 0.7143
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "medieval",
+      "fantasy",
+      "old-world",
+      "blacksmith",
+      "forge",
+      "workshop"
+    ],
+    "spriteSize": {
+      "width": 232,
+      "height": 224
+    }
+  },
+  {
+    "id": "castle_court_barracks_01",
+    "name": "Castle Barracks and Armoury",
+    "category": "residential",
+    "subcategory": "medieval",
+    "assetType": "individual",
+    "description": "Long two-storey stone-and-timber barracks with jettied quarters above, plank doors and a spear rack outside.",
+    "image": "/assets/nature-pack-03/Medieval_Houses/castle_court_barracks_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 3,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.4328,
+      "y": 0.6176
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "medieval",
+      "fantasy",
+      "old-world",
+      "castle",
+      "courtyard",
+      "barracks"
+    ],
+    "spriteSize": {
+      "width": 268,
+      "height": 204
+    }
+  },
+  {
+    "id": "castle_court_chapel_01",
+    "name": "Castle Chapel",
+    "category": "residential",
+    "subcategory": "medieval",
+    "assetType": "individual",
+    "description": "Pale limestone castle chapel with lancet windows and a slender bell-cote spire topped by a gilded cross.",
+    "image": "/assets/nature-pack-03/Medieval_Houses/castle_court_chapel_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 1,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3814,
+      "y": 0.6635
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "medieval",
+      "fantasy",
+      "old-world",
+      "castle",
+      "courtyard",
+      "chapel"
+    ],
+    "spriteSize": {
+      "width": 236,
+      "height": 208
+    }
+  },
+  {
+    "id": "castle_court_great_hall_01",
+    "name": "Castle Great Hall",
+    "category": "residential",
+    "subcategory": "medieval",
+    "assetType": "individual",
+    "description": "Stone great hall for a castle courtyard: tall traceried windows glowing within, rose-window gable, iron cresting and a massive chimney.",
+    "image": "/assets/nature-pack-03/Medieval_Houses/castle_court_great_hall_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 3,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4058,
+      "y": 0.6491
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "medieval",
+      "fantasy",
+      "old-world",
+      "castle",
+      "courtyard",
+      "hall"
+    ],
+    "spriteSize": {
+      "width": 276,
+      "height": 228
+    }
+  },
+  {
+    "id": "castle_gatehouse_01",
+    "name": "Castle Gatehouse",
+    "category": "residential",
+    "subcategory": "medieval",
+    "assetType": "individual",
+    "description": "Mighty twin-towered gatehouse with a raised portcullis, murder-hole arch, heraldic shield, crenellated walkway, wall stubs and a timber drawbridge.",
+    "image": "/assets/nature-pack-03/Medieval_Houses/castle_gatehouse_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 3,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.427,
+      "y": 0.6194
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "medieval",
+      "fantasy",
+      "old-world",
+      "castle",
+      "gatehouse",
+      "portcullis"
+    ],
+    "spriteSize": {
+      "width": 356,
+      "height": 268
+    }
+  },
+  {
+    "id": "castle_large_01",
+    "name": "Large Castle",
+    "category": "residential",
+    "subcategory": "medieval",
+    "assetType": "individual",
+    "description": "Formidable concentric castle: high curtain walls with six round towers, a massive square keep with corner turrets, a great hall, chapel spire, gatehouse and flying banners.",
+    "image": "/assets/nature-pack-03/Medieval_Houses/castle_large_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 6,
+      "height": 6
+    },
+    "anchor": {
+      "x": 0.4851,
+      "y": 0.6077
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "medieval",
+      "fantasy",
+      "old-world",
+      "castle",
+      "fortress",
+      "large"
+    ],
+    "spriteSize": {
+      "width": 804,
+      "height": 520
+    }
+  },
+  {
+    "id": "castle_residence_01",
+    "name": "Castle-Style Residence",
+    "category": "residential",
+    "subcategory": "medieval",
+    "assetType": "individual",
+    "description": "Compact keep-like residence of pale stone with corbelled bartizan turrets on each corner, crenellated parapet, tall mullioned windows and a grand arched doorway.",
+    "image": "/assets/nature-pack-03/Medieval_Houses/castle_residence_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 3,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3855,
+      "y": 0.6875
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "medieval",
+      "fantasy",
+      "old-world",
+      "castle",
+      "keep",
+      "residence"
+    ],
+    "spriteSize": {
+      "width": 332,
+      "height": 288
+    }
+  },
+  {
+    "id": "castle_tower_round_tall_01",
+    "name": "Tall Round Castle Tower",
+    "category": "residential",
+    "subcategory": "medieval",
+    "assetType": "individual",
+    "description": "Slender round tower with a machicolated crown, banded stonework, slit windows and a soaring slate spire with banner.",
+    "image": "/assets/nature-pack-03/Medieval_Houses/castle_tower_round_tall_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.2778,
+      "y": 0.8026
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "medieval",
+      "fantasy",
+      "old-world",
+      "castle",
+      "tower",
+      "round"
+    ],
+    "spriteSize": {
+      "width": 180,
+      "height": 304
+    }
+  },
+  {
+    "id": "castle_tower_square_01",
+    "name": "Square Castle Tower",
+    "category": "residential",
+    "subcategory": "medieval",
+    "assetType": "individual",
+    "description": "Tall square keep tower with arrow slits, a corbelled crenellated parapet and corner bartizans; joins castle walls on two sides.",
+    "image": "/assets/nature-pack-03/Medieval_Houses/castle_tower_square_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.3621,
+      "y": 0.7213
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "medieval",
+      "fantasy",
+      "old-world",
+      "castle",
+      "tower",
+      "square"
+    ],
+    "spriteSize": {
+      "width": 232,
+      "height": 244
+    }
+  },
+  {
+    "id": "guild_house_01",
+    "name": "Old Guild House",
+    "category": "residential",
+    "subcategory": "medieval",
+    "assetType": "individual",
+    "description": "Proud guild hall with a tall stepped brick gable, stone-mullioned windows, gilded crest, carved oriel and the guild's banners above an arched oak door.",
+    "image": "/assets/nature-pack-03/Medieval_Houses/guild_house_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 3
+    },
+    "anchor": {
+      "x": 0.3288,
+      "y": 0.6721
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "medieval",
+      "fantasy",
+      "old-world",
+      "guild",
+      "civic",
+      "stepped-gable"
+    ],
+    "spriteSize": {
+      "width": 292,
+      "height": 244
+    }
+  },
+  {
+    "id": "inn_stone_01",
+    "name": "Stone Inn",
+    "category": "residential",
+    "subcategory": "medieval",
+    "assetType": "individual",
+    "description": "Three-storey coaching inn of dressed stone, the Stag and Lantern, with a carriage arch to the stable yard, bay windows, slate roof with dormers and a lantern-hung entrance.",
+    "image": "/assets/nature-pack-03/Medieval_Houses/inn_stone_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 3,
+      "height": 3
+    },
+    "anchor": {
+      "x": 0.3875,
+      "y": 0.6765
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "medieval",
+      "fantasy",
+      "old-world",
+      "inn",
+      "stone",
+      "coaching"
+    ],
+    "spriteSize": {
+      "width": 320,
+      "height": 272
+    }
+  },
+  {
+    "id": "manor_fortified_small_01",
+    "name": "Small Fortified Manor",
+    "category": "residential",
+    "subcategory": "medieval",
+    "assetType": "individual",
+    "description": "Moated-style fortified manor: crenellated curtain wall with a corner tower and arched gate, enclosing a slate-roofed hall house with tall chimneys.",
+    "image": "/assets/nature-pack-03/Medieval_Houses/manor_fortified_small_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 3,
+      "height": 3
+    },
+    "anchor": {
+      "x": 0.4624,
+      "y": 0.6016
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "medieval",
+      "fantasy",
+      "old-world",
+      "fortified",
+      "manor",
+      "walls"
+    ],
+    "spriteSize": {
+      "width": 372,
+      "height": 256
+    }
+  },
+  {
+    "id": "market_house_medieval_01",
+    "name": "Medieval Market Building",
+    "category": "residential",
+    "subcategory": "medieval",
+    "assetType": "individual",
+    "description": "Market house raised on stone arches: an open arcaded ground floor sheltering traders' stalls beneath a timber-framed council chamber with a clock gable.",
+    "image": "/assets/nature-pack-03/Medieval_Houses/market_house_medieval_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 3,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4203,
+      "y": 0.6574
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "medieval",
+      "fantasy",
+      "old-world",
+      "market",
+      "arcade",
+      "civic"
+    ],
+    "spriteSize": {
+      "width": 276,
+      "height": 216
+    }
+  },
+  {
+    "id": "medieval_merchant_house_01",
+    "name": "Medieval Merchant House",
+    "category": "residential",
+    "subcategory": "medieval",
+    "assetType": "individual",
+    "description": "Prosperous merchant's town house: stone shopfront with open counter and wares, two jettied timber-framed storeys, a hoist beam in the gable and a painted hanging sign.",
+    "image": "/assets/nature-pack-03/Medieval_Houses/medieval_merchant_house_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.35,
+      "y": 0.6719
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "medieval",
+      "fantasy",
+      "old-world",
+      "merchant",
+      "shop",
+      "timber"
+    ],
+    "spriteSize": {
+      "width": 280,
+      "height": 256
+    }
+  },
+  {
+    "id": "medieval_stone_house_01",
+    "name": "Medieval Stone House",
+    "category": "residential",
+    "subcategory": "medieval",
+    "assetType": "individual",
+    "description": "Two-storey rubble-stone house with a steep slate roof, small leaded windows with plank shutters, a heavy arched door and a corbelled side chimney.",
+    "image": "/assets/nature-pack-03/Medieval_Houses/medieval_stone_house_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3667,
+      "y": 0.6667
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "medieval",
+      "fantasy",
+      "old-world",
+      "stone",
+      "house"
+    ],
+    "spriteSize": {
+      "width": 240,
+      "height": 204
+    }
+  },
+  {
+    "id": "tavern_medieval_01",
+    "name": "Medieval Tavern",
+    "category": "residential",
+    "subcategory": "medieval",
+    "assetType": "individual",
+    "description": "Rambling timber-and-stone tavern, The Gilded Goose, with jettied upper rooms, glowing leaded windows, outdoor benches and barrels, lanterns and a hanging tankard sign.",
+    "image": "/assets/nature-pack-03/Medieval_Houses/tavern_medieval_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 3,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3973,
+      "y": 0.6552
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "medieval",
+      "fantasy",
+      "old-world",
+      "tavern",
+      "inn",
+      "pub"
+    ],
+    "spriteSize": {
+      "width": 292,
+      "height": 232
+    }
+  },
+  {
+    "id": "watchtower_residence_01",
+    "name": "Watchtower Residence",
+    "category": "residential",
+    "subcategory": "medieval",
+    "assetType": "individual",
+    "description": "Tall square tower-house of stone with a projecting timber hoarding storey, small windows, an external stair to a raised door and a steep pyramid roof with weathervane.",
+    "image": "/assets/nature-pack-03/Medieval_Houses/watchtower_residence_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.3158,
+      "y": 0.7222
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "medieval",
+      "fantasy",
+      "old-world",
+      "tower",
+      "residence",
+      "fortified"
+    ],
+    "spriteSize": {
+      "width": 228,
+      "height": 252
+    }
+  },
+  {
+    "id": "apothecary_traditional_01",
+    "name": "Traditional Apothecary",
+    "category": "commercial",
+    "subcategory": "traditional_shops",
+    "assetType": "individual",
+    "description": "Victorian chemist with a glossy black shopfront and gilded lettering, huge coloured carboys glowing in the window, mahogany drawers inside and a pestle sign.",
+    "image": "/assets/nature-pack-03/Traditional_Shops/apothecary_traditional_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3879,
+      "y": 0.6354
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "commercial",
+      "shop",
+      "old-town",
+      "apothecary",
+      "chemist",
+      "pharmacy"
+    ],
+    "spriteSize": {
+      "width": 232,
+      "height": 192
+    }
+  },
+  {
+    "id": "blacksmith_shop_old_01",
+    "name": "Old Blacksmith Shop",
+    "category": "commercial",
+    "subcategory": "traditional_shops",
+    "assetType": "individual",
+    "description": "Town ironworks of soot-darkened brick with tall double coach doors open on a glowing forge, horseshoes and ironmongery displayed outside and a bellows-shaped sign.",
+    "image": "/assets/nature-pack-03/Traditional_Shops/blacksmith_shop_old_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3929,
+      "y": 0.6863
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "commercial",
+      "shop",
+      "old-town",
+      "blacksmith",
+      "ironworks",
+      "forge"
+    ],
+    "spriteSize": {
+      "width": 224,
+      "height": 204
+    }
+  },
+  {
+    "id": "cafe_vintage_01",
+    "name": "Vintage Caf\u00e9",
+    "category": "commercial",
+    "subcategory": "traditional_shops",
+    "assetType": "individual",
+    "description": "Belle-\u00e9poque caf\u00e9 with a black-and-gold shopfront, scalloped awning, bentwood bistro chairs on the pavement, globe lamps and an upstairs salon behind wrought-iron balconettes.",
+    "image": "/assets/nature-pack-03/Traditional_Shops/cafe_vintage_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4453,
+      "y": 0.6383
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "commercial",
+      "shop",
+      "old-town",
+      "cafe",
+      "vintage",
+      "coffee"
+    ],
+    "spriteSize": {
+      "width": 256,
+      "height": 188
+    }
+  },
+  {
+    "id": "hotel_old_town_01",
+    "name": "Old Town Hotel",
+    "category": "commercial",
+    "subcategory": "traditional_shops",
+    "assetType": "individual",
+    "description": "Four-storey Edwardian hotel of cream stone with a corner cupola, wrought-iron balconies, striped entrance canopy, brass-lettered fascia and bay trees at the door.",
+    "image": "/assets/nature-pack-03/Traditional_Shops/hotel_old_town_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 3,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3494,
+      "y": 0.669
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "commercial",
+      "shop",
+      "old-town",
+      "hotel",
+      "edwardian",
+      "old-town"
+    ],
+    "spriteSize": {
+      "width": 332,
+      "height": 284
+    }
+  },
+  {
+    "id": "inn_traditional_01",
+    "name": "Traditional Inn",
+    "category": "commercial",
+    "subcategory": "traditional_shops",
+    "assetType": "individual",
+    "description": "Long whitewashed coaching inn, The Wayfarer's Rest, with black window trim, a thatched roof with dormers, a lantern-lit porch, horse trough and painted sign post.",
+    "image": "/assets/nature-pack-03/Traditional_Shops/inn_traditional_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 3,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4296,
+      "y": 0.6574
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "commercial",
+      "shop",
+      "old-town",
+      "inn",
+      "thatch",
+      "coaching"
+    ],
+    "spriteSize": {
+      "width": 284,
+      "height": 216
+    }
+  },
+  {
+    "id": "market_hall_victorian_01",
+    "name": "Victorian Market Hall",
+    "category": "commercial",
+    "subcategory": "traditional_shops",
+    "assetType": "individual",
+    "description": "Cast-iron and glass covered market hall with a brick entrance arch, clock pediment, glazed barrel roof and colourful stalls visible through the arcades.",
+    "image": "/assets/nature-pack-03/Traditional_Shops/market_hall_victorian_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 4,
+      "height": 3
+    },
+    "anchor": {
+      "x": 0.4105,
+      "y": 0.5952
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "commercial",
+      "shop",
+      "old-town",
+      "market",
+      "hall",
+      "victorian",
+      "glass"
+    ],
+    "spriteSize": {
+      "width": 380,
+      "height": 252
+    }
+  },
+  {
+    "id": "restaurant_old_01",
+    "name": "Old Restaurant",
+    "category": "commercial",
+    "subcategory": "traditional_shops",
+    "assetType": "individual",
+    "description": "Ivy-clad stone trattoria with a deep wine-red shopfront, candlelit windows, chalk menu board, potted olive trees and a vine-covered terrace pergola.",
+    "image": "/assets/nature-pack-03/Traditional_Shops/restaurant_old_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 3,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4643,
+      "y": 0.6146
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "commercial",
+      "shop",
+      "old-town",
+      "restaurant",
+      "dining",
+      "stone"
+    ],
+    "spriteSize": {
+      "width": 280,
+      "height": 192
+    }
+  },
+  {
+    "id": "shop_antique_01",
+    "name": "Antique Store",
+    "category": "commercial",
+    "subcategory": "traditional_shops",
+    "assetType": "individual",
+    "description": "Narrow plum-painted antique shop crammed with curiosities: grandfather clock, gramophone, globe and lamps in the window, with a brass-bell door and gold-leaf sign.",
+    "image": "/assets/nature-pack-03/Traditional_Shops/shop_antique_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3475,
+      "y": 0.6667
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "commercial",
+      "shop",
+      "old-town",
+      "antiques",
+      "curiosities"
+    ],
+    "spriteSize": {
+      "width": 236,
+      "height": 216
+    }
+  },
+  {
+    "id": "shop_bakery_traditional_01",
+    "name": "Traditional Bakery",
+    "category": "commercial",
+    "subcategory": "traditional_shops",
+    "assetType": "individual",
+    "description": "Cream-and-green Victorian bakery with gilt-lettered fascia, cake-laden window, striped awning, bread baskets out front and a flour-dusted chimney.",
+    "image": "/assets/nature-pack-03/Traditional_Shops/shop_bakery_traditional_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3898,
+      "y": 0.6569
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "commercial",
+      "shop",
+      "old-town",
+      "bakery",
+      "food"
+    ],
+    "spriteSize": {
+      "width": 236,
+      "height": 204
+    }
+  },
+  {
+    "id": "shop_bookstore_wooden_01",
+    "name": "Old Wooden Bookstore",
+    "category": "commercial",
+    "subcategory": "traditional_shops",
+    "assetType": "individual",
+    "description": "Dark-stained clapboard bookshop with a bowed window of book stacks, ladder visible inside, reading bench, carts of second-hand books and a creaky sign.",
+    "image": "/assets/nature-pack-03/Traditional_Shops/shop_bookstore_wooden_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4035,
+      "y": 0.6458
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "commercial",
+      "shop",
+      "old-town",
+      "books",
+      "wooden"
+    ],
+    "spriteSize": {
+      "width": 228,
+      "height": 192
+    }
+  },
+  {
+    "id": "shop_flower_shuttered_01",
+    "name": "Flower Shop with Wooden Shutters",
+    "category": "commercial",
+    "subcategory": "traditional_shops",
+    "assetType": "individual",
+    "description": "Soft sage flower shop whose folding wooden shutters stand open over buckets of blooms, with window boxes above, a bicycle with a flower basket and hanging baskets.",
+    "image": "/assets/nature-pack-03/Traditional_Shops/shop_flower_shuttered_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3983,
+      "y": 0.6429
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "commercial",
+      "shop",
+      "old-town",
+      "flowers",
+      "florist",
+      "shutters"
+    ],
+    "spriteSize": {
+      "width": 236,
+      "height": 196
+    }
+  },
+  {
+    "id": "shop_grocery_oldfashioned_01",
+    "name": "Old-Fashioned Grocery",
+    "category": "commercial",
+    "subcategory": "traditional_shops",
+    "assetType": "individual",
+    "description": "Red-brick corner grocer with a maroon shopfront, produce crates on trestles beneath a scalloped canvas awning, enamel advertising plaques and a delivery bicycle.",
+    "image": "/assets/nature-pack-03/Traditional_Shops/shop_grocery_oldfashioned_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3983,
+      "y": 0.6222
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "commercial",
+      "shop",
+      "old-town",
+      "grocery",
+      "food"
+    ],
+    "spriteSize": {
+      "width": 236,
+      "height": 180
+    }
+  },
+  {
+    "id": "shop_market_medieval_01",
+    "name": "Medieval Market Shop",
+    "category": "commercial",
+    "subcategory": "traditional_shops",
+    "assetType": "individual",
+    "description": "Timber-framed market-street shop with a fold-down shutter counter heaped with cloth and pottery, overhanging solar and woven baskets.",
+    "image": "/assets/nature-pack-03/Traditional_Shops/shop_market_medieval_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.3839,
+      "y": 0.6739
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "commercial",
+      "shop",
+      "old-town",
+      "market",
+      "medieval",
+      "stall"
+    ],
+    "spriteSize": {
+      "width": 224,
+      "height": 184
+    }
+  },
+  {
+    "id": "tavern_stone_01",
+    "name": "Stone Tavern",
+    "category": "commercial",
+    "subcategory": "traditional_shops",
+    "assetType": "individual",
+    "description": "Squat whitewashed-stone village pub, The Old Oak, with small-paned bay windows, hanging lanterns, a painted oak-tree sign, ale barrels and picnic benches.",
+    "image": "/assets/nature-pack-03/Traditional_Shops/tavern_stone_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4701,
+      "y": 0.6354
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "commercial",
+      "shop",
+      "old-town",
+      "tavern",
+      "pub",
+      "stone"
+    ],
+    "spriteSize": {
+      "width": 268,
+      "height": 192
+    }
+  },
+  {
+    "id": "teahouse_traditional_01",
+    "name": "Traditional Tea House",
+    "category": "commercial",
+    "subcategory": "traditional_shops",
+    "assetType": "individual",
+    "description": "Two-storey timber tea house with a curved upswept tiled roof, upper gallery with lattice rail, paper lanterns, noren curtains at the door and a stone basin.",
+    "image": "/assets/nature-pack-03/Traditional_Shops/teahouse_traditional_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4211,
+      "y": 0.6375
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "building",
+      "commercial",
+      "shop",
+      "old-town",
+      "tea",
+      "asian",
+      "teahouse"
+    ],
+    "spriteSize": {
+      "width": 228,
+      "height": 160
+    }
+  },
+  {
+    "id": "archway_rose_garden_01",
+    "name": "Rose Garden Archway",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "White iron garden arch smothered in climbing pink and red roses.",
+    "image": "/assets/nature-pack-03/Architectural_Details/archway_rose_garden_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.4706,
+      "y": 0.75
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "archway",
+      "roses",
+      "garden"
+    ],
+    "spriteSize": {
+      "width": 34,
+      "height": 44
+    }
+  },
+  {
+    "id": "archway_stone_garden_01",
+    "name": "Stone Garden Archway",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Weathered limestone moon-arch set in a short garden wall, softened with ivy.",
+    "image": "/assets/nature-pack-03/Architectural_Details/archway_stone_garden_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.5,
+      "y": 0.7292
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "archway",
+      "stone",
+      "garden"
+    ],
+    "spriteSize": {
+      "width": 46,
+      "height": 48
+    }
+  },
+  {
+    "id": "balcony_iron_standalone_01",
+    "name": "Wrought-Iron Balcony",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Standalone wrought-iron balconette with scroll railings on a slim stone ledge and potted geraniums.",
+    "image": "/assets/nature-pack-03/Architectural_Details/balcony_iron_standalone_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.5667,
+      "y": 0.5455
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": true,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "balcony",
+      "iron",
+      "facade"
+    ],
+    "spriteSize": {
+      "width": 30,
+      "height": 22
+    }
+  },
+  {
+    "id": "balcony_stone_standalone_01",
+    "name": "Stone Balustrade Balcony",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Standalone carved stone balcony with balusters on scrolled corbels, to attach to building facades.",
+    "image": "/assets/nature-pack-03/Architectural_Details/balcony_stone_standalone_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.5882,
+      "y": 0.5
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": true,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "balcony",
+      "stone",
+      "facade"
+    ],
+    "spriteSize": {
+      "width": 34,
+      "height": 24
+    }
+  },
+  {
+    "id": "bench_stone_curved_01",
+    "name": "Curved Stone Exedra Bench",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Semicircular carved limestone bench with scrolled lion-paw ends, for garden rotundas.",
+    "image": "/assets/nature-pack-03/Architectural_Details/bench_stone_curved_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 2,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.4516,
+      "y": 0.6458
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": true,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "bench",
+      "stone",
+      "exedra"
+    ],
+    "spriteSize": {
+      "width": 62,
+      "height": 48
+    }
+  },
+  {
+    "id": "chimney_stack_brick_01",
+    "name": "Brick Chimney Stack",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Tall Tudor-style clustered brick chimney stack with corbelled cap and three terracotta pots; place on roofs.",
+    "image": "/assets/nature-pack-03/Architectural_Details/chimney_stack_brick_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.4615,
+      "y": 0.7778
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": true,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "chimney",
+      "roof",
+      "brick"
+    ],
+    "spriteSize": {
+      "width": 26,
+      "height": 36
+    }
+  },
+  {
+    "id": "chimney_stack_stone_01",
+    "name": "Stone Chimney Stack",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Rubble-stone chimney stack with slate drip course and two clay pots; place on roofs or gables.",
+    "image": "/assets/nature-pack-03/Architectural_Details/chimney_stack_stone_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.5,
+      "y": 0.7812
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": true,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "chimney",
+      "roof",
+      "stone"
+    ],
+    "spriteSize": {
+      "width": 22,
+      "height": 32
+    }
+  },
+  {
+    "id": "dormer_window_element_01",
+    "name": "Dormer Window Element",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Standalone gabled dormer with a multi-pane window and slate cheeks, for adding to custom roofs.",
+    "image": "/assets/nature-pack-03/Architectural_Details/dormer_window_element_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.5,
+      "y": 0.7188
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": true,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "dormer",
+      "roof",
+      "window"
+    ],
+    "spriteSize": {
+      "width": 34,
+      "height": 32
+    }
+  },
+  {
+    "id": "fence_cottage_roses_nwse_01",
+    "name": "Cottage Fence with Roses (NW\u2013SE)",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "modular",
+    "description": "Rustic white picket fence entwined with climbing roses, one tile long.",
+    "image": "/assets/nature-pack-03/Architectural_Details/fence_cottage_roses_nwse_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.525,
+      "y": 0.6071
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "fence",
+      "picket",
+      "roses"
+    ],
+    "spriteSize": {
+      "width": 40,
+      "height": 28
+    },
+    "connections": {
+      "type": "linear",
+      "axis": "NW-SE",
+      "lengthTiles": 1
+    }
+  },
+  {
+    "id": "fence_garden_ornamental_nwse_01",
+    "name": "Ornamental Garden Fence (NW\u2013SE)",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "modular",
+    "description": "Low hoop-topped iron garden fence on a brick plinth, one tile long; chains into borders.",
+    "image": "/assets/nature-pack-03/Architectural_Details/fence_garden_ornamental_nwse_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5938
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "fence",
+      "garden",
+      "iron"
+    ],
+    "spriteSize": {
+      "width": 42,
+      "height": 32
+    },
+    "connections": {
+      "type": "linear",
+      "axis": "NW-SE",
+      "lengthTiles": 1
+    }
+  },
+  {
+    "id": "fireplace_outdoor_stone_01",
+    "name": "Outdoor Stone Fireplace",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Rustic fieldstone outdoor fireplace and chimney with a crackling log fire, flagstone hearth and stacked wood.",
+    "image": "/assets/nature-pack-03/Architectural_Details/fireplace_outdoor_stone_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.3784,
+      "y": 0.7738
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "fireplace",
+      "outdoor",
+      "stone"
+    ],
+    "spriteSize": {
+      "width": 148,
+      "height": 168
+    }
+  },
+  {
+    "id": "fountain_garden_classical_01",
+    "name": "Classical Garden Fountain",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Round limestone basin with a carved pedestal bowl and a cherub-style spout figure, spilling water in sparkling arcs.",
+    "image": "/assets/nature-pack-03/Architectural_Details/fountain_garden_classical_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.4483,
+      "y": 0.625
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "fountain",
+      "classical",
+      "garden"
+    ],
+    "spriteSize": {
+      "width": 116,
+      "height": 96
+    }
+  },
+  {
+    "id": "fountain_wall_lion_01",
+    "name": "Lion-Head Wall Fountain",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Stone wall fountain with a carved lion mask pouring into a semicircular trough, framed by pilasters and a pediment.",
+    "image": "/assets/nature-pack-03/Architectural_Details/fountain_wall_lion_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.4643,
+      "y": 0.75
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "fountain",
+      "wall",
+      "lion"
+    ],
+    "spriteSize": {
+      "width": 28,
+      "height": 40
+    }
+  },
+  {
+    "id": "gate_decorative_ornate_01",
+    "name": "Ornate Decorative Gate",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Grand double gate of scrolled wrought iron with a gilded overthrow arch and crest between limestone piers with urns.",
+    "image": "/assets/nature-pack-03/Architectural_Details/gate_decorative_ornate_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 2,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.4255,
+      "y": 0.6351
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "gate",
+      "ornate",
+      "iron"
+    ],
+    "spriteSize": {
+      "width": 94,
+      "height": 74
+    }
+  },
+  {
+    "id": "gate_iron_garden_01",
+    "name": "Iron Garden Gate",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Single wrought-iron garden gate with an arched top, scroll panel and slim iron posts.",
+    "image": "/assets/nature-pack-03/Architectural_Details/gate_iron_garden_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.4706,
+      "y": 0.7105
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "gate",
+      "iron",
+      "garden"
+    ],
+    "spriteSize": {
+      "width": 34,
+      "height": 38
+    }
+  },
+  {
+    "id": "gate_lych_wooden_01",
+    "name": "Wooden Lych Gate",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Covered oak lych gate with a small tiled roof sheltering a ledged-and-braced timber gate.",
+    "image": "/assets/nature-pack-03/Architectural_Details/gate_lych_wooden_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.5,
+      "y": 0.75
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "gate",
+      "wooden",
+      "covered"
+    ],
+    "spriteSize": {
+      "width": 54,
+      "height": 52
+    }
+  },
+  {
+    "id": "gazebo_victorian_iron_01",
+    "name": "Victorian Iron Gazebo",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Octagonal cast-iron bandstand-style gazebo on a stone plinth with lacework brackets, a domed copper roof and lantern finial.",
+    "image": "/assets/nature-pack-03/Architectural_Details/gazebo_victorian_iron_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.375,
+      "y": 0.6667
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "gazebo",
+      "victorian",
+      "iron"
+    ],
+    "spriteSize": {
+      "width": 144,
+      "height": 132
+    }
+  },
+  {
+    "id": "pergola_stone_column_01",
+    "name": "Stone-Column Pergola",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Classical pergola of paired limestone columns carrying timber joists draped with wisteria and climbing roses.",
+    "image": "/assets/nature-pack-03/Architectural_Details/pergola_stone_column_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 2,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.4898,
+      "y": 0.65
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "pergola",
+      "columns",
+      "garden"
+    ],
+    "spriteSize": {
+      "width": 196,
+      "height": 160
+    }
+  },
+  {
+    "id": "pillar_decorative_urn_01",
+    "name": "Decorative Pillar with Urn",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Fluted Ionic column fragment on a square base, crowned with a flowering stone urn.",
+    "image": "/assets/nature-pack-03/Architectural_Details/pillar_decorative_urn_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.5,
+      "y": 0.8095
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": true,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "pillar",
+      "column",
+      "urn"
+    ],
+    "spriteSize": {
+      "width": 20,
+      "height": 42
+    }
+  },
+  {
+    "id": "pillars_entrance_stone_01",
+    "name": "Stone Entrance Pillars",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Pair of tall rusticated gate piers with moulded caps and ball finials, framing a two-tile driveway entrance.",
+    "image": "/assets/nature-pack-03/Architectural_Details/pillars_entrance_stone_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 2,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.4222,
+      "y": 0.6351
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "pillars",
+      "entrance",
+      "gate"
+    ],
+    "spriteSize": {
+      "width": 90,
+      "height": 74
+    }
+  },
+  {
+    "id": "roof_finials_set_01",
+    "name": "Roof Finials and Cresting",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Set of decorative ridge ornaments: a spire finial, ball finial and a length of iron cresting, for dressing rooftops.",
+    "image": "/assets/nature-pack-03/Architectural_Details/roof_finials_set_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.4808,
+      "y": 0.6667
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": true,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "finial",
+      "cresting",
+      "roof"
+    ],
+    "spriteSize": {
+      "width": 52,
+      "height": 42
+    }
+  },
+  {
+    "id": "roof_weathervane_rooster_01",
+    "name": "Rooster Weathervane",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Wrought-iron rooster weathervane with compass arms on a finial base; a classic roof-ridge decoration.",
+    "image": "/assets/nature-pack-03/Architectural_Details/roof_weathervane_rooster_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.5,
+      "y": 0.8438
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": true,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "weathervane",
+      "roof",
+      "ornament"
+    ],
+    "spriteSize": {
+      "width": 22,
+      "height": 32
+    }
+  },
+  {
+    "id": "sculpture_abstract_bronze_01",
+    "name": "Bronze Garden Sculpture",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Flowing abstract bronze sculpture of interlocking rings on a polished granite plinth.",
+    "image": "/assets/nature-pack-03/Architectural_Details/sculpture_abstract_bronze_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.5,
+      "y": 0.75
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": true,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "sculpture",
+      "bronze",
+      "modern"
+    ],
+    "spriteSize": {
+      "width": 28,
+      "height": 40
+    }
+  },
+  {
+    "id": "sculpture_bust_classical_01",
+    "name": "Classical Bust on Pedestal",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Marble portrait bust of a laurel-crowned figure on a fluted column pedestal.",
+    "image": "/assets/nature-pack-03/Architectural_Details/sculpture_bust_classical_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.5,
+      "y": 0.775
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": true,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "sculpture",
+      "bust",
+      "classical"
+    ],
+    "spriteSize": {
+      "width": 24,
+      "height": 40
+    }
+  },
+  {
+    "id": "shed_garden_wooden_01",
+    "name": "Wooden Garden Shed",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Painted timber potting shed with a felt pent roof, four-pane window, tools by the door and a water butt.",
+    "image": "/assets/nature-pack-03/Architectural_Details/shed_garden_wooden_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.4286,
+      "y": 0.6667
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "shed",
+      "garden",
+      "wooden"
+    ],
+    "spriteSize": {
+      "width": 112,
+      "height": 96
+    }
+  },
+  {
+    "id": "stairs_exterior_wooden_01",
+    "name": "Exterior Wooden Stairs",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Timber external staircase with landing, newel posts and handrail, to reach an upper door or deck.",
+    "image": "/assets/nature-pack-03/Architectural_Details/stairs_exterior_wooden_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.3696,
+      "y": 0.5278
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "stairs",
+      "wooden",
+      "exterior"
+    ],
+    "spriteSize": {
+      "width": 46,
+      "height": 36
+    }
+  },
+  {
+    "id": "stairs_stone_garden_01",
+    "name": "Stone Garden Staircase",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Broad flight of limestone garden steps flanked by balustrades with urn-topped newel posts.",
+    "image": "/assets/nature-pack-03/Architectural_Details/stairs_stone_garden_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.4714,
+      "y": 0.6042
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "stairs",
+      "stone",
+      "balustrade"
+    ],
+    "spriteSize": {
+      "width": 70,
+      "height": 48
+    }
+  },
+  {
+    "id": "statue_garden_robed_01",
+    "name": "Garden Statue",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "individual",
+    "description": "Weathered stone statue of a robed figure holding an urn, lightly mossed, on a square plinth.",
+    "image": "/assets/nature-pack-03/Architectural_Details/statue_garden_robed_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.5,
+      "y": 0.7632
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": true,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "statue",
+      "garden",
+      "stone"
+    ],
+    "spriteSize": {
+      "width": 28,
+      "height": 38
+    }
+  },
+  {
+    "id": "wall_estate_stone_nesw_01",
+    "name": "Stone Boundary Wall (NE\u2013SW)",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "modular",
+    "description": "Tall dressed-stone estate boundary wall with moulded coping and an end pier; one tile long, chain end to end.",
+    "image": "/assets/nature-pack-03/Architectural_Details/wall_estate_stone_nesw_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.431,
+      "y": 0.6304
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "wall",
+      "boundary",
+      "stone"
+    ],
+    "spriteSize": {
+      "width": 58,
+      "height": 46
+    },
+    "connections": {
+      "type": "linear",
+      "axis": "NE-SW",
+      "lengthTiles": 1
+    }
+  },
+  {
+    "id": "wall_estate_stone_nwse_01",
+    "name": "Stone Boundary Wall (NW\u2013SE)",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "modular",
+    "description": "Tall dressed-stone estate boundary wall with moulded coping and an end pier; one tile long, chain end to end.",
+    "image": "/assets/nature-pack-03/Architectural_Details/wall_estate_stone_nwse_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.431,
+      "y": 0.6304
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "wall",
+      "boundary",
+      "stone"
+    ],
+    "spriteSize": {
+      "width": 58,
+      "height": 46
+    },
+    "connections": {
+      "type": "linear",
+      "axis": "NW-SE",
+      "lengthTiles": 1
+    }
+  },
+  {
+    "id": "wall_old_rubble_nwse_01",
+    "name": "Old Rubble Wall (NW\u2013SE)",
+    "category": "decorations",
+    "subcategory": "architectural_details",
+    "assetType": "modular",
+    "description": "Weathered rubble boundary wall with an uneven top and moss; one tile long.",
+    "image": "/assets/nature-pack-03/Architectural_Details/wall_old_rubble_nwse_01.svg",
+    "format": "svg",
+    "footprint": {
+      "width": 1,
+      "height": 1
+    },
+    "anchor": {
+      "x": 0.463,
+      "y": 0.625
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "architectural-detail",
+      "decoration",
+      "wall",
+      "rubble",
+      "old"
+    ],
+    "spriteSize": {
+      "width": 54,
+      "height": 40
+    },
+    "connections": {
+      "type": "linear",
+      "axis": "NW-SE",
+      "lengthTiles": 1
+    }
+  },
+  {
+    "id": "res_comp_country_estate_greenery_01",
+    "name": "Large Country Estate with Greenery",
+    "category": "environments",
+    "subcategory": "residential_compositions",
+    "assetType": "cluster",
+    "description": "Timber-and-stone country estate in mature parkland: an ornamental lake with a stone bridge, woodland belts, meadow, a walled garden and a winding drive.",
+    "image": "/assets/nature-pack-03/Residential_Compositions/res_comp_country_estate_greenery_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 9,
+      "height": 8
+    },
+    "anchor": {
+      "x": 0.5,
+      "y": 0.6136
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "composition",
+      "residential",
+      "environment",
+      "estate",
+      "parkland",
+      "country"
+    ],
+    "spriteSize": {
+      "width": 992,
+      "height": 616
+    }
+  },
+  {
+    "id": "res_comp_countryside_neighbourhood_01",
+    "name": "Traditional Countryside Neighbourhood",
+    "category": "environments",
+    "subcategory": "residential_compositions",
+    "assetType": "cluster",
+    "description": "Hedge-lined country lanes linking a thatched cottage, English countryside home, stone cottage, rustic wooden house and old farmhouse, with gardens, orchards and trees.",
+    "image": "/assets/nature-pack-03/Residential_Compositions/res_comp_countryside_neighbourhood_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 8,
+      "height": 8
+    },
+    "anchor": {
+      "x": 0.509,
+      "y": 0.5414
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "composition",
+      "residential",
+      "environment",
+      "countryside",
+      "neighbourhood",
+      "village"
+    ],
+    "spriteSize": {
+      "width": 1116,
+      "height": 628
+    }
+  },
+  {
+    "id": "res_comp_european_village_street_01",
+    "name": "Old European Village Street",
+    "category": "environments",
+    "subcategory": "residential_compositions",
+    "assetType": "cluster",
+    "description": "Cobbled village street lined with distinct old houses: Tudor, Fachwerk, French and Italian fa\u00e7ades, stone cottages, lamps, planters and a handcart.",
+    "image": "/assets/nature-pack-03/Residential_Compositions/res_comp_european_village_street_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 8,
+      "height": 6
+    },
+    "anchor": {
+      "x": 0.5109,
+      "y": 0.5276
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "composition",
+      "residential",
+      "environment",
+      "village",
+      "street",
+      "european"
+    ],
+    "spriteSize": {
+      "width": 916,
+      "height": 508
+    }
+  },
+  {
+    "id": "res_comp_grand_mansion_entrance_01",
+    "name": "Grand Mansion Entrance with Driveway",
+    "category": "environments",
+    "subcategory": "residential_compositions",
+    "assetType": "cluster",
+    "description": "Ch\u00e2teau approached through ornate iron gates and stone piers along a lime-tree avenue and gravel drive, with clipped lawns, topiary and lamp posts.",
+    "image": "/assets/nature-pack-03/Residential_Compositions/res_comp_grand_mansion_entrance_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 8,
+      "height": 8
+    },
+    "anchor": {
+      "x": 0.5435,
+      "y": 0.5528
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "composition",
+      "residential",
+      "environment",
+      "mansion",
+      "driveway",
+      "entrance"
+    ],
+    "spriteSize": {
+      "width": 920,
+      "height": 568
+    }
+  },
+  {
+    "id": "res_comp_japanese_courtyard_01",
+    "name": "Japanese Traditional Residential Courtyard",
+    "category": "environments",
+    "subcategory": "residential_compositions",
+    "assetType": "cluster",
+    "description": "Walled Japanese residential compound: a thatched minka, a tile-roofed house and a two-storey tea house around a raked-gravel courtyard with koi pond, red bridge, stone lanterns and cherry trees.",
+    "image": "/assets/nature-pack-03/Residential_Compositions/res_comp_japanese_courtyard_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 8,
+      "height": 7
+    },
+    "anchor": {
+      "x": 0.51,
+      "y": 0.4882
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "composition",
+      "residential",
+      "environment",
+      "japanese",
+      "courtyard",
+      "garden"
+    ],
+    "spriteSize": {
+      "width": 996,
+      "height": 508
+    }
+  },
+  {
+    "id": "res_comp_medieval_square_01",
+    "name": "Small Medieval Village Square",
+    "category": "environments",
+    "subcategory": "residential_compositions",
+    "assetType": "cluster",
+    "description": "Cobbled market square around a stone well, framed by a tavern, merchant house, apothecary, blacksmith, guild house and stone houses, with stalls, barrels and banners.",
+    "image": "/assets/nature-pack-03/Residential_Compositions/res_comp_medieval_square_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 8,
+      "height": 7
+    },
+    "anchor": {
+      "x": 0.5105,
+      "y": 0.5194
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "composition",
+      "residential",
+      "environment",
+      "medieval",
+      "square",
+      "market"
+    ],
+    "spriteSize": {
+      "width": 956,
+      "height": 516
+    }
+  },
+  {
+    "id": "res_comp_mountain_village_stone_01",
+    "name": "Mountain Village with Stone Houses",
+    "category": "environments",
+    "subcategory": "residential_compositions",
+    "assetType": "cluster",
+    "description": "Hamlet of granite cabins, a stone tower-house and medieval stone homes stepped up a rocky alpine slope, linked by cobbled steps and surrounded by pines.",
+    "image": "/assets/nature-pack-03/Residential_Compositions/res_comp_mountain_village_stone_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 8,
+      "height": 8
+    },
+    "anchor": {
+      "x": 0.5185,
+      "y": 0.7344
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "composition",
+      "residential",
+      "environment",
+      "mountain",
+      "village",
+      "stone"
+    ],
+    "spriteSize": {
+      "width": 756,
+      "height": 512
+    }
+  },
+  {
+    "id": "res_comp_old_town_shopping_street_01",
+    "name": "Old Town Commercial Street",
+    "category": "environments",
+    "subcategory": "residential_compositions",
+    "assetType": "cluster",
+    "description": "Busy old-town high street of traditional shops: bakery, grocer, bookstore, antiques, caf\u00e9, apothecary and florist, with paved sidewalks, lamps, awnings, bicycles and caf\u00e9 tables.",
+    "image": "/assets/nature-pack-03/Residential_Compositions/res_comp_old_town_shopping_street_01.png",
+    "format": "png",
+    "footprint": {
+      "width": 8,
+      "height": 6
+    },
+    "anchor": {
+      "x": 0.5109,
+      "y": 0.5278
+    },
+    "anchorMode": "center",
+    "placement": "grid",
+    "defaultRotation": 0,
+    "rotatable": true,
+    "flippable": true,
+    "allowOverlap": false,
+    "renderScale": 0.5,
+    "tags": [
+      "composition",
+      "residential",
+      "environment",
+      "shops",
+      "street",
+      "old-town"
+    ],
+    "spriteSize": {
+      "width": 916,
+      "height": 504
+    }
   }
 ]

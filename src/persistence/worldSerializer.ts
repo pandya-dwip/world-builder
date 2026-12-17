@@ -65,6 +65,7 @@ export interface SerializedWorldObject {
   rotation: BuildingRotation;
   flipX?: boolean;
   scale?: number;
+  locked?: boolean;
   clusterId?: string;
   footprint: GridFootprint;
   createdAt: number;
@@ -176,6 +177,9 @@ export function serializeWorld(
     };
     if (obj.flipX) {
       serializedObj.flipX = true;
+    }
+    if (obj.locked) {
+      serializedObj.locked = true;
     }
     if (obj.scale !== undefined && obj.scale !== 1) {
       serializedObj.scale = obj.scale;
@@ -661,6 +665,9 @@ export function deserializeWorld(
     };
     if (typeof rawObj.flipX === 'boolean' && rawObj.flipX) {
       objData.flipX = true;
+    }
+    if (typeof rawObj.locked === 'boolean' && rawObj.locked) {
+      objData.locked = true;
     }
     if (
       typeof rawObj.scale === 'number' &&

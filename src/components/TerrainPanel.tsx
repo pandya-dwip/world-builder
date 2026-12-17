@@ -13,7 +13,9 @@ import {
 } from '../engine/terrainSystem';
 import { useEditorStore } from '../store/editorStore';
 
-export const TerrainPanel: React.FC = () => {
+export const TerrainPanel: React.FC<{ embedded?: boolean }> = ({
+  embedded = false,
+}) => {
   const activeTool = useEditorStore((s) => s.activeTool);
   const terrainBrushCategory = useEditorStore((s) => s.terrainBrushCategory);
   const terrainBrushSize = useEditorStore((s) => s.terrainBrushSize);
@@ -32,7 +34,7 @@ export const TerrainPanel: React.FC = () => {
   const setSelectedStoneStepVariant = useEditorStore((s) => s.setSelectedStoneStepVariant);
   const setActiveTool = useEditorStore((s) => s.setActiveTool);
 
-  if (activeTool !== 'terrain') {
+  if (activeTool !== 'terrain' && !embedded) {
     return null;
   }
 
@@ -58,30 +60,51 @@ export const TerrainPanel: React.FC = () => {
   }
 
   return (
-    <aside
+    <div
       aria-label="Terrain Painting Controls"
-      className="pointer-events-auto absolute top-4 left-20 z-10 flex max-h-[calc(100vh-8.5rem)] w-72 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#171e1a]/92 text-stone-100 shadow-2xl backdrop-blur-md"
+      className={
+        embedded
+          ? 'flex min-h-0 flex-1 flex-col overflow-hidden text-slate-100'
+          : 'pointer-events-auto absolute top-4 left-20 z-10 flex max-h-[calc(100vh-8.5rem)] w-72 flex-col overflow-hidden rounded-xl border border-[#242b33] bg-[#14181c] text-slate-100 shadow-2xl'
+      }
     >
       {/* Header */}
-      <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-3.5 py-2.5">
-        <div className="min-w-0">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-200">
-            Terrain Brush
-          </h2>
-          <p className="truncate text-[11px] text-emerald-300" data-testid="terrain-active-summary">
-            {activeSummary}
-          </p>
+      {!embedded ? (
+        <div className="flex shrink-0 items-center justify-between border-b border-[#222930] px-3.5 py-2.5">
+          <div className="min-w-0">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Terrain Brush
+            </h3>
+            <p className="truncate text-xs font-medium text-emerald-400" data-testid="terrain-active-summary">
+              {activeSummary}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTool('select')}
+            title="Exit Terrain Tool (Esc)"
+            aria-label="Close Terrain Panel"
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-slate-400 transition hover:bg-white/10 hover:text-slate-100"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setActiveTool('select')}
-          title="Exit Terrain Tool (Esc)"
-          aria-label="Close Terrain Panel"
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-stone-400 transition hover:bg-white/10 hover:text-stone-100"
-        >
-          <X className="h-3.5 w-3.5" />
-        </button>
-      </div>
+      ) : (
+        <div className="flex shrink-0 items-center justify-between border-b border-[#1d2329] bg-[#111519] px-3.5 py-2">
+          <span className="truncate text-xs font-medium text-emerald-400" data-testid="terrain-active-summary">
+            {activeSummary}
+          </span>
+          <button
+            type="button"
+            onClick={() => setActiveTool('select')}
+            title="Exit Terrain Tool (Esc)"
+            aria-label="Close Terrain Panel"
+            className="rounded px-1.5 py-0.5 text-[10.5px] font-medium text-slate-400 hover:bg-white/10 hover:text-slate-200"
+          >
+            Done
+          </button>
+        </div>
+      )}
 
       <div className="flex-1 space-y-3.5 overflow-y-auto p-3.5">
         {/* Paint / Erase Mode Selector */}
@@ -349,6 +372,6 @@ export const TerrainPanel: React.FC = () => {
           </div>
         </div>
       </div>
-    </aside>
+    </div>
   );
 };

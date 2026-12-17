@@ -23,73 +23,92 @@ export interface CategoryMeta {
   id: AssetCategory;
   label: string;
   available: boolean;
+  count: number;
 }
 
 export interface SubcategoryFilterMeta {
   id: AssetSubcategory | 'all';
   label: string;
+  count?: number;
 }
 
-export const ASSET_CATEGORIES: readonly CategoryMeta[] = [
-  { id: 'residential', label: 'Residential', available: true },
-  { id: 'commercial', label: 'Commercial', available: true },
-  { id: 'public', label: 'Public Buildings', available: true },
-  { id: 'infrastructure', label: 'Infrastructure', available: true },
-  { id: 'landscapes', label: 'Mountains & Cliffs', available: true },
-  { id: 'water', label: 'Water', available: true },
-  { id: 'jungle', label: 'Jungle', available: true },
-  { id: 'nature', label: 'Nature', available: true },
-  { id: 'farming', label: 'Farming', available: true },
-  { id: 'landmarks', label: 'Landmarks', available: true },
-  { id: 'decorations', label: 'Decorations', available: true },
-  { id: 'environments', label: 'Environments', available: true },
-];
+export interface CategoryTreeNode extends CategoryMeta {
+  subcategories: SubcategoryFilterMeta[];
+}
 
-export const ASSET_SUBCATEGORY_FILTERS: readonly SubcategoryFilterMeta[] = [
-  { id: 'all', label: 'All' },
-  { id: 'old_world', label: 'Old-World' },
-  { id: 'traditional', label: 'Traditional' },
-  { id: 'modern', label: 'Modern' },
-  { id: 'mansions_estates', label: 'Mansions & Estates' },
-  { id: 'medieval', label: 'Medieval' },
-  { id: 'roads', label: 'Roads' },
-  { id: 'bridges', label: 'Bridges' },
-  { id: 'paths', label: 'Paths' },
-  { id: 'mountains', label: 'Mountains' },
-  { id: 'cliffs', label: 'Cliffs' },
-  { id: 'hills', label: 'Hills' },
-  { id: 'rivers', label: 'Rivers' },
-  { id: 'waterfalls', label: 'Waterfalls' },
-  { id: 'lakes', label: 'Lakes' },
-  { id: 'trees', label: 'Trees' },
-  { id: 'bushes_plants', label: 'Bushes & Plants' },
-  { id: 'flowers', label: 'Flowers' },
-  { id: 'rocks', label: 'Rocks' },
-  { id: 'decorations', label: 'Decorations' },
-  { id: 'forest_clusters', label: 'Forest Clusters' },
-  { id: 'mixed_clusters', label: 'Mixed Clusters' },
-  { id: 'jungle_clusters', label: 'Jungle Clusters' },
-];
-
-export const SUBCATEGORIES_BY_CATEGORY: Readonly<
-  Partial<Record<AssetCategory, readonly (AssetSubcategory | 'all')[]>>
-> = {
-  residential: ['all', 'old_world', 'traditional', 'modern', 'mansions_estates'],
-  infrastructure: ['all', 'roads', 'bridges', 'paths'],
-  landscapes: ['all', 'mountains', 'cliffs', 'hills'],
-  water: ['all', 'rivers', 'waterfalls', 'lakes'],
-  jungle: ['all', 'trees', 'bushes_plants', 'rocks', 'jungle_clusters'],
-  nature: ['all', 'trees', 'bushes_plants', 'flowers', 'rocks', 'forest_clusters', 'mixed_clusters'],
-  decorations: ['all', 'decorations', 'mixed_clusters'],
+const CATEGORY_LABELS: Readonly<Record<string, string>> = {
+  residential: 'Residential',
+  commercial: 'Commercial',
+  public: 'Public Buildings',
+  infrastructure: 'Infrastructure',
+  landscapes: 'Mountains & Cliffs',
+  water: 'Water',
+  jungle: 'Jungle',
+  nature: 'Nature',
+  farming: 'Farming',
+  landmarks: 'Landmarks',
+  decorations: 'Decorations',
+  environments: 'Environment Compositions',
 };
 
-export function getSubcategoriesForCategory(
-  category: AssetCategory
-): readonly SubcategoryFilterMeta[] {
-  const allowed = SUBCATEGORIES_BY_CATEGORY[category];
-  if (!allowed) return [];
-  const allowedSet = new Set(allowed);
-  return ASSET_SUBCATEGORY_FILTERS.filter((s) => allowedSet.has(s.id));
+const SUBCATEGORY_LABELS: Readonly<Record<string, string>> = {
+  all: 'All',
+  old_world: 'Old-World',
+  traditional: 'Traditional',
+  modern: 'Modern',
+  mansions_estates: 'Mansions & Estates',
+  medieval: 'Medieval',
+  roads: 'Roads',
+  bridges: 'Bridges',
+  paths: 'Paths',
+  mountains: 'Mountains',
+  cliffs: 'Cliffs',
+  hills: 'Hills',
+  rivers: 'Rivers',
+  waterfalls: 'Waterfalls',
+  lakes: 'Lakes',
+  trees: 'Trees',
+  bushes_plants: 'Bushes & Plants',
+  flowers: 'Flowers',
+  rocks: 'Rocks',
+  decorations: 'Decorations',
+  forest_clusters: 'Forest Clusters',
+  mixed_clusters: 'Mixed Clusters',
+  jungle_clusters: 'Jungle Clusters',
+  traditional_shops: 'Traditional Shops',
+  architectural_details: 'Architectural Details',
+  residential_compositions: 'Residential Streets',
+};
+
+const PREFERRED_CATEGORY_ORDER: readonly string[] = [
+  'residential',
+  'commercial',
+  'public',
+  'infrastructure',
+  'landscapes',
+  'water',
+  'jungle',
+  'nature',
+  'farming',
+  'landmarks',
+  'decorations',
+  'environments',
+];
+
+function formatCatalogLabel(rawId: string): string {
+  return rawId
+    .split('_')
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+}
+
+export function getCategoryLabel(category: AssetCategory | string): string {
+  return CATEGORY_LABELS[category] ?? formatCatalogLabel(category);
+}
+
+export function getSubcategoryLabel(subcategory: AssetSubcategory | 'all' | string): string {
+  return SUBCATEGORY_LABELS[subcategory] ?? formatCatalogLabel(subcategory);
 }
 
 export function isGroundSurfaceAsset(asset: Pick<AssetDefinition, 'surfaceLayer'> | undefined): boolean {
@@ -115,6 +134,81 @@ export const ASSET_CATALOG: readonly AssetDefinition[] = (
   flippable: asset.flippable ?? true,
   anchorMode: asset.anchorMode ?? 'bottom',
 }));
+
+/**
+ * Dynamically derives categories and nested subcategories directly from the active asset catalog.
+ */
+export function buildCategoryTree(
+  catalog: readonly AssetDefinition[] = ASSET_CATALOG
+): CategoryTreeNode[] {
+  const counts = new Map<AssetCategory, number>();
+  const subCounts = new Map<AssetCategory, Map<AssetSubcategory, number>>();
+
+  for (const asset of catalog) {
+    counts.set(asset.category, (counts.get(asset.category) ?? 0) + 1);
+    if (asset.subcategory) {
+      let map = subCounts.get(asset.category);
+      if (!map) {
+        map = new Map<AssetSubcategory, number>();
+        subCounts.set(asset.category, map);
+      }
+      map.set(asset.subcategory, (map.get(asset.subcategory) ?? 0) + 1);
+    }
+  }
+
+  const orderIndex = new Map(PREFERRED_CATEGORY_ORDER.map((id, i) => [id, i]));
+  const categories = Array.from(counts.keys()).sort((a, b) => {
+    const ia = orderIndex.get(a) ?? Number.MAX_SAFE_INTEGER;
+    const ib = orderIndex.get(b) ?? Number.MAX_SAFE_INTEGER;
+    return ia !== ib ? ia - ib : a.localeCompare(b);
+  });
+
+  return categories.map((catId) => {
+    const catCount = counts.get(catId) ?? 0;
+    const subsMap = subCounts.get(catId);
+    const subcategories: SubcategoryFilterMeta[] = [];
+    if (subsMap && subsMap.size > 0) {
+      subcategories.push({ id: 'all', label: 'All', count: catCount });
+      for (const [subId, subCount] of subsMap.entries()) {
+        subcategories.push({
+          id: subId,
+          label: getSubcategoryLabel(subId),
+          count: subCount,
+        });
+      }
+    }
+    return {
+      id: catId,
+      label: getCategoryLabel(catId),
+      available: catCount > 0,
+      count: catCount,
+      subcategories,
+    };
+  });
+}
+
+export const CATEGORY_TREE: readonly CategoryTreeNode[] = buildCategoryTree(ASSET_CATALOG);
+
+export const ASSET_CATEGORIES: readonly CategoryMeta[] = CATEGORY_TREE.map(
+  ({ id, label, available, count }) => ({ id, label, available, count })
+);
+
+export const ASSET_SUBCATEGORY_FILTERS: readonly SubcategoryFilterMeta[] = [
+  { id: 'all', label: 'All' },
+  ...Array.from(
+    new Set(
+      ASSET_CATALOG.map((a) => a.subcategory).filter(
+        (sub): sub is AssetSubcategory => Boolean(sub)
+      )
+    )
+  ).map((sub) => ({ id: sub, label: getSubcategoryLabel(sub) })),
+];
+
+export function getSubcategoriesForCategory(
+  category: AssetCategory
+): readonly SubcategoryFilterMeta[] {
+  return CATEGORY_TREE.find((c) => c.id === category)?.subcategories ?? [];
+}
 
 /** Unmapped legacy assets retained solely so old saved worlds never silently lose objects */
 export const LEGACY_FALLBACK_CATALOG: readonly AssetDefinition[] = (

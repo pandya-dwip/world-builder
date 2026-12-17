@@ -103,6 +103,8 @@ export class WorldScene extends Phaser.Scene {
   private sceneInitialized = false;
   private fileCompleteHandler: ((key: string) => void) | null = null;
   private fileErrorHandler: ((file: { key?: string }) => void) | null = null;
+  private lastViewportWidth = 0;
+  private lastViewportHeight = 0;
 
   constructor() {
     super({ key: 'WorldScene' });
@@ -317,6 +319,20 @@ export class WorldScene extends Phaser.Scene {
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.cleanup, this);
     this.events.once(Phaser.Scenes.Events.DESTROY, this.cleanup, this);
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.handleViewportResize, this);
+  }
+
+  private handleViewportResize(gameSize: Phaser.Structs.Size): void {
+    const cam = this.cameras?.main;
+    if (!cam) return;
+    const newW = gameSize.width;
+    const newH = gameSize.height;
+    if (this.lastViewportWidth > 0 && this.lastViewportHeight > 0 && newW > 0 && newH > 0) {
+      cam.scrollX -= (newW - this.lastViewportWidth) / 2;
+      cam.scrollY -= (newH - this.lastViewportHeight) / 2;
+    }
+    this.lastViewportWidth = newW;
+    this.lastViewportHeight = newH;
   }
 
   private cleanup(): void {
@@ -346,6 +362,8 @@ export class WorldScene extends Phaser.Scene {
       this.keydownHandler = null;
     }
 
+    this.scale.off(Phaser.Scale.Events.RESIZE, this.handleViewportResize, this);
+
     this.terrainRenderer?.destroy();
     this.terrainRenderer = null;
 
@@ -370,6 +388,8 @@ export class WorldScene extends Phaser.Scene {
     const center = getWorldCenterPixel(config);
     cam.centerOn(center.x, center.y);
     cam.setZoom(1);
+    this.lastViewportWidth = cam.width;
+    this.lastViewportHeight = cam.height;
     useEditorStore.getState().setZoom(1);
   }
 
@@ -431,7 +451,10 @@ export class WorldScene extends Phaser.Scene {
 
     this.keydownHandler = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')
+      ) {
         return;
       }
 
@@ -498,8 +521,29 @@ export class WorldScene extends Phaser.Scene {
         return;
       }
 
-      if (e.key.toLowerCase() === 'g') {
+      if (e.key.toLowerCase() === 'g' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         store.toggleGridSnapping();
+        return;
+      }
+
+      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        const lower = e.key.toLowerCase();
+        if (lower === 'v') {
+          store.setActiveTool('select');
+        } else if (lower === 'h') {
+          store.setActiveTool('move');
+        } else if (lower === 'b') {
+          store.setActiveTool('build');
+          store.setLeftPanelOpen(true);
+        } else if (lower === 't') {
+          store.setActiveTool('terrain');
+          store.setRightPanelOpen(true);
+        } else if (lower === 'n') {
+          store.setActiveTool('decorate');
+          store.setRightPanelOpen(true);
+        } else if (lower === 'e') {
+          store.setActiveTool('erase');
+        }
       }
     };
 
@@ -576,7 +620,9 @@ export class WorldScene extends Phaser.Scene {
         const hit = this.hitTestObject(worldPt);
         if (hit) {
           store.selectObject(hit.id);
-          this.dragMoveCandidate = { id: hit.id, x: pointer.x, y: pointer.y };
+          if (!hit.locked) {
+            this.dragMoveCandidate = { id: hit.id, x: pointer.x, y: pointer.y };
+          }
         } else {
           store.selectObject(null);
         }

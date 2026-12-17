@@ -24,13 +24,13 @@ describe('M3-B Nature_Asset_Pack_02 & Architectural Integration', () => {
     useEditorStore.getState().resetStoreForTesting();
   });
 
-  it('registers all 307 assets uniquely across 12 enabled categories and verifies physical files exist', () => {
-    expect(ASSET_CATALOG).toHaveLength(307);
+  it('registers all 307 baseline assets plus Pack 03 uniquely across 12 enabled categories', () => {
+    expect(ASSET_CATALOG).toHaveLength(416);
     expect(ASSET_CATEGORIES).toHaveLength(12);
     expect(ASSET_CATEGORIES.every((c) => c.available)).toBe(true);
 
-    expect(getAssetsByCategory('residential')).toHaveLength(18);
-    expect(getAssetsByCategory('commercial')).toHaveLength(20);
+    expect(getAssetsByCategory('residential')).toHaveLength(73);
+    expect(getAssetsByCategory('commercial')).toHaveLength(35);
     expect(getAssetsByCategory('public')).toHaveLength(14);
     expect(getAssetsByCategory('infrastructure')).toHaveLength(52);
     expect(getAssetsByCategory('landscapes')).toHaveLength(16);
@@ -39,8 +39,8 @@ describe('M3-B Nature_Asset_Pack_02 & Architectural Integration', () => {
     expect(getAssetsByCategory('nature')).toHaveLength(16);
     expect(getAssetsByCategory('farming')).toHaveLength(22);
     expect(getAssetsByCategory('landmarks')).toHaveLength(20);
-    expect(getAssetsByCategory('decorations')).toHaveLength(66);
-    expect(getAssetsByCategory('environments')).toHaveLength(8);
+    expect(getAssetsByCategory('decorations')).toHaveLength(97);
+    expect(getAssetsByCategory('environments')).toHaveLength(16);
 
     const uniqueIds = new Set(ASSET_CATALOG.map((a) => a.id));
     expect(uniqueIds.size).toBe(ASSET_CATALOG.length);
@@ -76,8 +76,8 @@ describe('M3-B Nature_Asset_Pack_02 & Architectural Integration', () => {
     expect(woodenBridge.connections?.edges).toEqual(['NW', 'SE']);
     expect(woodenBridge.rotatable).toBe(true);
 
-    expect(getAssetsByFilter({ typeFilter: 'modular' }).length).toBe(82);
-    expect(getAssetsByFilter({ typeFilter: 'cluster' }).length).toBe(18); // 5 Pack 01 + 5 Jungle clusters + 8 Environment compositions
+    expect(getAssetsByFilter({ typeFilter: 'modular' }).length).toBe(87); // 82 Pack 02 + 5 Pack 03
+    expect(getAssetsByFilter({ typeFilter: 'cluster' }).length).toBe(31); // 18 prior + 5 Estates + 8 Residential Compositions
   });
 
   it('enforces large mansion and composition footprints across chunk boundaries', () => {

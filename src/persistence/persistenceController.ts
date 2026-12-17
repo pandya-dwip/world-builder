@@ -1,7 +1,7 @@
 import { computeWorldSeed } from '../engine/terrainSystem';
 import { createInitialWorld } from '../engine/worldModel';
 import { useEditorStore } from '../store/editorStore';
-import type { WorldData } from '../types/world';
+import type { ThumbnailDensity, WorldData } from '../types/world';
 import {
   defaultWorldStorage,
   StoragePersistenceError,
@@ -11,7 +11,18 @@ import {
 
 export const PREF_ACTIVE_WORLD_ID = 'activeWorldId';
 export const PREF_ALWAYS_SHOW_GRID = 'alwaysShowGrid';
+export const PREF_UI_LAYOUT = 'uiLayoutPrefs';
+export const PREF_FAVORITES = 'favoriteAssetIds';
+export const PREF_RECENT = 'recentAssetIds';
 export const DEFAULT_AUTOSAVE_DEBOUNCE_MS = 1000;
+
+interface UiLayoutPref {
+  leftPanelOpen?: boolean;
+  rightPanelOpen?: boolean;
+  leftPanelWidth?: number;
+  rightPanelWidth?: number;
+  thumbnailDensity?: ThumbnailDensity;
+}
 
 export interface PersistenceController {
   start(): void;
@@ -105,6 +116,7 @@ export function createPersistenceController(
 
       useEditorStore.getState().setPersistenceMeta({
         saveStatus: 'saved',
+        hasUnsavedChanges: false,
         lastSavedAt: summary.updatedAt,
         saveError: null,
         savedWorlds: list,
@@ -165,6 +177,7 @@ export function createPersistenceController(
     dirtyPending = true;
     useEditorStore.getState().setPersistenceMeta({
       saveStatus: 'saving',
+      hasUnsavedChanges: true,
       saveError: null,
     });
 
@@ -181,12 +194,57 @@ export function createPersistenceController(
 
     let prevRevision = useEditorStore.getState().worldRevision;
     let prevAlwaysShowGrid = useEditorStore.getState().alwaysShowGrid;
+    let prevLeftOpen = useEditorStore.getState().leftPanelOpen;
+    let prevRightOpen = useEditorStore.getState().rightPanelOpen;
+    let prevLeftWidth = useEditorStore.getState().leftPanelWidth;
+    let prevRightWidth = useEditorStore.getState().rightPanelWidth;
+    let prevDensity = useEditorStore.getState().thumbnailDensity;
+    let prevFavorites = useEditorStore.getState().favoriteAssetIds;
+    let prevRecents = useEditorStore.getState().recentAssetIds;
 
     unsubscribeStore = useEditorStore.subscribe((next) => {
       if (next.alwaysShowGrid !== prevAlwaysShowGrid) {
         prevAlwaysShowGrid = next.alwaysShowGrid;
         if (storage.isAvailable() && !next.isHydratingWorld) {
           void storage.setPreference(PREF_ALWAYS_SHOW_GRID, next.alwaysShowGrid).catch(() => {});
+        }
+      }
+
+      if (
+        next.leftPanelOpen !== prevLeftOpen ||
+        next.rightPanelOpen !== prevRightOpen ||
+        next.leftPanelWidth !== prevLeftWidth ||
+        next.rightPanelWidth !== prevRightWidth ||
+        next.thumbnailDensity !== prevDensity
+      ) {
+        prevLeftOpen = next.leftPanelOpen;
+        prevRightOpen = next.rightPanelOpen;
+        prevLeftWidth = next.leftPanelWidth;
+        prevRightWidth = next.rightPanelWidth;
+        prevDensity = next.thumbnailDensity;
+        if (storage.isAvailable() && !next.isHydratingWorld) {
+          const layoutPref: UiLayoutPref = {
+            leftPanelOpen: next.leftPanelOpen,
+            rightPanelOpen: next.rightPanelOpen,
+            leftPanelWidth: next.leftPanelWidth,
+            rightPanelWidth: next.rightPanelWidth,
+            thumbnailDensity: next.thumbnailDensity,
+          };
+          void storage.setPreference(PREF_UI_LAYOUT, layoutPref).catch(() => {});
+        }
+      }
+
+      if (next.favoriteAssetIds !== prevFavorites) {
+        prevFavorites = next.favoriteAssetIds;
+        if (storage.isAvailable() && !next.isHydratingWorld) {
+          void storage.setPreference(PREF_FAVORITES, next.favoriteAssetIds).catch(() => {});
+        }
+      }
+
+      if (next.recentAssetIds !== prevRecents) {
+        prevRecents = next.recentAssetIds;
+        if (storage.isAvailable() && !next.isHydratingWorld) {
+          void storage.setPreference(PREF_RECENT, next.recentAssetIds).catch(() => {});
         }
       }
 
@@ -253,6 +311,32 @@ export function createPersistenceController(
       const savedGridPref = await storage.getPreference<boolean>(PREF_ALWAYS_SHOW_GRID);
       if (typeof savedGridPref === 'boolean') {
         useEditorStore.getState().setAlwaysShowGrid(savedGridPref);
+      }
+
+      const savedLayout = await storage.getPreference<UiLayoutPref>(PREF_UI_LAYOUT);
+      if (savedLayout && typeof savedLayout === 'object') {
+        const s = useEditorStore.getState();
+        if (typeof savedLayout.leftPanelOpen === 'boolean') s.setLeftPanelOpen(savedLayout.leftPanelOpen);
+        if (typeof savedLayout.rightPanelOpen === 'boolean') s.setRightPanelOpen(savedLayout.rightPanelOpen);
+        if (typeof savedLayout.leftPanelWidth === 'number') s.setLeftPanelWidth(savedLayout.leftPanelWidth);
+        if (typeof savedLayout.rightPanelWidth === 'number') s.setRightPanelWidth(savedLayout.rightPanelWidth);
+        if (
+          savedLayout.thumbnailDensity === 'compact' ||
+          savedLayout.thumbnailDensity === 'comfortable' ||
+          savedLayout.thumbnailDensity === 'spacious'
+        ) {
+          s.setThumbnailDensity(savedLayout.thumbnailDensity);
+        }
+      }
+
+      const savedFavorites = await storage.getPreference<string[]>(PREF_FAVORITES);
+      if (Array.isArray(savedFavorites)) {
+        useEditorStore.getState().setFavoriteAssetIds(savedFavorites.filter((x) => typeof x === 'string'));
+      }
+
+      const savedRecents = await storage.getPreference<string[]>(PREF_RECENT);
+      if (Array.isArray(savedRecents)) {
+        useEditorStore.getState().setRecentAssetIds(savedRecents.filter((x) => typeof x === 'string'));
       }
 
       const worlds = await storage.listWorlds();
