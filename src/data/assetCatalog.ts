@@ -32,15 +32,35 @@ export interface SubcategoryFilterMeta {
 
 export const ASSET_CATEGORIES: readonly CategoryMeta[] = [
   { id: 'residential', label: 'Residential', available: true },
+  { id: 'commercial', label: 'Commercial', available: true },
+  { id: 'public', label: 'Public Buildings', available: true },
+  { id: 'infrastructure', label: 'Infrastructure', available: true },
+  { id: 'landscapes', label: 'Mountains & Cliffs', available: true },
+  { id: 'water', label: 'Water', available: true },
+  { id: 'jungle', label: 'Jungle', available: true },
   { id: 'nature', label: 'Nature', available: true },
+  { id: 'farming', label: 'Farming', available: true },
+  { id: 'landmarks', label: 'Landmarks', available: true },
   { id: 'decorations', label: 'Decorations', available: true },
-  { id: 'farming', label: 'Farming', available: false },
-  { id: 'commercial', label: 'Commercial', available: false },
-  { id: 'infrastructure', label: 'Infrastructure', available: false },
+  { id: 'environments', label: 'Environments', available: true },
 ];
 
 export const ASSET_SUBCATEGORY_FILTERS: readonly SubcategoryFilterMeta[] = [
   { id: 'all', label: 'All' },
+  { id: 'old_world', label: 'Old-World' },
+  { id: 'traditional', label: 'Traditional' },
+  { id: 'modern', label: 'Modern' },
+  { id: 'mansions_estates', label: 'Mansions & Estates' },
+  { id: 'medieval', label: 'Medieval' },
+  { id: 'roads', label: 'Roads' },
+  { id: 'bridges', label: 'Bridges' },
+  { id: 'paths', label: 'Paths' },
+  { id: 'mountains', label: 'Mountains' },
+  { id: 'cliffs', label: 'Cliffs' },
+  { id: 'hills', label: 'Hills' },
+  { id: 'rivers', label: 'Rivers' },
+  { id: 'waterfalls', label: 'Waterfalls' },
+  { id: 'lakes', label: 'Lakes' },
   { id: 'trees', label: 'Trees' },
   { id: 'bushes_plants', label: 'Bushes & Plants' },
   { id: 'flowers', label: 'Flowers' },
@@ -48,7 +68,43 @@ export const ASSET_SUBCATEGORY_FILTERS: readonly SubcategoryFilterMeta[] = [
   { id: 'decorations', label: 'Decorations' },
   { id: 'forest_clusters', label: 'Forest Clusters' },
   { id: 'mixed_clusters', label: 'Mixed Clusters' },
+  { id: 'jungle_clusters', label: 'Jungle Clusters' },
 ];
+
+export const SUBCATEGORIES_BY_CATEGORY: Readonly<
+  Partial<Record<AssetCategory, readonly (AssetSubcategory | 'all')[]>>
+> = {
+  residential: ['all', 'old_world', 'traditional', 'modern', 'mansions_estates'],
+  infrastructure: ['all', 'roads', 'bridges', 'paths'],
+  landscapes: ['all', 'mountains', 'cliffs', 'hills'],
+  water: ['all', 'rivers', 'waterfalls', 'lakes'],
+  jungle: ['all', 'trees', 'bushes_plants', 'rocks', 'jungle_clusters'],
+  nature: ['all', 'trees', 'bushes_plants', 'flowers', 'rocks', 'forest_clusters', 'mixed_clusters'],
+  decorations: ['all', 'decorations', 'mixed_clusters'],
+};
+
+export function getSubcategoriesForCategory(
+  category: AssetCategory
+): readonly SubcategoryFilterMeta[] {
+  const allowed = SUBCATEGORIES_BY_CATEGORY[category];
+  if (!allowed) return [];
+  const allowedSet = new Set(allowed);
+  return ASSET_SUBCATEGORY_FILTERS.filter((s) => allowedSet.has(s.id));
+}
+
+export function isGroundSurfaceAsset(asset: Pick<AssetDefinition, 'surfaceLayer'> | undefined): boolean {
+  return asset?.surfaceLayer === 'ground';
+}
+
+export function isBridgeAsset(asset: Pick<AssetDefinition, 'tags' | 'subcategory'> | undefined): boolean {
+  if (!asset) return false;
+  return asset.subcategory === 'bridges' || Boolean(asset.tags?.includes('bridge'));
+}
+
+export function isWaterSurfaceAsset(asset: Pick<AssetDefinition, 'surfaceLayer' | 'tags' | 'subcategory'> | undefined): boolean {
+  if (!asset || asset.surfaceLayer !== 'ground') return false;
+  return asset.subcategory === 'rivers' || Boolean(asset.tags?.some((t) => t === 'river' || t === 'water'));
+}
 
 /** Active catalog displayed in the Asset Library and used by Nature Brush */
 export const ASSET_CATALOG: readonly AssetDefinition[] = (

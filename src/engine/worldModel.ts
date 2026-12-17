@@ -17,6 +17,7 @@ import type {
   WorldObject,
   WorldPosition,
 } from '../types/world';
+import { isBridgeAsset, isWaterSurfaceAsset } from '../data/assetCatalog';
 import {
   DEFAULT_WORLD_CONFIG,
   getRotatedFootprint,
@@ -462,6 +463,42 @@ export function buildOccupancyMap(
   return occupied;
 }
 
+function canAssetsShareCell(
+  candidateAsset: AssetDefinition,
+  existingAsset: AssetDefinition
+): boolean {
+  return (
+    (isBridgeAsset(candidateAsset) && isWaterSurfaceAsset(existingAsset)) ||
+    (isWaterSurfaceAsset(candidateAsset) && isBridgeAsset(existingAsset))
+  );
+}
+
+function buildCellAssetsMap(
+  objects: readonly WorldObject[],
+  assetLookup: ReadonlyMap<string, AssetDefinition>,
+  ignoreObjectId?: string
+): Map<string, AssetDefinition[]> {
+  const occupied = new Map<string, AssetDefinition[]>();
+  for (const obj of objects) {
+    if (obj.id === ignoreObjectId) continue;
+    const asset = assetLookup.get(obj.assetId);
+    if (!asset) continue;
+    if (obj.placementMode === 'free' && asset.allowOverlap) continue;
+
+    const cells = getOccupiedCells(obj.position, asset.footprint, obj.rotation);
+    for (const cell of cells) {
+      const key = cellKey(cell.gx, cell.gy);
+      const list = occupied.get(key);
+      if (list) {
+        list.push(asset);
+      } else {
+        occupied.set(key, [asset]);
+      }
+    }
+  }
+  return occupied;
+}
+
 /**
  * Validates whether an asset can be placed at `position` with `rotation` and `placementMode`.
  */
@@ -518,8 +555,8 @@ export function validatePlacement(
     };
   }
 
-  // Check grid cell occupancy (for free-placed solid buildings, test all covered integer cells)
-  const occupancyMap = buildOccupancyMap(world.objects, assetLookup, ignoreObjectId);
+  // Check grid cell occupancy (allowing compatible bridges to span over water ground tiles)
+  const cellAssetsMap = buildCellAssetsMap(world.objects, assetLookup, ignoreObjectId);
 
   const coveredStartX = Math.floor(effectiveGx + 1e-6);
   const coveredEndX = Math.ceil(effectiveGx + effective.width - 1e-6) - 1;
@@ -531,7 +568,8 @@ export function validatePlacement(
       if (!isTileInWorld(world, gx, gy)) {
         return { valid: false, reason: 'out_of_bounds', occupiedCells };
       }
-      if (occupancyMap.has(cellKey(gx, gy))) {
+      const existingAssets = cellAssetsMap.get(cellKey(gx, gy));
+      if (existingAssets?.some((existing) => !canAssetsShareCell(asset, existing))) {
         return { valid: false, reason: 'occupied', occupiedCells };
       }
     }

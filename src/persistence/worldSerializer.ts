@@ -648,7 +648,9 @@ export function deserializeWorld(
       assetType:
         rawObj.assetType === 'cluster' || asset.assetType === 'cluster'
           ? 'cluster'
-          : 'individual',
+          : rawObj.assetType === 'modular' || asset.assetType === 'modular'
+            ? 'modular'
+            : 'individual',
       position,
       placementMode: rawObj.placementMode as PlacementMode,
       rotation,

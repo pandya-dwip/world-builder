@@ -150,19 +150,21 @@ export const BottomContextBar: React.FC = () => {
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={togglePreviewFlip}
-              title="Flip Horizontally (F)"
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition ${
-                previewFlipX
-                  ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40'
-                  : 'bg-white/5 text-stone-200 hover:bg-white/10'
-              }`}
-            >
-              <FlipHorizontal2 className="h-3.5 w-3.5" />
-              <span>Flip</span>
-            </button>
+            {(isMoving ? selectedObjectAsset?.flippable !== false : buildAsset?.flippable !== false) && (
+              <button
+                type="button"
+                onClick={togglePreviewFlip}
+                title="Flip Horizontally (F)"
+                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition ${
+                  previewFlipX
+                    ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40'
+                    : 'bg-white/5 text-stone-200 hover:bg-white/10'
+                }`}
+              >
+                <FlipHorizontal2 className="h-3.5 w-3.5" />
+                <span>Flip</span>
+              </button>
+            )}
 
             <button
               type="button"

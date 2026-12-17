@@ -1,27 +1,63 @@
 export type AssetCategory =
   | 'residential'
-  | 'farming'
   | 'commercial'
+  | 'public'
+  | 'infrastructure'
+  | 'landscapes'
+  | 'water'
+  | 'jungle'
   | 'nature'
+  | 'farming'
+  | 'landmarks'
   | 'decorations'
-  | 'infrastructure';
+  | 'environments';
 
-export type AssetKind = 'individual' | 'cluster';
+export type AssetKind = 'individual' | 'modular' | 'cluster';
 
 export type AssetSubcategory =
+  | 'old_world'
+  | 'traditional'
+  | 'modern'
+  | 'mansions_estates'
+  | 'medieval'
+  | 'roads'
+  | 'bridges'
+  | 'paths'
+  | 'mountains'
+  | 'cliffs'
+  | 'hills'
+  | 'rivers'
+  | 'waterfalls'
+  | 'lakes'
   | 'trees'
   | 'bushes_plants'
   | 'flowers'
   | 'rocks'
   | 'decorations'
   | 'forest_clusters'
-  | 'mixed_clusters';
+  | 'mixed_clusters'
+  | 'jungle_clusters';
 
 export type AnchorMode = 'bottom' | 'center';
 
 export type AssetFormat = 'svg' | 'png' | 'webp';
 
-export type AssetTypeFilter = 'all' | 'individual' | 'cluster';
+export type AssetSurfaceLayer = 'ground' | 'structure';
+
+export type AssetTypeFilter = 'all' | 'individual' | 'modular' | 'cluster';
+
+export interface ModularConnectionMeta {
+  type?: string;
+  edges?: string[];
+  laneWidthTiles?: number;
+  spanTiles?: number;
+  deckHeight?: number;
+  surface?: string;
+  edgeKey?: string;
+  note?: string;
+  wallSide?: string;
+  [key: string]: unknown;
+}
 
 export type NatureBrushPalette =
   | 'trees'
@@ -145,6 +181,8 @@ export interface AssetDefinition {
   rotatable: boolean;
   flippable?: boolean;
   allowOverlap?: boolean;
+  surfaceLayer?: AssetSurfaceLayer;
+  connections?: ModularConnectionMeta;
   renderScale?: number;
   tags?: string[];
   spriteSize: {

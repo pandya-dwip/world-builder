@@ -5,22 +5,27 @@ import {
   ChevronRight,
   Layers,
   Lock,
+  Puzzle,
   Search,
   X,
 } from 'lucide-react';
 import {
   ASSET_CATEGORIES,
-  ASSET_SUBCATEGORY_FILTERS,
   getAssetsByCategory,
+  getAssetsByFilter,
+  getSubcategoriesForCategory,
 } from '../data/assetCatalog';
 import { useEditorStore } from '../store/editorStore';
 import type { AssetTypeFilter } from '../types/world';
 
 const TYPE_FILTERS: Array<{ id: AssetTypeFilter; label: string }> = [
   { id: 'all', label: 'All' },
-  { id: 'individual', label: 'Individual' },
+  { id: 'individual', label: 'Single' },
+  { id: 'modular', label: 'Modular' },
   { id: 'cluster', label: 'Clusters' },
 ];
+
+const CATEGORY_LABEL_MAP = new Map(ASSET_CATEGORIES.map((c) => [c.id, c.label]));
 
 export const AssetLibraryPanel: React.FC = () => {
   const isOpen = useEditorStore((s) => s.assetPanelOpen);
@@ -38,24 +43,27 @@ export const AssetLibraryPanel: React.FC = () => {
   const selectAsset = useEditorStore((s) => s.selectAsset);
   const setSearchQuery = useEditorStore((s) => s.setSearchQuery);
 
-  const activeCategoryMeta = ASSET_CATEGORIES.find((c) => c.id === selectedCategory);
-  const assets = getAssetsByCategory(
-    selectedCategory,
-    searchQuery,
-    assetTypeFilter,
-    assetSubcategoryFilter
-  );
+  const [searchAllCategories, setSearchAllCategories] = React.useState(false);
 
-  const availableSubcategories =
-    selectedCategory === 'nature'
-      ? ASSET_SUBCATEGORY_FILTERS.filter((s) =>
-          ['all', 'trees', 'bushes_plants', 'flowers', 'rocks', 'forest_clusters', 'mixed_clusters'].includes(s.id)
-        )
-      : selectedCategory === 'decorations'
-        ? ASSET_SUBCATEGORY_FILTERS.filter((s) =>
-            ['all', 'decorations', 'mixed_clusters'].includes(s.id)
-          )
-        : [];
+  const activeCategoryMeta = ASSET_CATEGORIES.find((c) => c.id === selectedCategory);
+  const trimmedQuery = searchQuery.trim();
+  const isGlobalSearch = searchAllCategories && trimmedQuery.length > 0;
+  const assets = isGlobalSearch
+    ? getAssetsByFilter({
+        category: 'all',
+        typeFilter: assetTypeFilter,
+        searchQuery: trimmedQuery,
+      })
+    : getAssetsByCategory(
+        selectedCategory,
+        searchQuery,
+        assetTypeFilter,
+        assetSubcategoryFilter
+      );
+
+  const availableSubcategories = isGlobalSearch
+    ? []
+    : getSubcategoriesForCategory(selectedCategory);
 
   if (!isOpen) {
     return (
@@ -105,7 +113,7 @@ export const AssetLibraryPanel: React.FC = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search buildings, trees, props..."
+            placeholder="Search 300+ buildings, roads, cliffs..."
             className="w-full rounded-xl border border-white/10 bg-black/30 py-1.5 pr-7 pl-8 text-xs text-stone-100 placeholder:text-stone-500 focus:border-emerald-500/60 focus:outline-none"
           />
           {searchQuery && (
@@ -120,7 +128,23 @@ export const AssetLibraryPanel: React.FC = () => {
           )}
         </div>
 
-        <div className="grid grid-cols-3 gap-1 rounded-xl border border-white/10 bg-black/25 p-0.5">
+        {trimmedQuery.length > 0 && (
+          <div className="flex items-center justify-between text-[10.5px] text-stone-400">
+            <span>
+              {assets.length} {assets.length === 1 ? 'result' : 'results'}{' '}
+              {isGlobalSearch ? 'across all categories' : `in ${activeCategoryMeta?.label}`}
+            </span>
+            <button
+              type="button"
+              onClick={() => setSearchAllCategories((v) => !v)}
+              className="font-medium text-emerald-300 hover:text-emerald-200"
+            >
+              {isGlobalSearch ? `Limit to ${activeCategoryMeta?.label}` : 'Search all categories'}
+            </button>
+          </div>
+        )}
+
+        <div className="grid grid-cols-4 gap-1 rounded-xl border border-white/10 bg-black/25 p-0.5">
           {TYPE_FILTERS.map((f) => {
             const active = assetTypeFilter === f.id;
             return (
@@ -143,16 +167,19 @@ export const AssetLibraryPanel: React.FC = () => {
       </div>
 
       {/* Top-Level Categories */}
-      <div className="flex flex-wrap gap-1.5 border-b border-white/10 px-3 py-2">
+      <div className="flex max-h-28 flex-wrap gap-1 overflow-y-auto border-b border-white/10 px-3 py-2">
         {ASSET_CATEGORIES.map((category) => {
-          const isSelected = category.id === selectedCategory;
+          const isSelected = category.id === selectedCategory && !isGlobalSearch;
           return (
             <button
               key={category.id}
               type="button"
-              onClick={() => setSelectedCategory(category.id)}
+              onClick={() => {
+                setSearchAllCategories(false);
+                setSelectedCategory(category.id);
+              }}
               data-testid={`category-tab-${category.id}`}
-              className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
+              className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[10.5px] font-medium transition ${
                 isSelected
                   ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40'
                   : category.available
@@ -215,6 +242,7 @@ export const AssetLibraryPanel: React.FC = () => {
             {assets.map((asset) => {
               const isSelected = activeTool === 'build' && selectedAssetId === asset.id;
               const isCluster = asset.assetType === 'cluster';
+              const isModular = asset.assetType === 'modular';
               return (
                 <button
                   key={asset.id}
@@ -231,6 +259,7 @@ export const AssetLibraryPanel: React.FC = () => {
                     <img
                       src={asset.image}
                       alt={asset.name}
+                      loading="lazy"
                       className="max-h-full max-w-full object-contain transition-transform group-hover:scale-105"
                       draggable={false}
                     />
@@ -255,10 +284,21 @@ export const AssetLibraryPanel: React.FC = () => {
                       <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-stone-300">
                         {asset.footprint.width}×{asset.footprint.height}
                       </span>
+                      {isGlobalSearch && (
+                        <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-stone-300">
+                          {CATEGORY_LABEL_MAP.get(asset.category) ?? asset.category}
+                        </span>
+                      )}
                       {isCluster && (
                         <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
                           <Layers className="h-2.5 w-2.5" />
                           Cluster
+                        </span>
+                      )}
+                      {isModular && (
+                        <span className="inline-flex items-center gap-0.5 rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">
+                          <Puzzle className="h-2.5 w-2.5" />
+                          Modular
                         </span>
                       )}
                       {asset.allowOverlap && (

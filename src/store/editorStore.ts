@@ -379,14 +379,34 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }),
 
   rotatePreview: () =>
-    set((state) => ({
-      previewRotation: nextRotationMap[state.previewRotation],
-    })),
+    set((state) => {
+      const activeAsset = state.movingObjectId
+        ? getAssetById(
+            state.world.objects.find((o) => o.id === state.movingObjectId)?.assetId
+          )
+        : getAssetById(state.selectedAssetId);
+      if (activeAsset && !activeAsset.rotatable) {
+        return {};
+      }
+      return {
+        previewRotation: nextRotationMap[state.previewRotation],
+      };
+    }),
 
   togglePreviewFlip: () =>
-    set((state) => ({
-      previewFlipX: !state.previewFlipX,
-    })),
+    set((state) => {
+      const activeAsset = state.movingObjectId
+        ? getAssetById(
+            state.world.objects.find((o) => o.id === state.movingObjectId)?.assetId
+          )
+        : getAssetById(state.selectedAssetId);
+      if (activeAsset && activeAsset.flippable === false) {
+        return {};
+      }
+      return {
+        previewFlipX: !state.previewFlipX,
+      };
+    }),
 
   setAlwaysShowGrid: (show) => set({ alwaysShowGrid: show }),
   setAssetPanelOpen: (open) => set({ assetPanelOpen: open }),

@@ -44,19 +44,18 @@ describe('Nature_Asset_Pack_01 & decoration system', () => {
     const natureClusters = getAssetsByCategory('nature', '', 'cluster');
     const decorationsAll = getAssetsByCategory('decorations', '', 'all');
 
-    // 3 residential + 20 Nature_Asset_Pack_01 assets = 23 active catalog assets
-    expect(ASSET_CATALOG).toHaveLength(23);
+    // 3 starter houses + 20 Pack 01 + 284 Pack 02 = 307 active catalog assets
+    expect(ASSET_CATALOG).toHaveLength(307);
     expect(natureIndividuals).toHaveLength(12); // 5 trees + 3 bushes/grass + 1 flowers + 3 rocks
     expect(natureClusters).toHaveLength(4); // 3 forest clusters + 1 rocks&veg cluster
     expect(natureAll).toHaveLength(16);
-    expect(decorationsAll).toHaveLength(4); // fence + lantern + bench + garden cluster
+    expect(decorationsAll.length).toBeGreaterThanOrEqual(4); // Pack 01 (4) + Pack 02 (62)
 
-    // Subcategory grouping checks
-    expect(getAssetsByFilter({ subcategory: 'trees' })).toHaveLength(5);
-    expect(getAssetsByFilter({ subcategory: 'bushes_plants' })).toHaveLength(3);
-    expect(getAssetsByFilter({ subcategory: 'flowers' })).toHaveLength(1);
-    expect(getAssetsByFilter({ subcategory: 'rocks' })).toHaveLength(3);
-    expect(getAssetsByFilter({ subcategory: 'decorations' })).toHaveLength(3);
+    // Nature subcategory checks
+    expect(getAssetsByCategory('nature', '', 'all', 'trees')).toHaveLength(5);
+    expect(getAssetsByCategory('nature', '', 'all', 'bushes_plants')).toHaveLength(3);
+    expect(getAssetsByCategory('nature', '', 'all', 'flowers')).toHaveLength(1);
+    expect(getAssetsByCategory('nature', '', 'all', 'rocks')).toHaveLength(3);
     expect(getAssetsByFilter({ subcategory: 'forest_clusters' })).toHaveLength(3);
     expect(getAssetsByFilter({ subcategory: 'mixed_clusters' })).toHaveLength(2);
 

@@ -17,19 +17,47 @@ const EPS = 1e-4;
 /**
  * Computes a deterministic isometric rendering order (back-to-front) for all placed objects.
  * Uses each object's ground footprint bounds and isometric painter's ordering so tall
- * buildings of varying footprint sizes (e.g. 3x3 vs 2x3 vs 1x1) never overlap incorrectly.
+ * buildings of varying footprint sizes (e.g. 4x3, 8x8, 2x3, 1x1) never overlap incorrectly.
  *
- * Returns a map from object ID to numeric Phaser depth value.
+ * Flat ground-surface tiles (roads, paths, rivers) sort in a dedicated lower depth tier
+ * (`groundBaseDepth`) strictly beneath bridges, buildings, trees, and mountains.
  */
 export function computeDepthOrder(
   objects: readonly WorldObject[],
   assetLookup: ReadonlyMap<string, AssetDefinition>,
-  baseDepth = 100
+  baseDepth = 100,
+  groundBaseDepth = 10
 ): Map<string, number> {
   const depthMap = new Map<string, number>();
   if (objects.length === 0) {
     return depthMap;
   }
+
+  const groundObjects: WorldObject[] = [];
+  const structureObjects: WorldObject[] = [];
+
+  for (const obj of objects) {
+    const asset = assetLookup.get(obj.assetId);
+    if (asset?.surfaceLayer === 'ground') {
+      groundObjects.push(obj);
+    } else {
+      structureObjects.push(obj);
+    }
+  }
+
+  sortGroupPainterOrder(groundObjects, assetLookup, groundBaseDepth, depthMap);
+  sortGroupPainterOrder(structureObjects, assetLookup, baseDepth, depthMap);
+
+  return depthMap;
+}
+
+function sortGroupPainterOrder(
+  objects: readonly WorldObject[],
+  assetLookup: ReadonlyMap<string, AssetDefinition>,
+  baseDepth: number,
+  depthMap: Map<string, number>
+): void {
+  if (objects.length === 0) return;
 
   const boxes: IsoBox[] = objects.map((obj) => {
     const asset = assetLookup.get(obj.assetId);
@@ -113,8 +141,6 @@ export function computeDepthOrder(
     const box = boxes[orderedIndices[rank]!]!;
     depthMap.set(box.id, baseDepth + rank);
   }
-
-  return depthMap;
 }
 
 /**

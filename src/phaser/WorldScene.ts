@@ -4,6 +4,7 @@ import {
   ASSET_MAP,
   getAssetById,
   LEGACY_FALLBACK_CATALOG,
+  NATURE_BRUSH_PALETTES,
 } from '../data/assetCatalog';
 import {
   GRASS_VARIANTS,
@@ -56,11 +57,12 @@ const CAMERA_BOUNDS_PADDING = 360;
 
 const DEPTH_TERRAIN_SKIRT = -10;
 const DEPTH_TERRAIN = 0;
-const DEPTH_GRID_OVERLAY = 20;
-const DEPTH_HIGHLIGHT = 30;
-const DEPTH_OBJECTS_BASE = 100;
-const DEPTH_PREVIEW = 50000;
-const DEPTH_SELECTION = 50100;
+const DEPTH_GROUND_TILES_BASE = 10;
+const DEPTH_GRID_OVERLAY = 5000;
+const DEPTH_HIGHLIGHT = 5010;
+const DEPTH_OBJECTS_BASE = 6000;
+const DEPTH_PREVIEW = 100000;
+const DEPTH_SELECTION = 100100;
 
 interface RenderedObjectEntry {
   sprite: Phaser.GameObjects.Image;
@@ -97,24 +99,55 @@ export class WorldScene extends Phaser.Scene {
   private isPaintingNature = false;
   private lastNatureAnchorKey: string | null = null;
   private failedAssetKeys = new Set<string>();
+  private queuedLoadKeys = new Set<string>();
+  private sceneInitialized = false;
+  private fileCompleteHandler: ((key: string) => void) | null = null;
+  private fileErrorHandler: ((file: { key?: string }) => void) | null = null;
 
   constructor() {
     super({ key: 'WorldScene' });
   }
 
   preload(): void {
-    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: { key?: string }) => {
+    this.fileErrorHandler = (file: { key?: string }) => {
       if (file?.key) {
+        this.queuedLoadKeys.delete(file.key);
         this.failedAssetKeys.add(file.key);
+        if (this.sceneInitialized) {
+          this.handleTextureReady(file.key);
+        }
       }
-    });
+    };
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, this.fileErrorHandler);
 
-    this.load.on(Phaser.Loader.Events.FILE_COMPLETE, (key: string) => {
+    this.fileCompleteHandler = (key: string) => {
+      this.queuedLoadKeys.delete(key);
       applyCrispAssetTextureFilter(this, key);
-    });
+      if (this.sceneInitialized) {
+        this.handleTextureReady(key);
+      }
+    };
+    this.load.on(Phaser.Loader.Events.FILE_COMPLETE, this.fileCompleteHandler);
 
+    const state = useEditorStore.getState();
+    const startupNeededIds = new Set<string>();
+    for (const obj of state.world.objects) {
+      const resolved = getAssetById(obj.assetId);
+      if (resolved) startupNeededIds.add(resolved.id);
+    }
+    if (state.selectedAssetId) {
+      const selected = getAssetById(state.selectedAssetId);
+      if (selected) startupNeededIds.add(selected.id);
+    }
+    // Preload lightweight starter SVGs + any assets present in the loaded initial world
     for (const asset of ASSET_CATALOG) {
-      queueAssetTextureLoad(this, asset);
+      const isStarter =
+        asset.category === 'nature' ||
+        asset.id.startsWith('house_00') ||
+        startupNeededIds.has(asset.id);
+      if (isStarter) {
+        queueAssetTextureLoad(this, asset);
+      }
     }
 
     for (const legacyAsset of LEGACY_FALLBACK_CATALOG) {
@@ -171,6 +204,7 @@ export class WorldScene extends Phaser.Scene {
     this.configureCamera(state.world.config);
 
     // 5. Initial object sync
+    this.sceneInitialized = true;
     this.syncObjects(state.world.objects);
     this.refreshOverlays();
 
@@ -286,12 +320,23 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private cleanup(): void {
+    this.sceneInitialized = false;
     this.isPaintingTerrain = false;
     this.lastTerrainAnchorKey = null;
     this.isPaintingNature = false;
     this.lastNatureAnchorKey = null;
     useEditorStore.getState().endTerrainStroke();
     useEditorStore.getState().endNatureStroke();
+
+    if (this.fileCompleteHandler) {
+      this.load.off(Phaser.Loader.Events.FILE_COMPLETE, this.fileCompleteHandler);
+      this.fileCompleteHandler = null;
+    }
+    if (this.fileErrorHandler) {
+      this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, this.fileErrorHandler);
+      this.fileErrorHandler = null;
+    }
+    this.queuedLoadKeys.clear();
 
     this.unsubscribeStore?.();
     this.unsubscribeStore = null;
@@ -811,9 +856,60 @@ export class WorldScene extends Phaser.Scene {
     );
   }
 
+  private ensureAssetTextures(assetIds: Iterable<string>): void {
+    let queuedAny = false;
+    for (const rawId of assetIds) {
+      const asset = getAssetById(rawId);
+      if (!asset) continue;
+      if (
+        this.textures.exists(asset.id) ||
+        this.failedAssetKeys.has(asset.id) ||
+        this.queuedLoadKeys.has(asset.id)
+      ) {
+        continue;
+      }
+      if (queueAssetTextureLoad(this, asset)) {
+        this.queuedLoadKeys.add(asset.id);
+        queuedAny = true;
+      }
+    }
+    if (queuedAny && !this.load.isLoading()) {
+      this.load.start();
+    }
+  }
+
+  private handleTextureReady(key: string): void {
+    if (!this.sys?.isActive()) return;
+    const store = useEditorStore.getState();
+    let updatedAny = false;
+    for (const obj of store.world.objects) {
+      const asset = getAssetById(obj.assetId);
+      if (!asset || asset.id !== key) continue;
+      const entry = this.objectSprites.get(obj.id);
+      if (!entry) continue;
+      this.applyObjectTransform(entry.sprite, obj, asset, store.world.config);
+      entry.sprite.setVisible(true);
+      updatedAny = true;
+    }
+    const selectedResolved = store.selectedAssetId ? getAssetById(store.selectedAssetId)?.id : null;
+    const movingObj = store.movingObjectId
+      ? store.world.objects.find((o) => o.id === store.movingObjectId)
+      : null;
+    const movingResolved = movingObj ? getAssetById(movingObj.assetId)?.id : null;
+    if (updatedAny || selectedResolved === key || movingResolved === key) {
+      this.refreshOverlays();
+    }
+  }
+
   private syncObjects(objects: readonly WorldObject[]): void {
     const config = useEditorStore.getState().world.config;
-    this.depthOrder = computeDepthOrder(objects, ASSET_MAP, DEPTH_OBJECTS_BASE);
+    this.ensureAssetTextures(objects.map((o) => o.assetId));
+    this.depthOrder = computeDepthOrder(
+      objects,
+      ASSET_MAP,
+      DEPTH_OBJECTS_BASE,
+      DEPTH_GROUND_TILES_BASE
+    );
 
     const activeIds = new Set<string>();
 
@@ -824,21 +920,27 @@ export class WorldScene extends Phaser.Scene {
 
       const sig = `${obj.assetId}|${obj.position.gx}|${obj.position.gy}|${obj.position.offsetX ?? 0}|${obj.position.offsetY ?? 0}|${obj.rotation}|${obj.flipX ? 1 : 0}|${obj.scale ?? 1}`;
       const depth = this.depthOrder.get(obj.id) ?? DEPTH_OBJECTS_BASE;
+      const isPendingTexture =
+        !this.textures.exists(asset.id) && !this.failedAssetKeys.has(asset.id);
       const existing = this.objectSprites.get(obj.id);
 
       if (!existing) {
         const sprite = this.createObjectSprite(obj, asset, config, depth);
+        if (isPendingTexture) {
+          sprite.setVisible(false);
+        }
         this.objectSprites.set(obj.id, { sprite, signature: sig });
-        if (this.lastAnimatedObjectId === obj.id) {
+        if (!isPendingTexture && this.lastAnimatedObjectId === obj.id) {
           this.playPlacementAnimation(obj.id);
           this.lastAnimatedObjectId = null;
         }
       } else {
         existing.sprite.setDepth(depth);
+        existing.sprite.setVisible(!isPendingTexture);
         if (existing.signature !== sig) {
           this.applyObjectTransform(existing.sprite, obj, asset, config);
           existing.signature = sig;
-          if (this.lastAnimatedObjectId === obj.id) {
+          if (!isPendingTexture && this.lastAnimatedObjectId === obj.id) {
             this.playPlacementAnimation(obj.id);
             this.lastAnimatedObjectId = null;
           }
@@ -967,12 +1069,20 @@ export class WorldScene extends Phaser.Scene {
     this.highlightGraphics?.clear();
     this.selectionGraphics?.clear();
 
+    if (activeTool === 'decorate') {
+      this.ensureAssetTextures(NATURE_BRUSH_PALETTES[store.natureBrush.palette].assetIds);
+    }
+
     const previewAsset =
       movingObjectId
         ? getAssetById(world.objects.find((o) => o.id === movingObjectId)?.assetId)
         : activeTool === 'build'
           ? getAssetById(selectedAssetId)
           : undefined;
+
+    if (previewAsset && !this.textures.exists(previewAsset.id) && !this.failedAssetKeys.has(previewAsset.id)) {
+      this.ensureAssetTextures([previewAsset.id]);
+    }
 
     if (previewAsset && this.hoveredWorldPoint && this.previewSprite) {
       const pos = this.computePlacementPosition(
@@ -1002,16 +1112,22 @@ export class WorldScene extends Phaser.Scene {
       const effectiveFlipX = rotFlip !== Boolean(store.previewFlipX);
       const originX = effectiveFlipX ? 1 - previewAsset.anchor.x : previewAsset.anchor.x;
       const previewScale = (previewAsset.renderScale ?? 1) * (store.previewScale ?? 1);
+      const isPendingPreview =
+        !this.textures.exists(previewAsset.id) && !this.failedAssetKeys.has(previewAsset.id);
 
-      this.previewSprite
-        .setTexture(this.resolveSpriteTextureKey(previewAsset.id))
-        .setPosition(anchorWorld.x, anchorWorld.y)
-        .setOrigin(originX, previewAsset.anchor.y)
-        .setFlipX(effectiveFlipX)
-        .setScale(previewScale)
-        .setAlpha(0.68)
-        .setTint(validation.valid ? 0x7ef29d : 0xff7070)
-        .setVisible(true);
+      if (isPendingPreview) {
+        this.previewSprite.setVisible(false);
+      } else {
+        this.previewSprite
+          .setTexture(this.resolveSpriteTextureKey(previewAsset.id))
+          .setPosition(anchorWorld.x, anchorWorld.y)
+          .setOrigin(originX, previewAsset.anchor.y)
+          .setFlipX(effectiveFlipX)
+          .setScale(previewScale)
+          .setAlpha(0.68)
+          .setTint(validation.valid ? 0x7ef29d : 0xff7070)
+          .setVisible(true);
+      }
 
       this.drawDiamondOutline(
         this.highlightGraphics!,
