@@ -1,0 +1,197 @@
+import React from 'react';
+import {
+  AlertCircle,
+  Grid3x3,
+  Move,
+  RotateCw,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { getAssetById } from '../data/assetCatalog';
+import { useEditorStore } from '../store/editorStore';
+
+export const BottomContextBar: React.FC = () => {
+  const activeTool = useEditorStore((s) => s.activeTool);
+  const selectedAssetId = useEditorStore((s) => s.selectedAssetId);
+  const selectedObjectId = useEditorStore((s) => s.selectedObjectId);
+  const movingObjectId = useEditorStore((s) => s.movingObjectId);
+  const objects = useEditorStore((s) => s.world.objects);
+  const gridSnapping = useEditorStore((s) => s.gridSnapping);
+  const placementMode = useEditorStore((s) => s.placementMode);
+  const previewRotation = useEditorStore((s) => s.previewRotation);
+  const lastError = useEditorStore((s) => s.lastError);
+
+  const toggleGridSnapping = useEditorStore((s) => s.toggleGridSnapping);
+  const rotatePreview = useEditorStore((s) => s.rotatePreview);
+  const rotateSelectedObject = useEditorStore((s) => s.rotateSelectedObject);
+  const startMovingObject = useEditorStore((s) => s.startMovingObject);
+  const deleteObject = useEditorStore((s) => s.deleteObject);
+  const setActiveTool = useEditorStore((s) => s.setActiveTool);
+  const clearError = useEditorStore((s) => s.clearError);
+
+  const selectedObject = selectedObjectId
+    ? objects.find((o) => o.id === selectedObjectId)
+    : undefined;
+  const selectedObjectAsset = selectedObject
+    ? getAssetById(selectedObject.assetId)
+    : undefined;
+  const buildAsset = getAssetById(selectedAssetId);
+
+  const isMoving = Boolean(movingObjectId);
+  const isBuilding = activeTool === 'build' && Boolean(buildAsset);
+
+  return (
+    <div className="pointer-events-none absolute right-0 bottom-4 left-0 z-10 flex flex-col items-center gap-2 px-4">
+      {lastError && (
+        <div
+          role="status"
+          className="pointer-events-auto flex items-center gap-2 rounded-full border border-rose-400/40 bg-rose-950/90 px-3.5 py-1.5 text-xs font-medium text-rose-200 shadow-lg backdrop-blur-md"
+        >
+          <AlertCircle className="h-3.5 w-3.5 text-rose-400" />
+          <span>{lastError}</span>
+          <button
+            type="button"
+            onClick={clearError}
+            aria-label="Dismiss error"
+            className="rounded-full p-0.5 hover:bg-white/10"
+          >
+            <X className="h-3 w-3" />
+          </button>
+        </div>
+      )}
+
+      <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-[#171e1a]/92 px-3 py-2 text-xs text-stone-200 shadow-2xl backdrop-blur-md">
+        {/* Placement or Move Mode Controls */}
+        {(isBuilding || isMoving) && (
+          <>
+            <div className="flex items-center gap-2 pr-1">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              <span className="font-semibold text-stone-100">
+                {isMoving
+                  ? `Moving: ${selectedObjectAsset?.name ?? 'Building'}`
+                  : buildAsset?.name}
+              </span>
+              <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-stone-300">
+                {previewRotation}°
+              </span>
+            </div>
+
+            <div className="h-4 w-px bg-white/10" />
+
+            <button
+              type="button"
+              onClick={toggleGridSnapping}
+              title="Toggle Grid Snapping (G)"
+              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                gridSnapping
+                  ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40'
+                  : 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/40'
+              }`}
+            >
+              <Grid3x3 className="h-3.5 w-3.5" />
+              <span>{placementMode === 'grid' ? 'Grid Snap' : 'Free Mode'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={rotatePreview}
+              title="Rotate 90° (R)"
+              className="flex items-center gap-1.5 rounded-lg bg-white/5 px-2.5 py-1 font-medium text-stone-200 transition hover:bg-white/10"
+            >
+              <RotateCw className="h-3.5 w-3.5" />
+              <span>Rotate</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                isMoving ? startMovingObject(null) : setActiveTool('select')
+              }
+              title="Cancel (Esc)"
+              className="flex items-center gap-1 rounded-lg bg-white/5 px-2 py-1 text-stone-400 transition hover:bg-white/10 hover:text-stone-100"
+            >
+              <X className="h-3.5 w-3.5" />
+              <span>Done</span>
+            </button>
+          </>
+        )}
+
+        {/* Selected Object Controls */}
+        {!isBuilding && !isMoving && selectedObject && selectedObjectAsset && (
+          <>
+            <div className="flex items-center gap-2 pr-1">
+              <span className="h-2 w-2 rounded-full bg-amber-400" />
+              <span className="font-semibold text-stone-100">
+                {selectedObjectAsset.name}
+              </span>
+              <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-stone-400 tabular-nums">
+                ({selectedObject.position.gx}, {selectedObject.position.gy})
+              </span>
+            </div>
+
+            <div className="h-4 w-px bg-white/10" />
+
+            <button
+              type="button"
+              onClick={() => startMovingObject(selectedObject.id)}
+              title="Move building"
+              className="flex items-center gap-1.5 rounded-lg bg-white/5 px-2.5 py-1 font-medium text-stone-200 transition hover:bg-white/10"
+            >
+              <Move className="h-3.5 w-3.5" />
+              <span>Move</span>
+            </button>
+
+            {selectedObjectAsset.rotatable && (
+              <button
+                type="button"
+                onClick={rotateSelectedObject}
+                title="Rotate 90° (R)"
+                className="flex items-center gap-1.5 rounded-lg bg-white/5 px-2.5 py-1 font-medium text-stone-200 transition hover:bg-white/10"
+              >
+                <RotateCw className="h-3.5 w-3.5" />
+                <span>Rotate</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => deleteObject(selectedObject.id)}
+              title="Delete building (Del)"
+              className="flex items-center gap-1.5 rounded-lg bg-rose-500/15 px-2.5 py-1 font-medium text-rose-300 ring-1 ring-rose-400/30 transition hover:bg-rose-500/25"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Delete</span>
+            </button>
+          </>
+        )}
+
+        {/* Default Idle / Pan / Erase Context Hint */}
+        {!isBuilding && !isMoving && !selectedObject && (
+          <>
+            <span className="text-stone-400">
+              {activeTool === 'erase'
+                ? 'Eraser active: click any building to remove it'
+                : activeTool === 'move'
+                  ? 'Pan active: drag to move camera, wheel to zoom'
+                  : 'Click a building to select/drag • Right-drag or Space+drag to pan'}
+            </span>
+            <div className="h-4 w-px bg-white/10" />
+            <button
+              type="button"
+              onClick={toggleGridSnapping}
+              title="Toggle Grid Snapping (G)"
+              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                gridSnapping
+                  ? 'bg-emerald-500/15 text-emerald-300'
+                  : 'bg-amber-500/15 text-amber-300'
+              }`}
+            >
+              <Grid3x3 className="h-3.5 w-3.5" />
+              <span>{placementMode === 'grid' ? 'Grid Snap' : 'Free Mode'}</span>
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};

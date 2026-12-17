@@ -1,0 +1,911 @@
+import Phaser from 'phaser';
+import { ASSET_CATALOG, ASSET_MAP, getAssetById } from '../data/assetCatalog';
+import { computeDepthOrder } from '../engine/depthSort';
+import {
+  fractionalGridToFreePosition,
+  getFootprintBottomCornerWorld,
+  getFootprintDiamondCorners,
+  getRotatedFootprint,
+  getWorldCenterPixel,
+  getWorldPixelBounds,
+  gridToWorld,
+  worldToFractionalGrid,
+  worldToGrid,
+} from '../engine/isoMath';
+import {
+  findObjectAtGridPoint,
+  getWorldTileDimensions,
+  isTileInWorld,
+  validatePlacement,
+} from '../engine/worldModel';
+import { useEditorStore } from '../store/editorStore';
+import type {
+  AssetDefinition,
+  BuildingRotation,
+  PlacementMode,
+  WorldObject,
+  WorldPosition,
+} from '../types/world';
+import { ChunkedTerrainRenderer } from './TerrainRenderer';
+
+const MIN_ZOOM = 0.35;
+const MAX_ZOOM = 2.5;
+const ZOOM_STEP = 0.12;
+const CAMERA_BOUNDS_PADDING = 360;
+
+const DEPTH_TERRAIN_SKIRT = -10;
+const DEPTH_TERRAIN = 0;
+const DEPTH_GRID_OVERLAY = 20;
+const DEPTH_HIGHLIGHT = 30;
+const DEPTH_OBJECTS_BASE = 100;
+const DEPTH_PREVIEW = 50000;
+const DEPTH_SELECTION = 50100;
+
+interface RenderedObjectEntry {
+  sprite: Phaser.GameObjects.Image;
+  signature: string;
+}
+
+export class WorldScene extends Phaser.Scene {
+  private terrainRenderer: ChunkedTerrainRenderer | null = null;
+  private skirtGraphics: Phaser.GameObjects.Graphics | null = null;
+  private gridGraphics: Phaser.GameObjects.Graphics | null = null;
+  private highlightGraphics: Phaser.GameObjects.Graphics | null = null;
+  private selectionGraphics: Phaser.GameObjects.Graphics | null = null;
+  private previewSprite: Phaser.GameObjects.Image | null = null;
+
+  private objectSprites = new Map<string, RenderedObjectEntry>();
+  private depthOrder = new Map<string, number>();
+
+  private unsubscribeStore: (() => void) | null = null;
+  private spaceKey: Phaser.Input.Keyboard.Key | null = null;
+  private keydownHandler: ((e: KeyboardEvent) => void) | null = null;
+
+  // Pointer & interaction tracking
+  private isPanning = false;
+  private panLastX = 0;
+  private panLastY = 0;
+  private rightClickDownPos: { x: number; y: number } | null = null;
+  private dragMoveCandidate: { id: string; x: number; y: number } | null = null;
+
+  private hoveredWorldPoint: { x: number; y: number } | null = null;
+  private hoveredObjectId: string | null = null;
+  private lastAnimatedObjectId: string | null = null;
+
+  constructor() {
+    super({ key: 'WorldScene' });
+  }
+
+  preload(): void {
+    for (const asset of ASSET_CATALOG) {
+      this.load.svg(asset.id, asset.image, {
+        width: asset.spriteSize.width,
+        height: asset.spriteSize.height,
+      });
+    }
+  }
+
+  create(): void {
+    const state = useEditorStore.getState();
+
+    this.input.mouse?.disableContextMenu();
+
+    // 1. World skirt & terrain chunks
+    this.skirtGraphics = this.add.graphics().setDepth(DEPTH_TERRAIN_SKIRT);
+    this.drawWorldSkirt(state.world.config);
+
+    this.terrainRenderer = new ChunkedTerrainRenderer(this, DEPTH_TERRAIN);
+    this.terrainRenderer.syncWorld(state.world);
+
+    // 2. Overlay graphics layers
+    this.gridGraphics = this.add.graphics().setDepth(DEPTH_GRID_OVERLAY);
+    this.highlightGraphics = this.add.graphics().setDepth(DEPTH_HIGHLIGHT);
+    this.selectionGraphics = this.add.graphics().setDepth(DEPTH_SELECTION);
+
+    // 3. Placement preview sprite
+    this.previewSprite = this.add
+      .image(0, 0, ASSET_CATALOG[0]?.id ?? 'house_001')
+      .setDepth(DEPTH_PREVIEW)
+      .setVisible(false);
+
+    // 4. Camera bounds and initial framing
+    this.configureCamera(state.world.config);
+
+    // 5. Initial object sync
+    this.syncObjects(state.world.objects);
+    this.refreshOverlays();
+
+    // 6. Input handlers
+    this.setupPointerInput();
+    this.setupKeyboardInput();
+
+    // 7. Store subscription (only react to relevant changes, never recreate sprites unnecessarily)
+    let prevObjects = state.world.objects;
+    let prevChunks = state.world.chunks;
+    let prevSelectedId = state.selectedObjectId;
+    let prevMovingId = state.movingObjectId;
+    let prevTool = state.activeTool;
+    let prevAssetId = state.selectedAssetId;
+    let prevPlacementMode = state.placementMode;
+    let prevRotation = state.previewRotation;
+    let prevAlwaysShowGrid = state.alwaysShowGrid;
+
+    this.unsubscribeStore = useEditorStore.subscribe((next) => {
+      if (next.world.chunks !== prevChunks) {
+        prevChunks = next.world.chunks;
+        this.terrainRenderer?.syncWorld(next.world);
+      }
+
+      if (next.world.objects !== prevObjects) {
+        prevObjects = next.world.objects;
+        this.syncObjects(next.world.objects);
+      }
+
+      if (
+        next.selectedObjectId !== prevSelectedId ||
+        next.movingObjectId !== prevMovingId ||
+        next.activeTool !== prevTool ||
+        next.selectedAssetId !== prevAssetId ||
+        next.placementMode !== prevPlacementMode ||
+        next.previewRotation !== prevRotation ||
+        next.alwaysShowGrid !== prevAlwaysShowGrid ||
+        next.world.objects !== prevObjects
+      ) {
+        prevSelectedId = next.selectedObjectId;
+        prevMovingId = next.movingObjectId;
+        prevTool = next.activeTool;
+        prevAssetId = next.selectedAssetId;
+        prevPlacementMode = next.placementMode;
+        prevRotation = next.previewRotation;
+        prevAlwaysShowGrid = next.alwaysShowGrid;
+        this.refreshOverlays();
+      }
+    });
+
+    // 8. Register camera actions for TopNavBar buttons
+    state.registerCameraActions({
+      zoomIn: () => this.adjustZoomAtScreenPoint(ZOOM_STEP, this.scale.width / 2, this.scale.height / 2),
+      zoomOut: () => this.adjustZoomAtScreenPoint(-ZOOM_STEP, this.scale.width / 2, this.scale.height / 2),
+      resetView: () => this.resetCameraView(),
+    });
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.cleanup, this);
+    this.events.once(Phaser.Scenes.Events.DESTROY, this.cleanup, this);
+  }
+
+  private cleanup(): void {
+    this.unsubscribeStore?.();
+    this.unsubscribeStore = null;
+
+    if (this.keydownHandler) {
+      window.removeEventListener('keydown', this.keydownHandler);
+      this.keydownHandler = null;
+    }
+
+    this.terrainRenderer?.destroy();
+    this.terrainRenderer = null;
+
+    for (const entry of this.objectSprites.values()) {
+      entry.sprite.destroy();
+    }
+    this.objectSprites.clear();
+
+    useEditorStore.getState().registerCameraActions(null);
+  }
+
+  private configureCamera(config = useEditorStore.getState().world.config): void {
+    const cam = this.cameras.main;
+    const bounds = getWorldPixelBounds(config);
+    cam.setBounds(
+      bounds.minX - CAMERA_BOUNDS_PADDING,
+      bounds.minY - CAMERA_BOUNDS_PADDING,
+      bounds.width + CAMERA_BOUNDS_PADDING * 2,
+      bounds.height + CAMERA_BOUNDS_PADDING * 2
+    );
+
+    const center = getWorldCenterPixel(config);
+    cam.centerOn(center.x, center.y);
+    cam.setZoom(1);
+    useEditorStore.getState().setZoom(1);
+  }
+
+  private resetCameraView(): void {
+    const config = useEditorStore.getState().world.config;
+    const cam = this.cameras.main;
+    const center = getWorldCenterPixel(config);
+    cam.setZoom(1);
+    cam.centerOn(center.x, center.y);
+    useEditorStore.getState().setZoom(1);
+  }
+
+  private drawWorldSkirt(config = useEditorStore.getState().world.config): void {
+    if (!this.skirtGraphics) return;
+    const g = this.skirtGraphics;
+    g.clear();
+
+    const dims = getWorldTileDimensions(config);
+    const top = gridToWorld(-0.5, -0.5, config);
+    const right = gridToWorld(dims.width - 0.5, -0.5, config);
+    const bottom = gridToWorld(dims.width - 0.5, dims.height - 0.5, config);
+    const left = gridToWorld(-0.5, dims.height - 0.5, config);
+    const thickness = 18;
+
+    // Subtle earthy island bevel along the bottom-left and bottom-right edges
+    g.fillStyle(0x46392a, 1);
+    g.beginPath();
+    g.moveTo(left.x, left.y);
+    g.lineTo(bottom.x, bottom.y);
+    g.lineTo(bottom.x, bottom.y + thickness);
+    g.lineTo(left.x, left.y + thickness);
+    g.closePath();
+    g.fillPath();
+
+    g.fillStyle(0x34291e, 1);
+    g.beginPath();
+    g.moveTo(bottom.x, bottom.y);
+    g.lineTo(right.x, right.y);
+    g.lineTo(right.x, right.y + thickness);
+    g.lineTo(bottom.x, bottom.y + thickness);
+    g.closePath();
+    g.fillPath();
+
+    // Soft outer border line
+    g.lineStyle(1.5, 0x89ba6e, 0.35);
+    g.beginPath();
+    g.moveTo(top.x, top.y);
+    g.lineTo(right.x, right.y);
+    g.lineTo(bottom.x, bottom.y);
+    g.lineTo(left.x, left.y);
+    g.closePath();
+    g.strokePath();
+  }
+
+  private setupKeyboardInput(): void {
+    if (this.input.keyboard) {
+      this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE, false);
+    }
+
+    this.keydownHandler = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+        return;
+      }
+
+      const store = useEditorStore.getState();
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) {
+          store.redo();
+        } else {
+          store.undo();
+        }
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        store.redo();
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (store.movingObjectId) {
+          store.startMovingObject(null);
+        } else if (store.activeTool !== 'select') {
+          store.setActiveTool('select');
+        } else if (store.selectedObjectId) {
+          store.selectObject(null);
+        }
+        return;
+      }
+
+      if (e.key.toLowerCase() === 'r') {
+        if (store.activeTool === 'build' || store.movingObjectId) {
+          store.rotatePreview();
+        } else if (store.selectedObjectId) {
+          store.rotateSelectedObject();
+        }
+        return;
+      }
+
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (store.selectedObjectId && !store.movingObjectId) {
+          e.preventDefault();
+          store.deleteObject(store.selectedObjectId);
+        }
+        return;
+      }
+
+      if (e.key.toLowerCase() === 'g') {
+        store.toggleGridSnapping();
+      }
+    };
+
+    window.addEventListener('keydown', this.keydownHandler);
+  }
+
+  private setupPointerInput(): void {
+    this.input.on('wheel', (pointer: Phaser.Input.Pointer, _gos: unknown[], _dx: number, deltaY: number) => {
+      const delta = deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP;
+      this.adjustZoomAtScreenPoint(delta, pointer.x, pointer.y);
+    });
+
+    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      const store = useEditorStore.getState();
+
+      // Right-click tracking (panning or cancelling active move)
+      if (pointer.rightButtonDown()) {
+        this.rightClickDownPos = { x: pointer.x, y: pointer.y };
+        this.beginPan(pointer);
+        return;
+      }
+
+      // Middle mouse or Space+Left or Move tool always pans
+      if (
+        pointer.middleButtonDown() ||
+        (pointer.leftButtonDown() && (this.spaceKey?.isDown || store.activeTool === 'move'))
+      ) {
+        this.beginPan(pointer);
+        return;
+      }
+
+      if (!pointer.leftButtonDown()) return;
+
+      const worldPt = this.getPointerWorld(pointer);
+      this.hoveredWorldPoint = worldPt;
+
+      if (store.activeTool === 'build') {
+        this.handleBuildClick(worldPt);
+        return;
+      }
+
+      if (store.activeTool === 'erase') {
+        const hit = this.hitTestObject(worldPt);
+        if (hit) {
+          store.deleteObject(hit.id);
+        }
+        return;
+      }
+
+      if (store.activeTool === 'select') {
+        if (store.movingObjectId) {
+          this.handleMoveDrop(worldPt);
+          return;
+        }
+
+        const hit = this.hitTestObject(worldPt);
+        if (hit) {
+          store.selectObject(hit.id);
+          this.dragMoveCandidate = { id: hit.id, x: pointer.x, y: pointer.y };
+        } else {
+          store.selectObject(null);
+        }
+      }
+    });
+
+    this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
+      if (this.isPanning) {
+        this.updatePan(pointer);
+        return;
+      }
+
+      // Drag threshold to pick up a selected building smoothly
+      if (this.dragMoveCandidate && pointer.leftButtonDown()) {
+        const dist = Phaser.Math.Distance.Between(
+          this.dragMoveCandidate.x,
+          this.dragMoveCandidate.y,
+          pointer.x,
+          pointer.y
+        );
+        if (dist > 6) {
+          const id = this.dragMoveCandidate.id;
+          this.dragMoveCandidate = null;
+          useEditorStore.getState().startMovingObject(id);
+        }
+      }
+
+      const worldPt = this.getPointerWorld(pointer);
+      this.hoveredWorldPoint = worldPt;
+
+      const hit = this.hitTestObject(worldPt);
+      this.hoveredObjectId = hit?.id ?? null;
+
+      this.refreshOverlays();
+    });
+
+    this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      this.dragMoveCandidate = null;
+
+      if (this.isPanning) {
+        this.isPanning = false;
+      }
+
+      if (this.rightClickDownPos && !pointer.rightButtonDown()) {
+        const moved = Phaser.Math.Distance.Between(
+          this.rightClickDownPos.x,
+          this.rightClickDownPos.y,
+          pointer.x,
+          pointer.y
+        );
+        this.rightClickDownPos = null;
+        // Quick right-click without drag cancels move or exits build preview
+        if (moved < 5) {
+          const store = useEditorStore.getState();
+          if (store.movingObjectId) {
+            store.startMovingObject(null);
+          } else if (store.activeTool === 'build') {
+            store.setActiveTool('select');
+          }
+        }
+      }
+    });
+  }
+
+  private beginPan(pointer: Phaser.Input.Pointer): void {
+    this.isPanning = true;
+    this.panLastX = pointer.x;
+    this.panLastY = pointer.y;
+  }
+
+  private updatePan(pointer: Phaser.Input.Pointer): void {
+    const cam = this.cameras.main;
+    const dx = (this.panLastX - pointer.x) / cam.zoom;
+    const dy = (this.panLastY - pointer.y) / cam.zoom;
+    this.panLastX = pointer.x;
+    this.panLastY = pointer.y;
+
+    cam.scrollX += dx;
+    cam.scrollY += dy;
+    this.clampCameraScroll();
+  }
+
+  private adjustZoomAtScreenPoint(delta: number, screenX: number, screenY: number): void {
+    const cam = this.cameras.main;
+    const oldZoom = cam.zoom;
+    const newZoom = Phaser.Math.Clamp(Number((oldZoom + delta).toFixed(3)), MIN_ZOOM, MAX_ZOOM);
+    if (Math.abs(newZoom - oldZoom) < 1e-4) return;
+
+    const cx = cam.width / 2;
+    const cy = cam.height / 2;
+    const worldX = (screenX - cx) / oldZoom + cam.scrollX + cx;
+    const worldY = (screenY - cy) / oldZoom + cam.scrollY + cy;
+
+    cam.setZoom(newZoom);
+    cam.scrollX = worldX - cx - (screenX - cx) / newZoom;
+    cam.scrollY = worldY - cy - (screenY - cy) / newZoom;
+    this.clampCameraScroll();
+
+    useEditorStore.getState().setZoom(newZoom);
+  }
+
+  private clampCameraScroll(): void {
+    const cam = this.cameras.main;
+    const bounds = cam.getBounds();
+    if (bounds.width <= 0 || bounds.height <= 0) return;
+
+    const halfViewW = cam.width / (2 * cam.zoom);
+    const halfViewH = cam.height / (2 * cam.zoom);
+    const centerX = cam.scrollX + cam.width / 2;
+    const centerY = cam.scrollY + cam.height / 2;
+
+    const minCenterX = bounds.x + Math.min(halfViewW, bounds.width / 2);
+    const maxCenterX = bounds.right - Math.min(halfViewW, bounds.width / 2);
+    const minCenterY = bounds.y + Math.min(halfViewH, bounds.height / 2);
+    const maxCenterY = bounds.bottom - Math.min(halfViewH, bounds.height / 2);
+
+    const clampedCenterX = Phaser.Math.Clamp(centerX, minCenterX, maxCenterX);
+    const clampedCenterY = Phaser.Math.Clamp(centerY, minCenterY, maxCenterY);
+
+    cam.scrollX = clampedCenterX - cam.width / 2;
+    cam.scrollY = clampedCenterY - cam.height / 2;
+  }
+
+  private getPointerWorld(pointer: Phaser.Input.Pointer): { x: number; y: number } {
+    const pt = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    return { x: pt.x, y: pt.y };
+  }
+
+  private computePlacementPosition(
+    worldPt: { x: number; y: number },
+    asset: AssetDefinition,
+    rotation: BuildingRotation,
+    mode: PlacementMode
+  ): WorldPosition {
+    const config = useEditorStore.getState().world.config;
+    const fp = getRotatedFootprint(asset.footprint, rotation);
+    const offsetCenterX = (fp.width - 1) / 2;
+    const offsetCenterY = (fp.height - 1) / 2;
+
+    if (mode === 'grid') {
+      const snapped = worldToGrid(worldPt.x, worldPt.y, config);
+      return {
+        gx: Math.round(snapped.gx - offsetCenterX),
+        gy: Math.round(snapped.gy - offsetCenterY),
+      };
+    }
+
+    const fractional = worldToFractionalGrid(worldPt.x, worldPt.y, config);
+    return fractionalGridToFreePosition(
+      fractional.gx - offsetCenterX,
+      fractional.gy - offsetCenterY
+    );
+  }
+
+  private handleBuildClick(worldPt: { x: number; y: number }): void {
+    const store = useEditorStore.getState();
+    const asset = getAssetById(store.selectedAssetId);
+    if (!asset) return;
+
+    const pos = this.computePlacementPosition(
+      worldPt,
+      asset,
+      store.previewRotation,
+      store.placementMode
+    );
+    const created = store.placeObject(
+      asset.id,
+      pos,
+      store.previewRotation,
+      store.placementMode
+    );
+    if (created) {
+      this.lastAnimatedObjectId = created.id;
+      this.playPlacementAnimation(created.id);
+    }
+  }
+
+  private handleMoveDrop(worldPt: { x: number; y: number }): void {
+    const store = useEditorStore.getState();
+    if (!store.movingObjectId) return;
+    const movingObj = store.world.objects.find((o) => o.id === store.movingObjectId);
+    if (!movingObj) return;
+    const asset = getAssetById(movingObj.assetId);
+    if (!asset) return;
+
+    const pos = this.computePlacementPosition(
+      worldPt,
+      asset,
+      store.previewRotation,
+      store.placementMode
+    );
+    const moved = store.moveObject(
+      movingObj.id,
+      pos,
+      store.previewRotation,
+      store.placementMode
+    );
+    if (moved) {
+      this.lastAnimatedObjectId = movingObj.id;
+      this.playPlacementAnimation(movingObj.id);
+    }
+  }
+
+  private hitTestObject(worldPt: { x: number; y: number }): WorldObject | null {
+    const store = useEditorStore.getState();
+    const fractional = worldToFractionalGrid(worldPt.x, worldPt.y, store.world.config);
+    return findObjectAtGridPoint(
+      store.world.objects,
+      fractional,
+      ASSET_MAP,
+      this.depthOrder
+    );
+  }
+
+  private syncObjects(objects: readonly WorldObject[]): void {
+    const config = useEditorStore.getState().world.config;
+    this.depthOrder = computeDepthOrder(objects, ASSET_MAP, DEPTH_OBJECTS_BASE);
+
+    const activeIds = new Set<string>();
+
+    for (const obj of objects) {
+      activeIds.add(obj.id);
+      const asset = getAssetById(obj.assetId);
+      if (!asset) continue;
+
+      const sig = `${obj.assetId}|${obj.position.gx}|${obj.position.gy}|${obj.position.offsetX ?? 0}|${obj.position.offsetY ?? 0}|${obj.rotation}`;
+      const depth = this.depthOrder.get(obj.id) ?? DEPTH_OBJECTS_BASE;
+      const existing = this.objectSprites.get(obj.id);
+
+      if (!existing) {
+        const sprite = this.createObjectSprite(obj, asset, config, depth);
+        this.objectSprites.set(obj.id, { sprite, signature: sig });
+        if (this.lastAnimatedObjectId === obj.id) {
+          this.playPlacementAnimation(obj.id);
+          this.lastAnimatedObjectId = null;
+        }
+      } else {
+        existing.sprite.setDepth(depth);
+        if (existing.signature !== sig) {
+          this.applyObjectTransform(existing.sprite, obj, asset, config);
+          existing.signature = sig;
+          if (this.lastAnimatedObjectId === obj.id) {
+            this.playPlacementAnimation(obj.id);
+            this.lastAnimatedObjectId = null;
+          }
+        }
+      }
+    }
+
+    for (const [id, entry] of this.objectSprites.entries()) {
+      if (!activeIds.has(id)) {
+        this.tweens.killTweensOf(entry.sprite);
+        entry.sprite.destroy();
+        this.objectSprites.delete(id);
+      }
+    }
+  }
+
+  private createObjectSprite(
+    obj: WorldObject,
+    asset: AssetDefinition,
+    config = useEditorStore.getState().world.config,
+    depth = DEPTH_OBJECTS_BASE
+  ): Phaser.GameObjects.Image {
+    const sprite = this.add.image(0, 0, asset.id).setDepth(depth);
+    this.applyObjectTransform(sprite, obj, asset, config);
+    return sprite;
+  }
+
+  private applyObjectTransform(
+    sprite: Phaser.GameObjects.Image,
+    obj: WorldObject,
+    asset: AssetDefinition,
+    config = useEditorStore.getState().world.config
+  ): void {
+    const fp = getRotatedFootprint(asset.footprint, obj.rotation);
+    const anchorWorld = getFootprintBottomCornerWorld(obj.position, fp, config);
+    const flipX = obj.rotation === 90 || obj.rotation === 270;
+    const originX = flipX ? 1 - asset.anchor.x : asset.anchor.x;
+
+    sprite
+      .setTexture(asset.id)
+      .setPosition(anchorWorld.x, anchorWorld.y)
+      .setOrigin(originX, asset.anchor.y)
+      .setFlipX(flipX)
+      .setScale(asset.renderScale ?? 1);
+  }
+
+  private playPlacementAnimation(objectId: string): void {
+    const entry = this.objectSprites.get(objectId);
+    if (!entry) return;
+    const targetScale = entry.sprite.scaleX;
+    this.tweens.killTweensOf(entry.sprite);
+    entry.sprite.setScale(targetScale * 0.86, targetScale * 0.8);
+    entry.sprite.setAlpha(0.75);
+    this.tweens.add({
+      targets: entry.sprite,
+      scaleX: targetScale,
+      scaleY: targetScale,
+      alpha: 1,
+      duration: 210,
+      ease: 'Back.Out',
+    });
+  }
+
+  private refreshOverlays(): void {
+    const store = useEditorStore.getState();
+    const { world, activeTool, selectedAssetId, selectedObjectId, movingObjectId, placementMode, previewRotation, alwaysShowGrid } = store;
+
+    // 1. Update sprite visual state for object being moved or hovered with eraser
+    for (const [id, entry] of this.objectSprites.entries()) {
+      if (movingObjectId === id) {
+        entry.sprite.setAlpha(0.3);
+        entry.sprite.clearTint();
+      } else if (activeTool === 'erase' && this.hoveredObjectId === id) {
+        entry.sprite.setAlpha(0.88);
+        entry.sprite.setTint(0xff6b6b);
+      } else {
+        entry.sprite.setAlpha(1);
+        entry.sprite.clearTint();
+      }
+    }
+
+    // 2. Grid lines (shown when placing, moving, selecting an object, or alwaysShowGrid)
+    this.renderGridOverlay(
+      alwaysShowGrid ||
+        activeTool === 'build' ||
+        Boolean(movingObjectId) ||
+        Boolean(selectedObjectId)
+    );
+
+    // 3. Highlight & Preview
+    this.highlightGraphics?.clear();
+    this.selectionGraphics?.clear();
+
+    const previewAsset =
+      movingObjectId
+        ? getAssetById(world.objects.find((o) => o.id === movingObjectId)?.assetId)
+        : activeTool === 'build'
+          ? getAssetById(selectedAssetId)
+          : undefined;
+
+    if (previewAsset && this.hoveredWorldPoint && this.previewSprite) {
+      const pos = this.computePlacementPosition(
+        this.hoveredWorldPoint,
+        previewAsset,
+        previewRotation,
+        placementMode
+      );
+      const validation = validatePlacement(
+        world,
+        previewAsset,
+        pos,
+        previewRotation,
+        placementMode,
+        ASSET_MAP,
+        movingObjectId ?? undefined
+      );
+
+      const fp = getRotatedFootprint(previewAsset.footprint, previewRotation);
+      const anchorWorld = getFootprintBottomCornerWorld(pos, fp, world.config);
+      const flipX = previewRotation === 90 || previewRotation === 270;
+      const originX = flipX ? 1 - previewAsset.anchor.x : previewAsset.anchor.x;
+
+      this.previewSprite
+        .setTexture(previewAsset.id)
+        .setPosition(anchorWorld.x, anchorWorld.y)
+        .setOrigin(originX, previewAsset.anchor.y)
+        .setFlipX(flipX)
+        .setScale(previewAsset.renderScale ?? 1)
+        .setAlpha(0.68)
+        .setTint(validation.valid ? 0x7ef29d : 0xff7070)
+        .setVisible(true);
+
+      this.drawDiamondOutline(
+        this.highlightGraphics!,
+        pos,
+        fp,
+        validation.valid ? 0x34d399 : 0xf87171,
+        validation.valid ? 0x10b981 : 0xef4444,
+        0.24
+      );
+    } else {
+      this.previewSprite?.setVisible(false);
+
+      // Subtle single-tile cursor highlight when hovering ground in select/erase mode
+      if (this.hoveredWorldPoint && activeTool !== 'move') {
+        const hoveredTile = worldToGrid(
+          this.hoveredWorldPoint.x,
+          this.hoveredWorldPoint.y,
+          world.config
+        );
+        if (isTileInWorld(world, hoveredTile.gx, hoveredTile.gy)) {
+          this.drawDiamondOutline(
+            this.highlightGraphics!,
+            hoveredTile,
+            { width: 1, height: 1 },
+            0xffffff,
+            0xffffff,
+            0.08,
+            0.28
+          );
+        }
+      }
+    }
+
+    // 4. Selection / Erase outlines
+    if (selectedObjectId && !movingObjectId) {
+      const selectedObj = world.objects.find((o) => o.id === selectedObjectId);
+      const asset = selectedObj ? getAssetById(selectedObj.assetId) : undefined;
+      if (selectedObj && asset) {
+        const fp = getRotatedFootprint(asset.footprint, selectedObj.rotation);
+        this.drawDiamondOutline(
+          this.selectionGraphics!,
+          selectedObj.position,
+          fp,
+          0xfbbf24,
+          0xf59e0b,
+          0.16,
+          0.95
+        );
+      }
+    }
+
+    if (activeTool === 'erase' && this.hoveredObjectId) {
+      const hoveredObj = world.objects.find((o) => o.id === this.hoveredObjectId);
+      const asset = hoveredObj ? getAssetById(hoveredObj.assetId) : undefined;
+      if (hoveredObj && asset) {
+        const fp = getRotatedFootprint(asset.footprint, hoveredObj.rotation);
+        this.drawDiamondOutline(
+          this.selectionGraphics!,
+          hoveredObj.position,
+          fp,
+          0xf87171,
+          0xef4444,
+          0.22,
+          0.95
+        );
+      }
+    }
+  }
+
+  private renderGridOverlay(visible: boolean): void {
+    if (!this.gridGraphics) return;
+    const g = this.gridGraphics;
+    g.clear();
+    if (!visible) return;
+
+    const { world, alwaysShowGrid } = useEditorStore.getState();
+    const dims = getWorldTileDimensions(world.config);
+
+    if (alwaysShowGrid) {
+      g.lineStyle(1, 0xffffff, 0.11);
+      for (let gx = 0; gx <= dims.width; gx++) {
+        const start = gridToWorld(gx - 0.5, -0.5, world.config);
+        const end = gridToWorld(gx - 0.5, dims.height - 0.5, world.config);
+        g.lineBetween(start.x, start.y, end.x, end.y);
+      }
+      for (let gy = 0; gy <= dims.height; gy++) {
+        const start = gridToWorld(-0.5, gy - 0.5, world.config);
+        const end = gridToWorld(dims.width - 0.5, gy - 0.5, world.config);
+        g.lineBetween(start.x, start.y, end.x, end.y);
+      }
+      return;
+    }
+
+    // Contextual local grid around hovered tile or selected object so the landscape stays clean
+    let centerTile = this.hoveredWorldPoint
+      ? worldToGrid(this.hoveredWorldPoint.x, this.hoveredWorldPoint.y, world.config)
+      : null;
+
+    if (!centerTile) {
+      const selId = useEditorStore.getState().selectedObjectId;
+      const sel = world.objects.find((o) => o.id === selId);
+      if (sel) {
+        centerTile = { gx: sel.position.gx, gy: sel.position.gy };
+      }
+    }
+
+    if (!centerTile) return;
+
+    const radius = 6;
+    const minX = Math.max(0, centerTile.gx - radius);
+    const maxX = Math.min(dims.width, centerTile.gx + radius + 1);
+    const minY = Math.max(0, centerTile.gy - radius);
+    const maxY = Math.min(dims.height, centerTile.gy + radius + 1);
+
+    g.lineStyle(1, 0xfefefe, 0.18);
+    for (let gx = minX; gx <= maxX; gx++) {
+      const start = gridToWorld(gx - 0.5, minY - 0.5, world.config);
+      const end = gridToWorld(gx - 0.5, maxY - 0.5, world.config);
+      g.lineBetween(start.x, start.y, end.x, end.y);
+    }
+    for (let gy = minY; gy <= maxY; gy++) {
+      const start = gridToWorld(minX - 0.5, gy - 0.5, world.config);
+      const end = gridToWorld(maxX - 0.5, gy - 0.5, world.config);
+      g.lineBetween(start.x, start.y, end.x, end.y);
+    }
+  }
+
+  private drawDiamondOutline(
+    graphics: Phaser.GameObjects.Graphics,
+    position: WorldPosition,
+    footprint: { width: number; height: number },
+    strokeColor: number,
+    fillColor: number,
+    fillAlpha: number,
+    strokeAlpha = 0.9
+  ): void {
+    const config = useEditorStore.getState().world.config;
+    const [top, right, bottom, left] = getFootprintDiamondCorners(position, footprint, config);
+
+    graphics.fillStyle(fillColor, fillAlpha);
+    graphics.beginPath();
+    graphics.moveTo(top.x, top.y);
+    graphics.lineTo(right.x, right.y);
+    graphics.lineTo(bottom.x, bottom.y);
+    graphics.lineTo(left.x, left.y);
+    graphics.closePath();
+    graphics.fillPath();
+
+    graphics.lineStyle(2, strokeColor, strokeAlpha);
+    graphics.beginPath();
+    graphics.moveTo(top.x, top.y);
+    graphics.lineTo(right.x, right.y);
+    graphics.lineTo(bottom.x, bottom.y);
+    graphics.lineTo(left.x, left.y);
+    graphics.closePath();
+    graphics.strokePath();
+  }
+}

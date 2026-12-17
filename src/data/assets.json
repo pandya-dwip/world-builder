@@ -1,0 +1,65 @@
+[
+  {
+    "id": "house_001",
+    "name": "Small Wooden House",
+    "category": "residential",
+    "description": "Cozy timber cottage with shoji doors and dark kawara roof.",
+    "image": "/assets/buildings/house_001.svg",
+    "footprint": {
+      "width": 2,
+      "height": 2
+    },
+    "anchor": {
+      "x": 0.5,
+      "y": 0.921
+    },
+    "placement": "grid",
+    "rotatable": true,
+    "spriteSize": {
+      "width": 160,
+      "height": 152
+    }
+  },
+  {
+    "id": "house_002",
+    "name": "Medium Wooden House",
+    "category": "residential",
+    "description": "Two-story village home with flared eaves and warm veranda.",
+    "image": "/assets/buildings/house_002.svg",
+    "footprint": {
+      "width": 3,
+      "height": 3
+    },
+    "anchor": {
+      "x": 0.5,
+      "y": 0.92
+    },
+    "placement": "grid",
+    "rotatable": true,
+    "spriteSize": {
+      "width": 224,
+      "height": 200
+    }
+  },
+  {
+    "id": "house_003",
+    "name": "Large Japanese-Style House",
+    "category": "residential",
+    "description": "Tiered minka estate with courtyard porch, lanterns, and garden.",
+    "image": "/assets/buildings/house_003.svg",
+    "footprint": {
+      "width": 4,
+      "height": 3
+    },
+    "anchor": {
+      "x": 0.5615,
+      "y": 0.9322
+    },
+    "placement": "grid",
+    "rotatable": true,
+    "spriteSize": {
+      "width": 260,
+      "height": 236
+    }
+  }
+]

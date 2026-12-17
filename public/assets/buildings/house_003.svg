@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="236" viewBox="0 0 260 236">
+  <!-- 4x3 asymmetric footprint:
+       Top(114,108) Right(242,172) Bottom(146,220) Left(18,156) -->
+  <polygon points="114,106 246,172 146,223 14,156" fill="#182716" opacity="0.3"/>
+
+  <!-- Stone Estate Plinth -->
+  <polygon points="114,114 232,173 146,216 28,157" fill="#7c827e"/>
+  <polygon points="28,157 146,216 146,222 28,163" fill="#606662"/>
+  <polygon points="146,216 232,173 232,179 146,222" fill="#4b504d"/>
+
+  <!-- Courtyard Wooden Deck -->
+  <polygon points="36,153 146,208 146,213 36,158" fill="#9c6c42"/>
+  <polygon points="36,153 50,146 158,200 146,208" fill="#ba8958"/>
+  <polygon points="146,208 224,169 224,174 146,213" fill="#7e5633"/>
+
+  <!-- Ground Floor Front-Left Wing (4 tiles long) -->
+  <polygon points="38,112 146,166 146,204 38,150" fill="#e2d3b6"/>
+  <!-- Ground Floor Front-Right Wing (3 tiles long) -->
+  <polygon points="146,166 222,128 222,166 146,204" fill="#bfa988"/>
+
+  <!-- Timber framing left -->
+  <polygon points="38,112 44,115 44,153 38,150" fill="#674226"/>
+  <polygon points="73,129.5 78,132 78,170 73,167.5" fill="#674226"/>
+  <polygon points="108,147 113,149.5 113,187.5 108,185" fill="#674226"/>
+  <polygon points="141,163.5 146,166 146,204 141,201.5" fill="#52331b"/>
+  <polygon points="38,130 146,184 146,187 38,133" fill="#674226"/>
+
+  <!-- Shoji Screens & Entrance -->
+  <polygon points="48,125 69,135.5 69,163 48,152.5" fill="#f9ebbf"/>
+  <path d="M58.5,130 v27.5 M48,136 l21,10.5 M48,144 l21,10.5" stroke="#7d5333" stroke-width="1.2"/>
+  <polygon points="82,142 104,153 104,180.5 82,169.5" fill="#faeec6"/>
+  <path d="M93,147.5 v27.5 M82,153 l22,11" stroke="#7d5333" stroke-width="1.2"/>
+  <polygon points="117,159.5 137,169.5 137,188 117,178" fill="#f8e8ba"/>
+
+  <!-- Timber framing right -->
+  <polygon points="146,166 151,163.5 151,201.5 146,204" fill="#4f3119"/>
+  <polygon points="182,148 187,145.5 187,183.5 182,186" fill="#4f3119"/>
+  <polygon points="217,130.5 222,128 222,166 217,168.5" fill="#412713"/>
+  <polygon points="157,167 176,157.5 176,176 157,185.5" fill="#e2d1a3"/>
+  <polygon points="193,149 211,140 211,158 193,167" fill="#e2d1a3"/>
+
+  <!-- Lower Tier Flared Eaves -->
+  <polygon points="22,114 146,176 238,130 114,68" fill="#3a4048"/>
+  <polygon points="22,114 146,176 146,169 27,110" fill="#4e5660"/>
+  <polygon points="146,176 238,130 233,126 146,169" fill="#2c3138"/>
+  <polyline points="22,114 146,176 238,130" fill="none" stroke="#6f7984" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Second Tier Main Hall -->
+  <polygon points="56,74 142,117 142,150 56,107" fill="#e7d9bf"/>
+  <polygon points="142,117 202,87 202,120 142,150" fill="#c7b394"/>
+  <polygon points="56,74 61,76.5 61,109.5 56,107" fill="#674226"/>
+  <polygon points="99,95.5 104,98 104,131 99,128.5" fill="#674226"/>
+  <polygon points="138,115 142,117 142,150 138,148" fill="#52331b"/>
+  <polygon points="197,89.5 202,87 202,120 197,122.5" fill="#472b16"/>
+  <!-- Upper Balcony Windows -->
+  <polygon points="67,88 94,101.5 94,118 67,104.5" fill="#fbf0cb"/>
+  <polygon points="109,109 133,121 133,137 109,125" fill="#fbf0cb"/>
+  <polygon points="154,118 186,102 186,118 154,134" fill="#e6d6a9"/>
+
+  <!-- Middle Tier Eaves -->
+  <polygon points="40,76 142,127 216,90 114,39" fill="#373d45"/>
+  <polyline points="40,76 142,127 216,90" fill="none" stroke="#717b87" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Top Pagoda-style Gable & Roof -->
+  <polygon points="82,48 134,74 134,94 82,68" fill="#e5d7bd"/>
+  <polygon points="134,74 174,54 174,74 134,94" fill="#c3af90"/>
+  <polygon points="126,18 68,52 134,85" fill="#454d57"/>
+  <polygon points="126,18 186,52 134,85" fill="#2e353d"/>
+  <path d="M126,18 L84,60 M126,18 L101,69 M126,18 L118,77 M126,18 L149,77 M126,18 L167,64" stroke="#22272d" stroke-width="1.4" opacity="0.55"/>
+  <polyline points="68,52 134,85 186,52" fill="none" stroke="#788390" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- Ornate Ridge & Golden Finial -->
+  <polygon points="106,16 146,16 141,22 111,22" fill="#636d78"/>
+  <circle cx="106" cy="16" r="2.6" fill="#d9b45a"/>
+  <circle cx="146" cy="16" r="2.6" fill="#d9b45a"/>
+  <polygon points="126,6 129,16 123,16" fill="#e4c268"/>
+
+  <!-- Warm Paper Lanterns & Garden Shrub -->
+  <ellipse cx="44" cy="134" rx="3" ry="4" fill="#ffd166"/>
+  <ellipse cx="44" cy="134" rx="1.6" ry="2.2" fill="#fff4c8"/>
+  <ellipse cx="137" cy="181" rx="3" ry="4" fill="#ffd166"/>
+  <ellipse cx="137" cy="181" rx="1.6" ry="2.2" fill="#fff4c8"/>
+  <circle cx="212" cy="165" r="8" fill="#4b7b3d"/>
+  <circle cx="208" cy="162" r="6" fill="#5e944b"/>
+  <circle cx="216" cy="163" r="5" fill="#6aa554"/>
+</svg>

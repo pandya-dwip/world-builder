@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="224" height="200" viewBox="0 0 224 200">
+  <!-- Ground shadow (3x3 footprint: T(112,88) R(208,136) B(112,184) L(16,136)) -->
+  <polygon points="112,86 212,136 112,188 12,136" fill="#182716" opacity="0.28"/>
+
+  <!-- Stone Foundation Base -->
+  <polygon points="112,96 196,138 112,180 28,138" fill="#777d79"/>
+  <polygon points="28,138 112,180 112,186 28,144" fill="#5e6460"/>
+  <polygon points="112,180 196,138 196,144 112,186" fill="#4b504d"/>
+
+  <!-- Stepping stones at entrance -->
+  <ellipse cx="64" cy="159" rx="7" ry="3.5" fill="#8c928e"/>
+  <ellipse cx="52" cy="165" rx="6" ry="3" fill="#7d837f"/>
+
+  <!-- Wooden Veranda Deck -->
+  <polygon points="36,134 112,172 112,178 36,140" fill="#9b6c42"/>
+  <polygon points="36,134 48,128 122,165 112,172" fill="#ba8958"/>
+
+  <!-- Ground Floor Left Wall -->
+  <polygon points="40,94 112,130 112,168 40,132" fill="#dfd0b3"/>
+  <polygon points="40,94 46,97 46,135 40,132" fill="#6b4628"/>
+  <polygon points="72,110 77,112.5 77,150.5 72,148" fill="#6b4628"/>
+  <polygon points="106,127 112,130 112,168 106,165" fill="#57381f"/>
+  <polygon points="40,113 112,149 112,152 40,116" fill="#6b4628"/>
+
+  <!-- Shoji sliding doors (ground left) -->
+  <polygon points="50,108 68,117 68,145 50,136" fill="#f7e7ba"/>
+  <path d="M59,112.5 v28 M50,118 l18,9 M50,127 l18,9" stroke="#7d5333" stroke-width="1.3"/>
+  <polygon points="81,123.5 101,133.5 101,152 81,142" fill="#f7e7ba"/>
+  <path d="M91,128.5 v18.5 M81,132 l20,10" stroke="#7d5333" stroke-width="1.2"/>
+
+  <!-- Ground Floor Right Wall -->
+  <polygon points="112,130 184,94 184,132 112,168" fill="#bca787"/>
+  <polygon points="112,130 118,127 118,165 112,168" fill="#52341c"/>
+  <polygon points="146,113 151,110.5 151,148.5 146,151" fill="#52341c"/>
+  <polygon points="178,97 184,94 184,132 178,135" fill="#442914"/>
+  <polygon points="124,132 140,124 140,141 124,149" fill="#dfd0a4"/>
+  <polygon points="156,116 172,108 172,125 156,133" fill="#dfd0a4"/>
+
+  <!-- First Floor Eave Skirt Roof -->
+  <polygon points="24,96 112,140 200,96 112,52" fill="#3a4048"/>
+  <polygon points="24,96 112,140 112,134 28,92" fill="#505862"/>
+  <polygon points="112,140 200,96 196,92 112,134" fill="#2c3138"/>
+  <polyline points="24,96 112,140 200,96" fill="none" stroke="#6c7681" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- Upper Story (Compact Second Floor) -->
+  <polygon points="58,64 112,91 112,118 58,91" fill="#e5d7bd"/>
+  <polygon points="112,91 166,64 166,91 112,118" fill="#c3af90"/>
+  <polygon points="58,64 63,66.5 63,93.5 58,91" fill="#6b4628"/>
+  <polygon points="109,89.5 115,89.5 115,118 109,118" fill="#58381f"/>
+  <polygon points="161,66.5 166,64 166,91 161,93.5" fill="#492d17"/>
+  <!-- Upper Shoji Windows -->
+  <polygon points="71,76 96,88.5 96,104 71,91.5" fill="#faecc3"/>
+  <path d="M83.5,82 v16 M71,84 l25,12.5" stroke="#7d5333" stroke-width="1.2"/>
+  <polygon points="126,89 150,77 150,92 126,104" fill="#e2d1a3"/>
+
+  <!-- Upper Main Kawara Roof -->
+  <polygon points="112,18 42,66 112,102" fill="#434b54"/>
+  <polygon points="112,18 182,66 112,102" fill="#2f363e"/>
+  <path d="M112,18 L58,74 M112,18 L75,83 M112,18 L94,92 M112,18 L130,92 M112,18 L149,83 M112,18 L166,74" stroke="#22272d" stroke-width="1.5" opacity="0.55"/>
+  <polyline points="42,66 112,102 182,66" fill="none" stroke="#6f7985" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Ridge Beam -->
+  <polygon points="94,16 130,16 125,22 99,22" fill="#636c77"/>
+  <circle cx="94" cy="16" r="2.6" fill="#929ca6"/>
+  <circle cx="130" cy="16" r="2.6" fill="#929ca6"/>
+
+  <!-- Lanterns by entrance -->
+  <ellipse cx="47" cy="117" rx="3" ry="4" fill="#ffd166"/>
+  <ellipse cx="47" cy="117" rx="1.6" ry="2.3" fill="#fff3c4"/>
+  <ellipse cx="105" cy="146" rx="3" ry="4" fill="#ffd166"/>
+  <ellipse cx="105" cy="146" rx="1.6" ry="2.3" fill="#fff3c4"/>
+</svg>
