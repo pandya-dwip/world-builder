@@ -1,6 +1,10 @@
 import { create } from 'zustand';
 import { ASSET_MAP, getAssetById } from '../data/assetCatalog';
 import {
+  computeWorldSeed,
+  DEFAULT_VARIATION_SETTINGS,
+} from '../engine/terrainSystem';
+import {
   createInitialWorld,
   paintTerrainBrush,
   validatePlacement,
@@ -10,10 +14,14 @@ import type {
   AssetCategory,
   BuildingRotation,
   EditorTool,
+  GrassVariantId,
   PlacementMode,
+  StoneStepVariantId,
+  TerrainBrushCategory,
   TerrainBrushSize,
   TerrainPaintMode,
   TerrainType,
+  VariationMode,
   WorldChunk,
   WorldData,
   WorldObject,
@@ -63,10 +71,15 @@ export interface EditorState {
   savedWorlds: SavedWorldSummary[];
   isHydratingWorld: boolean;
 
-  // Terrain tool state (Milestone 02A)
+  // Terrain tool state (Milestone 02A + Grass/Stone-Steps Enhancement)
   selectedTerrain: TerrainType;
+  terrainBrushCategory: TerrainBrushCategory;
   terrainBrushSize: TerrainBrushSize;
   terrainPaintMode: TerrainPaintMode;
+  grassVariationMode: VariationMode;
+  selectedGrassVariant: GrassVariantId;
+  stoneStepVariationMode: VariationMode;
+  selectedStoneStepVariant: StoneStepVariantId;
   pendingTerrainStroke: PendingTerrainStroke | null;
 
   historyPast: HistorySnapshot[];
@@ -119,10 +132,15 @@ export interface EditorState {
     }
   ) => void;
 
-  // Terrain actions (Milestone 02A)
+  // Terrain actions (Milestone 02A + Grass/Stone-Steps Enhancement)
   setSelectedTerrain: (terrain: TerrainType) => void;
+  setTerrainBrushCategory: (category: TerrainBrushCategory) => void;
   setTerrainBrushSize: (size: TerrainBrushSize) => void;
   setTerrainPaintMode: (mode: TerrainPaintMode) => void;
+  setGrassVariationMode: (mode: VariationMode) => void;
+  setSelectedGrassVariant: (variant: GrassVariantId, switchToManual?: boolean) => void;
+  setStoneStepVariationMode: (mode: VariationMode) => void;
+  setSelectedStoneStepVariant: (variant: StoneStepVariantId, switchToManual?: boolean) => void;
   beginTerrainStroke: () => void;
   applyTerrainBrushAt: (anchorGx: number, anchorGy: number) => number;
   endTerrainStroke: () => void;
@@ -221,8 +239,13 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   isHydratingWorld: false,
 
   selectedTerrain: 'dirt',
+  terrainBrushCategory: 'dirt',
   terrainBrushSize: 1,
   terrainPaintMode: 'paint',
+  grassVariationMode: DEFAULT_VARIATION_SETTINGS.grassMode,
+  selectedGrassVariant: DEFAULT_VARIATION_SETTINGS.grassVariant,
+  stoneStepVariationMode: DEFAULT_VARIATION_SETTINGS.stoneStepMode,
+  selectedStoneStepVariant: DEFAULT_VARIATION_SETTINGS.stoneStepVariant,
   pendingTerrainStroke: null,
 
   historyPast: [],
@@ -322,28 +345,49 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setPersistenceMeta: (meta) => set(meta),
 
   hydrateWorld: (world, options) =>
-    set((state) => ({
-      world,
-      worldLoadToken: state.worldLoadToken + 1,
-      selectedObjectId: null,
-      movingObjectId: null,
-      pendingTerrainStroke: null,
-      historyPast: [],
-      historyFuture: [],
-      lastError: null,
-      recoveryMessage: options?.recoveryMessage ?? null,
-      ...(options?.markSavedAt !== undefined
-        ? {
-            saveStatus: 'saved' as const,
-            lastSavedAt: options.markSavedAt,
-            saveError: null,
-          }
-        : {}),
-    })),
+    set((state) => {
+      const variation = world.variationSettings ?? DEFAULT_VARIATION_SETTINGS;
+      const hydratedWorld: WorldData = {
+        ...world,
+        seed: world.seed ?? computeWorldSeed(world.id),
+        variationSettings: { ...variation },
+      };
+      return {
+        world: hydratedWorld,
+        worldLoadToken: state.worldLoadToken + 1,
+        selectedObjectId: null,
+        movingObjectId: null,
+        pendingTerrainStroke: null,
+        historyPast: [],
+        historyFuture: [],
+        lastError: null,
+        grassVariationMode: variation.grassMode,
+        selectedGrassVariant: variation.grassVariant,
+        stoneStepVariationMode: variation.stoneStepMode,
+        selectedStoneStepVariant: variation.stoneStepVariant,
+        recoveryMessage: options?.recoveryMessage ?? null,
+        ...(options?.markSavedAt !== undefined
+          ? {
+              saveStatus: 'saved' as const,
+              lastSavedAt: options.markSavedAt,
+              saveError: null,
+            }
+          : {}),
+      };
+    }),
 
   setSelectedTerrain: (terrain) =>
     set({
       selectedTerrain: terrain,
+      terrainBrushCategory: terrain,
+      terrainPaintMode: 'paint',
+      lastError: null,
+    }),
+
+  setTerrainBrushCategory: (category) =>
+    set({
+      terrainBrushCategory: category,
+      selectedTerrain: category === 'grass_steps' ? 'grass' : category,
       terrainPaintMode: 'paint',
       lastError: null,
     }),
@@ -351,6 +395,82 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setTerrainBrushSize: (size) => set({ terrainBrushSize: size }),
 
   setTerrainPaintMode: (mode) => set({ terrainPaintMode: mode }),
+
+  setGrassVariationMode: (mode) =>
+    set((state) => ({
+      grassVariationMode: mode,
+      terrainBrushCategory:
+        state.terrainBrushCategory === 'grass_steps' ? 'grass_steps' : 'grass',
+      selectedTerrain: 'grass',
+      terrainPaintMode: 'paint',
+      world: {
+        ...state.world,
+        variationSettings: {
+          ...(state.world.variationSettings ?? DEFAULT_VARIATION_SETTINGS),
+          grassMode: mode,
+        },
+      },
+      worldRevision: state.worldRevision + 1,
+    })),
+
+  setSelectedGrassVariant: (variant, switchToManual = true) =>
+    set((state) => {
+      const nextMode: VariationMode = switchToManual ? 'manual' : state.grassVariationMode;
+      return {
+        selectedGrassVariant: variant,
+        grassVariationMode: nextMode,
+        terrainBrushCategory:
+          state.terrainBrushCategory === 'grass_steps' ? 'grass_steps' : 'grass',
+        selectedTerrain: 'grass',
+        terrainPaintMode: 'paint',
+        world: {
+          ...state.world,
+          variationSettings: {
+            ...(state.world.variationSettings ?? DEFAULT_VARIATION_SETTINGS),
+            grassVariant: variant,
+            grassMode: nextMode,
+          },
+        },
+        worldRevision: state.worldRevision + 1,
+      };
+    }),
+
+  setStoneStepVariationMode: (mode) =>
+    set((state) => ({
+      stoneStepVariationMode: mode,
+      terrainBrushCategory: 'grass_steps',
+      selectedTerrain: 'grass',
+      terrainPaintMode: 'paint',
+      world: {
+        ...state.world,
+        variationSettings: {
+          ...(state.world.variationSettings ?? DEFAULT_VARIATION_SETTINGS),
+          stoneStepMode: mode,
+        },
+      },
+      worldRevision: state.worldRevision + 1,
+    })),
+
+  setSelectedStoneStepVariant: (variant, switchToManual = true) =>
+    set((state) => {
+      const nextMode: VariationMode = switchToManual ? 'manual' : state.stoneStepVariationMode;
+      return {
+        selectedStoneStepVariant: variant,
+        stoneStepVariationMode: nextMode,
+        terrainBrushCategory: 'grass_steps',
+        selectedTerrain: 'grass',
+        terrainPaintMode: 'paint',
+        world: {
+          ...state.world,
+          variationSettings: {
+            ...(state.world.variationSettings ?? DEFAULT_VARIATION_SETTINGS),
+            stoneStepVariant: variant,
+            stoneStepMode: nextMode,
+          },
+        },
+        worldRevision: state.worldRevision + 1,
+      };
+    }),
 
   beginTerrainStroke: () => {
     const state = get();
@@ -364,15 +484,35 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   applyTerrainBrushAt: (anchorGx, anchorGy) => {
     const state = get();
-    const targetTerrain: TerrainType =
-      state.terrainPaintMode === 'erase' ? 'grass' : state.selectedTerrain;
+    const isErase = state.terrainPaintMode === 'erase';
+    const isStepsErase = isErase && state.terrainBrushCategory === 'grass_steps';
+
+    const targetTerrain: TerrainType = isErase ? 'grass' : state.selectedTerrain;
 
     const result = paintTerrainBrush(
       state.world,
       anchorGx,
       anchorGy,
       state.terrainBrushSize,
-      targetTerrain
+      targetTerrain,
+      isStepsErase
+        ? { eraseStoneStepsOnly: true }
+        : isErase
+          ? { grassVariationMode: 'auto' }
+          : state.terrainBrushCategory === 'grass_steps'
+            ? {
+                paintStoneSteps: true,
+                grassVariationMode: state.grassVariationMode,
+                grassVariant: state.selectedGrassVariant,
+                stoneStepMode: state.stoneStepVariationMode,
+                stoneStepVariant: state.selectedStoneStepVariant,
+              }
+            : state.terrainBrushCategory === 'grass'
+              ? {
+                  grassVariationMode: state.grassVariationMode,
+                  grassVariant: state.selectedGrassVariant,
+                }
+              : {}
     );
 
     if (result.changedCount === 0) {
@@ -669,8 +809,13 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       savedWorlds: [],
       isHydratingWorld: false,
       selectedTerrain: 'dirt',
+      terrainBrushCategory: 'dirt',
       terrainBrushSize: 1,
       terrainPaintMode: 'paint',
+      grassVariationMode: DEFAULT_VARIATION_SETTINGS.grassMode,
+      selectedGrassVariant: DEFAULT_VARIATION_SETTINGS.grassVariant,
+      stoneStepVariationMode: DEFAULT_VARIATION_SETTINGS.stoneStepMode,
+      selectedStoneStepVariant: DEFAULT_VARIATION_SETTINGS.stoneStepVariant,
       pendingTerrainStroke: null,
       historyPast: [],
       historyFuture: [],

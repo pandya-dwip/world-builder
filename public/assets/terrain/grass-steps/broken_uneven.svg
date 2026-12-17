@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32">
+  <!-- Broken or slightly uneven stone arrangement -->
+  <polygon points="23,10 34,13 30,19 18,17 15,13" fill="#2c3e23" opacity="0.42"/>
+  <polygon points="15.5,12.5 18.5,16.3 30,18.2 33.5,12.6 33.5,14.6 30,20.2 18.5,18.3 15.5,14.5" fill="#646c70"/>
+  <polygon points="23,9.4 33.5,12.6 30,18.2 18.5,16.3 15.5,12.5" fill="#979fa3"/>
+  <polyline points="16,12.5 23,9.7 33,12.6" fill="none" stroke="#c4cbce" stroke-width="0.95"/>
+
+  <polygon points="39,14 48,17.5 44,23.5 34,21.5 33,17" fill="#2c3e23" opacity="0.42"/>
+  <polygon points="33.5,16.5 34.5,20.8 44,22.8 47.5,17 47.5,19 44,24.8 34.5,22.8 33.5,18.5" fill="#5e666a"/>
+  <polygon points="39,13.4 47.5,17 44,22.8 34.5,20.8 33.5,16.5" fill="#8b9397"/>
+  <polyline points="34,16.5 39,13.7 47,17" fill="none" stroke="#bac1c4" stroke-width="0.9"/>
+
+  <polygon points="28,21 33,22.5 30,25 25,23.2" fill="#61696d"/>
+  <polygon points="28,20 33,21.5 30,24 25,22.2" fill="#91999d"/>
+</svg>

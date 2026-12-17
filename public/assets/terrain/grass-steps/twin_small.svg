@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32">
+  <!-- Two small stones side by side -->
+  <polygon points="24,12.5 33,17 24,21.5 15,17" fill="#2c3e23" opacity="0.42"/>
+  <polygon points="15.5,16 24,20.3 32.5,16 32.5,18 24,22.3 15.5,18" fill="#666e72"/>
+  <polygon points="24,11.8 32.5,16 24,20.3 15.5,16" fill="#979fa3"/>
+  <polyline points="16,16 24,12.1 32,16" fill="none" stroke="#c4cbce" stroke-width="0.95"/>
+
+  <polygon points="41,10.5 49.5,14.8 41,19 32.5,14.8" fill="#2c3e23" opacity="0.42"/>
+  <polygon points="33,14 41,18 49,14 49,16 41,20 33,16" fill="#61696d"/>
+  <polygon points="41,10 49,14 41,18 33,14" fill="#8f979b"/>
+  <polyline points="33.5,14 41,10.3 48.5,14" fill="none" stroke="#bcc3c6" stroke-width="0.95"/>
+</svg>

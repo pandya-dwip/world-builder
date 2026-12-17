@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32">
+  <!-- Single rectangular stone slab -->
+  <polygon points="32,8 49,16.5 32,25 15,16.5" fill="#2c3e23" opacity="0.45"/>
+  <polygon points="16,15 32,23 48,15 48,17.5 32,25.5 16,17.5" fill="#687074"/>
+  <polygon points="32,7 48,15 32,23 16,15" fill="#959da1"/>
+  <polyline points="16.5,15 32,7.3 47.5,15" fill="none" stroke="#c3cacd" stroke-width="1.1"/>
+  <path d="M27,13 l4,2 m3,-1 l2,1.5" stroke="#757d81" stroke-width="0.9" opacity="0.65" stroke-linecap="round"/>
+</svg>

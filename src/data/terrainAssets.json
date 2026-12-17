@@ -1,0 +1,150 @@
+{
+  "grassVariants": [
+    {
+      "id": "fresh",
+      "name": "Fresh Green Grass",
+      "shortName": "Fresh",
+      "description": "Bright, healthy village lawn green",
+      "image": "/assets/terrain/grass/fresh.svg",
+      "swatchHex": "#6ca64b",
+      "baseRgb": [108, 166, 75],
+      "altRgb": [116, 174, 82],
+      "autoWeight": 26
+    },
+    {
+      "id": "meadow",
+      "name": "Soft Meadow Grass",
+      "shortName": "Meadow",
+      "description": "Softer green with subtle small plants",
+      "image": "/assets/terrain/grass/meadow.svg",
+      "swatchHex": "#77ac60",
+      "baseRgb": [119, 172, 96],
+      "altRgb": [126, 180, 103],
+      "autoWeight": 22
+    },
+    {
+      "id": "dense",
+      "name": "Dense Grass",
+      "shortName": "Dense",
+      "description": "Richer deep green with lush vegetation",
+      "image": "/assets/terrain/grass/dense.svg",
+      "swatchHex": "#558a3e",
+      "baseRgb": [85, 138, 62],
+      "altRgb": [93, 147, 68],
+      "autoWeight": 18
+    },
+    {
+      "id": "wild",
+      "name": "Wild Grass",
+      "shortName": "Wild",
+      "description": "Slightly uneven natural blades",
+      "image": "/assets/terrain/grass/wild.svg",
+      "swatchHex": "#6b9647",
+      "baseRgb": [107, 150, 71],
+      "altRgb": [114, 158, 78],
+      "autoWeight": 16
+    },
+    {
+      "id": "dry",
+      "name": "Dry Grass",
+      "shortName": "Dry",
+      "description": "Warm yellowish-green dry turf",
+      "image": "/assets/terrain/grass/dry.svg",
+      "swatchHex": "#9aa34e",
+      "baseRgb": [154, 163, 78],
+      "altRgb": [162, 171, 86],
+      "autoWeight": 6
+    },
+    {
+      "id": "flowering",
+      "name": "Flowering Grass",
+      "shortName": "Flowering",
+      "description": "Tiny blossoms scattered across green turf",
+      "image": "/assets/terrain/grass/flowering.svg",
+      "swatchHex": "#6da44d",
+      "baseRgb": [109, 164, 77],
+      "altRgb": [117, 172, 85],
+      "autoWeight": 7
+    },
+    {
+      "id": "mossy",
+      "name": "Mossy Grass",
+      "shortName": "Mossy",
+      "description": "Darker shaded green with soft moss",
+      "image": "/assets/terrain/grass/mossy.svg",
+      "swatchHex": "#4b7742",
+      "baseRgb": [75, 119, 66],
+      "altRgb": [82, 127, 72],
+      "autoWeight": 5
+    }
+  ],
+  "stoneStepVariants": [
+    {
+      "id": "single_rect",
+      "name": "Single Rectangular Slab",
+      "shortName": "Single Slab",
+      "image": "/assets/terrain/grass-steps/single_rect.svg"
+    },
+    {
+      "id": "small_square",
+      "name": "Small Square Stone",
+      "shortName": "Small Square",
+      "image": "/assets/terrain/grass-steps/small_square.svg"
+    },
+    {
+      "id": "large_rect",
+      "name": "Large Rectangular Stone",
+      "shortName": "Large Slab",
+      "image": "/assets/terrain/grass-steps/large_rect.svg"
+    },
+    {
+      "id": "irregular",
+      "name": "Irregular Natural Stone",
+      "shortName": "Irregular",
+      "image": "/assets/terrain/grass-steps/irregular.svg"
+    },
+    {
+      "id": "twin_small",
+      "name": "Two Small Stones",
+      "shortName": "Twin Stones",
+      "image": "/assets/terrain/grass-steps/twin_small.svg"
+    },
+    {
+      "id": "three_path",
+      "name": "Three Stepping Stones",
+      "shortName": "3-Stone Path",
+      "image": "/assets/terrain/grass-steps/three_path.svg"
+    },
+    {
+      "id": "curved_path",
+      "name": "Curved Stepping Stones",
+      "shortName": "Curved Path",
+      "image": "/assets/terrain/grass-steps/curved_path.svg"
+    },
+    {
+      "id": "broken_uneven",
+      "name": "Broken Uneven Stones",
+      "shortName": "Broken",
+      "image": "/assets/terrain/grass-steps/broken_uneven.svg"
+    },
+    {
+      "id": "wide_pathway",
+      "name": "Wide Pathway Segment",
+      "shortName": "Wide Path",
+      "image": "/assets/terrain/grass-steps/wide_pathway.svg"
+    },
+    {
+      "id": "diagonal_steps",
+      "name": "Diagonal Stepping Stones",
+      "shortName": "Diagonal",
+      "image": "/assets/terrain/grass-steps/diagonal_steps.svg"
+    }
+  ],
+  "stoneAssets": [
+    {
+      "id": "stone_001",
+      "name": "Highland Cobble Stone",
+      "image": "/assets/terrain/stone/stone_001.svg"
+    }
+  ]
+}

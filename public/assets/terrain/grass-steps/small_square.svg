@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32">
+  <!-- Small square stone -->
+  <polygon points="32,10.5 42,15.5 32,20.5 22,15.5" fill="#2c3e23" opacity="0.45"/>
+  <polygon points="22.5,14.5 32,19.3 41.5,14.5 41.5,16.8 32,21.5 22.5,16.8" fill="#666e72"/>
+  <polygon points="32,9.7 41.5,14.5 32,19.3 22.5,14.5" fill="#98a0a4"/>
+  <polyline points="23,14.5 32,10 41,14.5" fill="none" stroke="#c5cccf" stroke-width="1"/>
+  <circle cx="34" cy="14.5" r="0.9" fill="#777f83" opacity="0.6"/>
+</svg>

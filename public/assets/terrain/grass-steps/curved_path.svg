@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32">
+  <!-- Curved stepping-stone arrangement -->
+  <polygon points="18,12.5 25,16 18,19.5 11,16" fill="#2c3e23" opacity="0.4"/>
+  <polygon points="11.5,15 18,18.2 24.5,15 24.5,16.8 18,20 11.5,16.8" fill="#646c70"/>
+  <polygon points="18,11.8 24.5,15 18,18.2 11.5,15" fill="#959da1"/>
+  <polyline points="12,15 18,12 24,15" fill="none" stroke="#c2c9cc" stroke-width="0.9"/>
+
+  <polygon points="32,16.5 40.5,20.8 32,25 23.5,20.8" fill="#2c3e23" opacity="0.42"/>
+  <polygon points="24,19.8 32,23.8 40,19.8 40,21.6 32,25.6 24,21.6" fill="#666e72"/>
+  <polygon points="32,15.8 40,19.8 32,23.8 24,19.8" fill="#99a1a5"/>
+  <polyline points="24.5,19.8 32,16.1 39.5,19.8" fill="none" stroke="#c5cccf" stroke-width="0.95"/>
+
+  <polygon points="46,12 53,15.5 46,19 39,15.5" fill="#2c3e23" opacity="0.4"/>
+  <polygon points="39.5,14.5 46,17.8 52.5,14.5 52.5,16.3 46,19.6 39.5,16.3" fill="#626a6e"/>
+  <polygon points="46,11.2 52.5,14.5 46,17.8 39.5,14.5" fill="#90989c"/>
+  <polyline points="40,14.5 46,11.5 52,14.5" fill="none" stroke="#bec5c8" stroke-width="0.9"/>
+</svg>

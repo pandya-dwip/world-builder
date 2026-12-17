@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { getAssetById } from '../data/assetCatalog';
+import { getGrassVariantMeta, getStoneStepMeta } from '../data/terrainCatalog';
 import { TERRAIN_BRUSH_SIZES, TERRAIN_DEFINITIONS } from '../engine/terrainSystem';
 import { useEditorStore } from '../store/editorStore';
 
@@ -24,8 +25,13 @@ export const BottomContextBar: React.FC = () => {
   const previewRotation = useEditorStore((s) => s.previewRotation);
   const lastError = useEditorStore((s) => s.lastError);
   const selectedTerrain = useEditorStore((s) => s.selectedTerrain);
+  const terrainBrushCategory = useEditorStore((s) => s.terrainBrushCategory);
   const terrainBrushSize = useEditorStore((s) => s.terrainBrushSize);
   const terrainPaintMode = useEditorStore((s) => s.terrainPaintMode);
+  const grassVariationMode = useEditorStore((s) => s.grassVariationMode);
+  const selectedGrassVariant = useEditorStore((s) => s.selectedGrassVariant);
+  const stoneStepVariationMode = useEditorStore((s) => s.stoneStepVariationMode);
+  const selectedStoneStepVariant = useEditorStore((s) => s.selectedStoneStepVariant);
 
   const toggleGridSnapping = useEditorStore((s) => s.toggleGridSnapping);
   const rotatePreview = useEditorStore((s) => s.rotatePreview);
@@ -48,10 +54,28 @@ export const BottomContextBar: React.FC = () => {
   const isMoving = Boolean(movingObjectId);
   const isBuilding = activeTool === 'build' && Boolean(buildAsset);
   const isTerrain = activeTool === 'terrain';
-  const terrainMeta =
+  const grassMeta = getGrassVariantMeta(selectedGrassVariant);
+  const stepMeta = getStoneStepMeta(selectedStoneStepVariant);
+  const terrainLabel =
     terrainPaintMode === 'erase'
-      ? TERRAIN_DEFINITIONS.grass
-      : TERRAIN_DEFINITIONS[selectedTerrain];
+      ? terrainBrushCategory === 'grass_steps'
+        ? 'Erase Stone Steps'
+        : 'Terrain Erase (Grass)'
+      : terrainBrushCategory === 'grass_steps'
+        ? stoneStepVariationMode === 'auto'
+          ? 'Grass + Auto Stone Steps'
+          : `Grass + ${stepMeta.shortName}`
+        : terrainBrushCategory === 'grass'
+          ? grassVariationMode === 'auto'
+            ? 'Terrain: Auto Grass'
+            : `Terrain: ${grassMeta.name}`
+          : `Terrain: ${TERRAIN_DEFINITIONS[selectedTerrain].label}`;
+  const terrainSwatch =
+    terrainPaintMode === 'erase'
+      ? TERRAIN_DEFINITIONS.grass.swatchHex
+      : terrainBrushCategory === 'grass' || terrainBrushCategory === 'grass_steps'
+        ? grassMeta.swatchHex
+        : TERRAIN_DEFINITIONS[selectedTerrain].swatchHex;
 
   return (
     <div className="pointer-events-none absolute right-0 bottom-4 left-0 z-10 flex flex-col items-center gap-2 px-4">
@@ -135,12 +159,10 @@ export const BottomContextBar: React.FC = () => {
             <div className="flex items-center gap-2 pr-1">
               <span
                 className="h-3 w-3 rounded-full ring-1 ring-white/30"
-                style={{ backgroundColor: terrainMeta.swatchHex }}
+                style={{ backgroundColor: terrainSwatch }}
               />
               <span className="font-semibold text-stone-100">
-                {terrainPaintMode === 'erase'
-                  ? 'Terrain Erase (Grass)'
-                  : `Terrain: ${terrainMeta.label}`}
+                {terrainLabel}
               </span>
               <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-stone-300 tabular-nums">
                 {terrainBrushSize}×{terrainBrushSize}

@@ -1,5 +1,12 @@
 import Phaser from 'phaser';
 import { ASSET_CATALOG, ASSET_MAP, getAssetById } from '../data/assetCatalog';
+import {
+  GRASS_VARIANTS,
+  grassTextureKey,
+  STONE_STEP_VARIANTS,
+  stoneStepTextureKey,
+  STONE_TERRAIN_ASSETS,
+} from '../data/terrainCatalog';
 import { computeDepthOrder } from '../engine/depthSort';
 import {
   fractionalGridToFreePosition,
@@ -90,6 +97,27 @@ export class WorldScene extends Phaser.Scene {
         height: asset.spriteSize.height,
       });
     }
+
+    for (const grass of GRASS_VARIANTS) {
+      this.load.svg(grassTextureKey(grass.id), grass.image, {
+        width: 64,
+        height: 32,
+      });
+    }
+
+    for (const step of STONE_STEP_VARIANTS) {
+      this.load.svg(stoneStepTextureKey(step.id), step.image, {
+        width: 64,
+        height: 32,
+      });
+    }
+
+    for (const stone of STONE_TERRAIN_ASSETS) {
+      this.load.svg(`terrain_${stone.id}`, stone.image, {
+        width: 64,
+        height: 32,
+      });
+    }
   }
 
   create(): void {
@@ -138,8 +166,13 @@ export class WorldScene extends Phaser.Scene {
     let prevRotation = state.previewRotation;
     let prevAlwaysShowGrid = state.alwaysShowGrid;
     let prevTerrain = state.selectedTerrain;
+    let prevTerrainCategory = state.terrainBrushCategory;
     let prevBrushSize = state.terrainBrushSize;
     let prevTerrainMode = state.terrainPaintMode;
+    let prevGrassVariant = state.selectedGrassVariant;
+    let prevGrassMode = state.grassVariationMode;
+    let prevStepVariant = state.selectedStoneStepVariant;
+    let prevStepMode = state.stoneStepVariationMode;
 
     this.unsubscribeStore = useEditorStore.subscribe((next) => {
       if (next.worldLoadToken !== prevLoadToken) {
@@ -178,8 +211,13 @@ export class WorldScene extends Phaser.Scene {
         next.previewRotation !== prevRotation ||
         next.alwaysShowGrid !== prevAlwaysShowGrid ||
         next.selectedTerrain !== prevTerrain ||
+        next.terrainBrushCategory !== prevTerrainCategory ||
         next.terrainBrushSize !== prevBrushSize ||
         next.terrainPaintMode !== prevTerrainMode ||
+        next.selectedGrassVariant !== prevGrassVariant ||
+        next.grassVariationMode !== prevGrassMode ||
+        next.selectedStoneStepVariant !== prevStepVariant ||
+        next.stoneStepVariationMode !== prevStepMode ||
         next.world.objects !== prevObjects
       ) {
         prevSelectedId = next.selectedObjectId;
@@ -190,8 +228,13 @@ export class WorldScene extends Phaser.Scene {
         prevRotation = next.previewRotation;
         prevAlwaysShowGrid = next.alwaysShowGrid;
         prevTerrain = next.selectedTerrain;
+        prevTerrainCategory = next.terrainBrushCategory;
         prevBrushSize = next.terrainBrushSize;
         prevTerrainMode = next.terrainPaintMode;
+        prevGrassVariant = next.selectedGrassVariant;
+        prevGrassMode = next.grassVariationMode;
+        prevStepVariant = next.selectedStoneStepVariant;
+        prevStepMode = next.stoneStepVariationMode;
         this.refreshOverlays();
       }
     });
@@ -857,10 +900,13 @@ export class WorldScene extends Phaser.Scene {
 
       if (validCells.length > 0) {
         const isErase = store.terrainPaintMode === 'erase';
+        const isSteps = store.terrainBrushCategory === 'grass_steps';
         const targetTerrain = isErase ? 'grass' : store.selectedTerrain;
         const meta = TERRAIN_DEFINITIONS[targetTerrain];
-        const fillHex = Number.parseInt(meta.swatchHex.slice(1), 16);
-        const strokeHex = isErase ? 0xfca5a5 : 0xfef3c7;
+        const fillHex = isSteps && !isErase
+          ? 0x9aa69d
+          : Number.parseInt(meta.swatchHex.slice(1), 16);
+        const strokeHex = isErase ? 0xfca5a5 : isSteps ? 0xe5e7eb : 0xfef3c7;
 
         for (const cell of validCells) {
           this.drawDiamondOutline(

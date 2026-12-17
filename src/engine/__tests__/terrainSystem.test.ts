@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { GRASS_VARIANTS, STONE_STEP_VARIANTS } from '../../data/terrainCatalog';
 import { useEditorStore } from '../../store/editorStore';
-import type { TerrainType } from '../../types/world';
+import type { GrassVariantId, StoneStepVariantId, TerrainType } from '../../types/world';
 import { DEFAULT_WORLD_CONFIG, gridToWorld, screenToWorld, worldToScreen } from '../isoMath';
 import {
   getBrushAnchorFromWorld,
   getBrushCells,
   resolveTileTransitions,
+  selectAutoGrassVariant,
+  selectAutoStoneStepVariant,
   shouldFeatherNeighborOntoTile,
 } from '../terrainSystem';
 import {
@@ -208,5 +211,91 @@ describe('terrainSystem & terrain painting', () => {
         gy: 18,
       });
     }
+  });
+
+  it('deterministically selects automatic grass and stone-step variations without identical clusters', () => {
+    const g1 = selectAutoGrassVariant(12, 18, 4242);
+    const g2 = selectAutoGrassVariant(12, 18, 4242);
+    expect(g1).toBe(g2);
+
+    // Anti-clustering: if west & north neighbors share the raw candidate, shifts away
+    const antiCluster = selectAutoGrassVariant(12, 18, 4242, () => g1);
+    expect(antiCluster).not.toBe(g1);
+
+    // Automatic stone steps avoid repeating immediate neighbors
+    const s1 = selectAutoStoneStepVariant(10, 10, 4242);
+    const sNeighbor = selectAutoStoneStepVariant(11, 10, 4242, (nx, ny) =>
+      nx === 10 && ny === 10 ? s1 : null
+    );
+    expect(sNeighbor).not.toBe(s1);
+  });
+
+  it('paints all 7 manual grass variations and all 10 stone-step shapes on a grass base', () => {
+    const store = useEditorStore.getState();
+
+    // Paint all 7 grass variations manually
+    expect(GRASS_VARIANTS).toHaveLength(7);
+    GRASS_VARIANTS.forEach((gv, idx) => {
+      store.setTerrainBrushCategory('grass');
+      store.setSelectedGrassVariant(gv.id, true);
+      store.applyTerrainBrushAt(2 + idx, 3);
+      const tile = getTerrainTileAt(useEditorStore.getState().world, 2 + idx, 3);
+      expect(tile?.type).toBe('grass');
+      expect(tile?.grassVariant).toBe(gv.id);
+      expect(tile?.grassVariationMode).toBe('manual');
+    });
+
+    // Paint all 10 stone-step shapes manually over mossy grass while keeping underlying grass
+    expect(STONE_STEP_VARIANTS).toHaveLength(10);
+    store.setTerrainBrushCategory('grass');
+    store.setSelectedGrassVariant('mossy', true);
+    store.setTerrainBrushSize(1);
+    STONE_STEP_VARIANTS.forEach((_step, idx) => {
+      store.applyTerrainBrushAt(5 + idx, 8);
+    });
+
+    store.setTerrainBrushCategory('grass_steps');
+    STONE_STEP_VARIANTS.forEach((step, idx) => {
+      store.setSelectedStoneStepVariant(step.id as StoneStepVariantId, true);
+      store.applyTerrainBrushAt(5 + idx, 8);
+      const tile = getTerrainTileAt(useEditorStore.getState().world, 5 + idx, 8);
+      expect(tile?.type).toBe('grass');
+      expect(tile?.grassVariant).toBe('mossy');
+      expect(tile?.stoneStep).toBe(step.id);
+      expect(tile?.stoneStepMode).toBe('manual');
+    });
+
+    // Verify chunk isolation when painting stone steps inside chunk (0,0)
+    const beforeWorld = useEditorStore.getState().world;
+    store.applyTerrainBrushAt(10, 10);
+    const afterWorld = useEditorStore.getState().world;
+    expect(afterWorld.chunks[chunkKey(1, 0)]).toBe(beforeWorld.chunks[chunkKey(1, 0)]);
+
+    // Erasing while on grass_steps removes stone steps while preserving mossy grass base
+    store.setTerrainPaintMode('erase');
+    store.applyTerrainBrushAt(5, 8);
+    const erasedTile = getTerrainTileAt(useEditorStore.getState().world, 5, 8);
+    expect(erasedTile?.type).toBe('grass');
+    expect(erasedTile?.grassVariant).toBe('mossy');
+    expect(erasedTile?.stoneStep).toBeUndefined();
+  });
+
+  it('preserves manual grass variations when switching back from auto mode', () => {
+    const store = useEditorStore.getState();
+    store.setTerrainBrushCategory('grass');
+    store.setSelectedGrassVariant('flowering', true);
+    store.applyTerrainBrushAt(4, 4);
+
+    const manualTile = getTerrainTileAt(useEditorStore.getState().world, 4, 4);
+    expect(manualTile?.grassVariant).toBe('flowering');
+
+    store.setGrassVariationMode('auto');
+    store.applyTerrainBrushAt(5, 4);
+    const autoTile = getTerrainTileAt(useEditorStore.getState().world, 5, 4);
+    expect(autoTile?.grassVariationMode).toBe('auto');
+    // Previously painted manual tile remains flowering
+    expect(getTerrainTileAt(useEditorStore.getState().world, 4, 4)?.grassVariant).toBe(
+      'flowering' as GrassVariantId
+    );
   });
 });

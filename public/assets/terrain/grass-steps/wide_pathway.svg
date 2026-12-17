@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32">
+  <!-- Wide stone pathway segment -->
+  <polygon points="32,6 52,16 32,26 12,16" fill="#2c3e23" opacity="0.44"/>
+  <!-- Left half slab -->
+  <polygon points="13,15.5 28,23 36,19 21,11.5" fill="#656d71" transform="translate(0,1.8)"/>
+  <polygon points="21,11.5 36,19 28,23 13,15.5" fill="#959da1"/>
+  <polyline points="13.5,15.5 21,11.8 35.5,19" fill="none" stroke="#c3cacd" stroke-width="1"/>
+  <!-- Right half slab -->
+  <polygon points="27,8.5 42,16 51,15.5 36,8" fill="#61696d" transform="translate(0,1.8)"/>
+  <polygon points="32,6.5 51,16 40,21.5 23,13" fill="#8e969a"/>
+  <polyline points="23.5,13 32,6.8 50.5,16" fill="none" stroke="#bcc3c6" stroke-width="1"/>
+  <!-- Center stone inlay -->
+  <polygon points="32,14 40,18 32,22 24,18" fill="#9ba3a7"/>
+  <polyline points="24.5,18 32,14.3 39.5,18" fill="none" stroke="#c7cecf" stroke-width="0.9"/>
+</svg>

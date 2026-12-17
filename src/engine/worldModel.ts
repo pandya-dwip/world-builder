@@ -1,13 +1,16 @@
 import type {
   AssetDefinition,
   BuildingRotation,
+  GrassVariantId,
   GridFootprint,
   GridPoint,
   PlacementMode,
   PlacementValidationResult,
+  StoneStepVariantId,
   TerrainBrushSize,
   TerrainTile,
   TerrainType,
+  VariationMode,
   WorldChunk,
   WorldConfig,
   WorldData,
@@ -20,8 +23,12 @@ import {
 } from './isoMath';
 import {
   computeTerrainVariation,
+  computeWorldSeed,
+  DEFAULT_VARIATION_SETTINGS,
   getBrushCells,
   resolveTileTransitions,
+  selectAutoGrassVariant,
+  selectAutoStoneStepVariant,
 } from './terrainSystem';
 
 export function chunkKey(cx: number, cy: number): string {
@@ -39,19 +46,32 @@ export function createChunk(
   cx: number,
   cy: number,
   size: number,
-  defaultTerrain: TerrainType = 'grass'
+  defaultTerrain: TerrainType = 'grass',
+  seed = 1337
 ): WorldChunk {
   const tiles: TerrainTile[] = new Array(size * size);
+  const localGrassLookup = (gx: number, gy: number): GrassVariantId | null => {
+    const lx = gx - cx * size;
+    const ly = gy - cy * size;
+    if (lx < 0 || ly < 0 || lx >= size || ly >= size) return null;
+    return tiles[ly * size + lx]?.grassVariant ?? null;
+  };
+
   for (let ly = 0; ly < size; ly++) {
     for (let lx = 0; lx < size; lx++) {
       const gx = cx * size + lx;
       const gy = cy * size + ly;
-      tiles[ly * size + lx] = {
+      const tile: TerrainTile = {
         type: defaultTerrain,
-        variation: computeTerrainVariation(gx, gy),
+        variation: computeTerrainVariation(gx, gy, seed),
         gx,
         gy,
       };
+      if (defaultTerrain === 'grass') {
+        tile.grassVariant = selectAutoGrassVariant(gx, gy, seed, localGrassLookup);
+        tile.grassVariationMode = 'auto';
+      }
+      tiles[ly * size + lx] = tile;
     }
   }
   return { cx, cy, size, revision: 0, tiles };
@@ -62,17 +82,20 @@ export function createChunk(
  */
 export function createInitialWorld(
   name = 'My First Village',
-  config: WorldConfig = DEFAULT_WORLD_CONFIG
+  config: WorldConfig = DEFAULT_WORLD_CONFIG,
+  seed = computeWorldSeed('world_initial')
 ): WorldData {
   const chunks: Record<string, WorldChunk> = {};
   for (let cy = 0; cy < config.chunksY; cy++) {
     for (let cx = 0; cx < config.chunksX; cx++) {
-      chunks[chunkKey(cx, cy)] = createChunk(cx, cy, config.chunkSize, 'grass');
+      chunks[chunkKey(cx, cy)] = createChunk(cx, cy, config.chunkSize, 'grass', seed);
     }
   }
   return {
     id: 'world_initial',
     name,
+    seed,
+    variationSettings: { ...DEFAULT_VARIATION_SETTINGS },
     config: { ...config },
     chunks,
     objects: [],
@@ -132,32 +155,43 @@ export interface TerrainPaintResult {
   affectedChunkKeys: string[];
 }
 
+export interface TerrainPaintOptions {
+  /** When painting grass or converting to grass, controls auto vs manual grass variation */
+  grassVariationMode?: VariationMode;
+  grassVariant?: GrassVariantId;
+  /** When true, embeds decorative stone steps on a grass base tile */
+  paintStoneSteps?: boolean;
+  stoneStepMode?: VariationMode;
+  stoneStepVariant?: StoneStepVariantId;
+  /** When true, removes decorative stone steps while preserving underlying grass */
+  eraseStoneStepsOnly?: boolean;
+}
+
 /**
- * Paints a set of grid cells to `targetTerrain`, cloning and bumping `revision` ONLY
- * for chunks whose tiles or shared border transitions are affected.
+ * Paints a set of grid cells to `targetTerrain` (plus optional grass/stone-step variations),
+ * cloning and bumping `revision` ONLY for chunks whose tiles or shared border transitions change.
  */
 export function paintTerrainCells(
   world: WorldData,
   cells: readonly GridPoint[],
-  targetTerrain: TerrainType
+  targetTerrain: TerrainType,
+  options: TerrainPaintOptions = {}
 ): TerrainPaintResult {
   const { chunkSize } = world.config;
-  const changedCells: GridPoint[] = [];
-  const seenCellKeys = new Set<string>();
+  const seed = world.seed ?? computeWorldSeed(world.id);
 
+  // Deduplicate in-world target cells
+  const uniqueCells: GridPoint[] = [];
+  const seenCellKeys = new Set<string>();
   for (const cell of cells) {
     if (!isTileInWorld(world, cell.gx, cell.gy)) continue;
     const cKey = cellKey(cell.gx, cell.gy);
     if (seenCellKeys.has(cKey)) continue;
     seenCellKeys.add(cKey);
-
-    const existing = getTerrainTileAt(world, cell.gx, cell.gy);
-    if (existing && existing.type !== targetTerrain) {
-      changedCells.push(cell);
-    }
+    uniqueCells.push(cell);
   }
 
-  if (changedCells.length === 0) {
+  if (uniqueCells.length === 0) {
     return { world, changedCount: 0, affectedChunkKeys: [] };
   }
 
@@ -179,10 +213,128 @@ export function paintTerrainCells(
     return nextChunks[key]!;
   };
 
-  // Apply terrain type updates and collect tiles needing transition refresh (changed + 4 neighbors)
-  const transitionRefreshMap = new Map<string, GridPoint>();
+  const getMutableOrExistingTile = (gx: number, gy: number): TerrainTile | null => {
+    if (!isTileInWorld(world, gx, gy)) return null;
+    const cx = Math.floor(gx / chunkSize);
+    const cy = Math.floor(gy / chunkSize);
+    const chunk = nextChunks[chunkKey(cx, cy)];
+    if (!chunk) return null;
+    const lx = gx - cx * chunkSize;
+    const ly = gy - cy * chunkSize;
+    return chunk.tiles[ly * chunkSize + lx] ?? null;
+  };
 
-  for (const cell of changedCells) {
+  const transitionRefreshMap = new Map<string, GridPoint>();
+  let changedCount = 0;
+
+  for (const cell of uniqueCells) {
+    const prevTile = getMutableOrExistingTile(cell.gx, cell.gy);
+    if (!prevTile) continue;
+
+    let nextTile: TerrainTile;
+
+    if (options.eraseStoneStepsOnly) {
+      if (!prevTile.stoneStep) continue;
+      nextTile = {
+        type: prevTile.type,
+        variation: prevTile.variation,
+        gx: prevTile.gx,
+        gy: prevTile.gy,
+        grassVariant: prevTile.grassVariant,
+        grassVariationMode: prevTile.grassVariationMode,
+        transitions: prevTile.transitions,
+      };
+    } else if (options.paintStoneSteps) {
+      // Grass + Stone Steps: underlying terrain is always 'grass'
+      const grassMode: VariationMode =
+        options.grassVariationMode === 'manual'
+          ? 'manual'
+          : prevTile.type === 'grass' && prevTile.grassVariationMode
+            ? prevTile.grassVariationMode
+            : 'auto';
+
+      const grassVariant: GrassVariantId =
+        grassMode === 'manual' && options.grassVariant
+          ? options.grassVariant
+          : prevTile.type === 'grass' && prevTile.grassVariant
+            ? prevTile.grassVariant
+            : selectAutoGrassVariant(cell.gx, cell.gy, seed, (nx, ny) => {
+                const nt = getMutableOrExistingTile(nx, ny);
+                return nt?.type === 'grass' ? (nt.grassVariant ?? null) : null;
+              });
+
+      const stepMode: VariationMode = options.stoneStepMode ?? 'auto';
+      const stepVariant: StoneStepVariantId =
+        stepMode === 'manual' && options.stoneStepVariant
+          ? options.stoneStepVariant
+          : selectAutoStoneStepVariant(cell.gx, cell.gy, seed, (nx, ny) => {
+              const nt = getMutableOrExistingTile(nx, ny);
+              return nt?.stoneStep ?? null;
+            });
+
+      if (
+        prevTile.type === 'grass' &&
+        prevTile.grassVariant === grassVariant &&
+        prevTile.stoneStep === stepVariant &&
+        prevTile.stoneStepMode === stepMode
+      ) {
+        continue;
+      }
+
+      nextTile = {
+        type: 'grass',
+        variation: prevTile.variation,
+        gx: prevTile.gx,
+        gy: prevTile.gy,
+        grassVariant,
+        grassVariationMode: grassMode,
+        stoneStep: stepVariant,
+        stoneStepMode: stepMode,
+        transitions: prevTile.transitions,
+      };
+    } else if (targetTerrain === 'grass') {
+      const grassMode: VariationMode = options.grassVariationMode ?? 'auto';
+      const grassVariant: GrassVariantId =
+        grassMode === 'manual' && options.grassVariant
+          ? options.grassVariant
+          : selectAutoGrassVariant(cell.gx, cell.gy, seed, (nx, ny) => {
+              const nt = getMutableOrExistingTile(nx, ny);
+              return nt?.type === 'grass' ? (nt.grassVariant ?? null) : null;
+            });
+
+      if (
+        prevTile.type === 'grass' &&
+        prevTile.grassVariant === grassVariant &&
+        prevTile.grassVariationMode === grassMode &&
+        !prevTile.stoneStep
+      ) {
+        continue;
+      }
+
+      nextTile = {
+        type: 'grass',
+        variation: prevTile.variation,
+        gx: prevTile.gx,
+        gy: prevTile.gy,
+        grassVariant,
+        grassVariationMode: grassMode,
+        transitions: prevTile.transitions,
+      };
+    } else {
+      // Dirt / Sand / Stone
+      if (prevTile.type === targetTerrain && !prevTile.stoneStep && !prevTile.grassVariant) {
+        continue;
+      }
+
+      nextTile = {
+        type: targetTerrain,
+        variation: prevTile.variation,
+        gx: prevTile.gx,
+        gy: prevTile.gy,
+        transitions: prevTile.transitions,
+      };
+    }
+
     const cx = Math.floor(cell.gx / chunkSize);
     const cy = Math.floor(cell.gy / chunkSize);
     const chunk = ensureMutableChunk(cx, cy);
@@ -190,28 +342,30 @@ export function paintTerrainCells(
 
     const lx = cell.gx - cx * chunkSize;
     const ly = cell.gy - cy * chunkSize;
-    const idx = ly * chunkSize + lx;
-    const prevTile = chunk.tiles[idx]!;
-    chunk.tiles[idx] = {
-      ...prevTile,
-      type: targetTerrain,
-    };
+    chunk.tiles[ly * chunkSize + lx] = nextTile;
+    changedCount++;
 
-    const coordsToRefresh: GridPoint[] = [
-      { gx: cell.gx, gy: cell.gy },
-      { gx: cell.gx, gy: cell.gy - 1 },
-      { gx: cell.gx + 1, gy: cell.gy },
-      { gx: cell.gx, gy: cell.gy + 1 },
-      { gx: cell.gx - 1, gy: cell.gy },
-    ];
-    for (const pt of coordsToRefresh) {
-      if (isTileInWorld(world, pt.gx, pt.gy)) {
-        transitionRefreshMap.set(cellKey(pt.gx, pt.gy), pt);
-        const ncx = Math.floor(pt.gx / chunkSize);
-        const ncy = Math.floor(pt.gy / chunkSize);
-        ensureMutableChunk(ncx, ncy);
+    if (prevTile.type !== nextTile.type) {
+      const coordsToRefresh: GridPoint[] = [
+        { gx: cell.gx, gy: cell.gy },
+        { gx: cell.gx, gy: cell.gy - 1 },
+        { gx: cell.gx + 1, gy: cell.gy },
+        { gx: cell.gx, gy: cell.gy + 1 },
+        { gx: cell.gx - 1, gy: cell.gy },
+      ];
+      for (const pt of coordsToRefresh) {
+        if (isTileInWorld(world, pt.gx, pt.gy)) {
+          transitionRefreshMap.set(cellKey(pt.gx, pt.gy), pt);
+          const ncx = Math.floor(pt.gx / chunkSize);
+          const ncy = Math.floor(pt.gy / chunkSize);
+          ensureMutableChunk(ncx, ncy);
+        }
       }
     }
+  }
+
+  if (changedCount === 0) {
+    return { world, changedCount: 0, affectedChunkKeys: [] };
   }
 
   const nextWorld: WorldData = {
@@ -219,29 +373,31 @@ export function paintTerrainCells(
     chunks: nextChunks,
   };
 
-  const lookupType = (gx: number, gy: number): TerrainType | null =>
-    getTerrainAt(nextWorld, gx, gy);
+  if (transitionRefreshMap.size > 0) {
+    const lookupType = (gx: number, gy: number): TerrainType | null =>
+      getTerrainAt(nextWorld, gx, gy);
 
-  for (const pt of transitionRefreshMap.values()) {
-    const cx = Math.floor(pt.gx / chunkSize);
-    const cy = Math.floor(pt.gy / chunkSize);
-    const chunk = nextChunks[chunkKey(cx, cy)];
-    if (!chunk) continue;
+    for (const pt of transitionRefreshMap.values()) {
+      const cx = Math.floor(pt.gx / chunkSize);
+      const cy = Math.floor(pt.gy / chunkSize);
+      const chunk = nextChunks[chunkKey(cx, cy)];
+      if (!chunk) continue;
 
-    const lx = pt.gx - cx * chunkSize;
-    const ly = pt.gy - cy * chunkSize;
-    const idx = ly * chunkSize + lx;
-    const tile = chunk.tiles[idx]!;
-    const transitions = resolveTileTransitions(tile.type, pt.gx, pt.gy, lookupType);
-    chunk.tiles[idx] = {
-      ...tile,
-      transitions,
-    };
+      const lx = pt.gx - cx * chunkSize;
+      const ly = pt.gy - cy * chunkSize;
+      const idx = ly * chunkSize + lx;
+      const tile = chunk.tiles[idx]!;
+      const transitions = resolveTileTransitions(tile.type, pt.gx, pt.gy, lookupType);
+      chunk.tiles[idx] = {
+        ...tile,
+        transitions,
+      };
+    }
   }
 
   return {
     world: nextWorld,
-    changedCount: changedCells.length,
+    changedCount,
     affectedChunkKeys: Array.from(affectedChunkKeySet),
   };
 }
@@ -254,10 +410,11 @@ export function paintTerrainBrush(
   anchorGx: number,
   anchorGy: number,
   brushSize: TerrainBrushSize,
-  targetTerrain: TerrainType
+  targetTerrain: TerrainType,
+  options: TerrainPaintOptions = {}
 ): TerrainPaintResult {
   const cells = getBrushCells(anchorGx, anchorGy, brushSize);
-  return paintTerrainCells(world, cells, targetTerrain);
+  return paintTerrainCells(world, cells, targetTerrain, options);
 }
 
 /**

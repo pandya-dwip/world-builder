@@ -1,3 +1,4 @@
+import { computeWorldSeed } from '../engine/terrainSystem';
 import { createInitialWorld } from '../engine/worldModel';
 import { useEditorStore } from '../store/editorStore';
 import type { WorldData } from '../types/world';
@@ -327,8 +328,13 @@ export function createPersistenceController(
     store.setPersistenceMeta({ isHydratingWorld: true });
 
     try {
-      const fresh = createInitialWorld(name.trim() || 'New Village');
-      fresh.id = generateWorldId();
+      const nextId = generateWorldId();
+      const fresh = createInitialWorld(
+        name.trim() || 'New Village',
+        undefined,
+        computeWorldSeed(nextId)
+      );
+      fresh.id = nextId;
 
       store.hydrateWorld(fresh);
       store.setPersistenceMeta({ isHydratingWorld: false });

@@ -178,4 +178,65 @@ describe('worldSerializer', () => {
       code: 'invalid_object',
     });
   });
+
+  it('migrates legacy schemaVersion 1 worlds safely and preserves v2 grass/stone-step variations', () => {
+    const world = createInitialWorld('Legacy Village');
+    const serialized = serializeWorld(world);
+
+    // Simulate legacy schemaVersion 1 payload missing grassVariant / stoneStep / seed / variationSettings
+    const legacyPayload = {
+      ...serialized,
+      schemaVersion: 1,
+      seed: undefined,
+      variationSettings: undefined,
+      chunks: serialized.chunks.map((c) => ({
+        ...c,
+        tiles: c.tiles.map((t) => ({
+          type: t.type,
+          variation: t.variation,
+          gx: t.gx,
+          gy: t.gy,
+        })),
+      })),
+    };
+
+    const migrated = deserializeWorld(legacyPayload, ASSET_MAP);
+    expect(migrated.ok).toBe(true);
+    if (!migrated.ok) return;
+    expect(getTerrainTileAt(migrated.world, 0, 0)?.grassVariant).toBe('fresh');
+    expect(migrated.world.variationSettings?.grassMode).toBe('auto');
+
+    // Now test full v2 round-trip with manual grass variant, stone steps, and variationSettings
+    let enhanced = createInitialWorld('Garden Path');
+    enhanced.variationSettings = {
+      grassMode: 'manual',
+      grassVariant: 'mossy',
+      stoneStepMode: 'manual',
+      stoneStepVariant: 'curved_path',
+    };
+    enhanced = paintTerrainBrush(enhanced, 6, 6, 1, 'grass', {
+      paintStoneSteps: true,
+      grassVariationMode: 'manual',
+      grassVariant: 'flowering',
+      stoneStepMode: 'manual',
+      stoneStepVariant: 'curved_path',
+    }).world;
+
+    const { json } = exportWorldToJson(enhanced);
+    const reimported = parseImportedWorldJson(json, ASSET_MAP);
+    expect(reimported.ok).toBe(true);
+    if (!reimported.ok) return;
+
+    const tile = getTerrainTileAt(reimported.world, 6, 6);
+    expect(tile?.type).toBe('grass');
+    expect(tile?.grassVariant).toBe('flowering');
+    expect(tile?.stoneStep).toBe('curved_path');
+    expect(tile?.stoneStepMode).toBe('manual');
+    expect(reimported.world.variationSettings).toEqual({
+      grassMode: 'manual',
+      grassVariant: 'mossy',
+      stoneStepMode: 'manual',
+      stoneStepVariant: 'curved_path',
+    });
+  });
 });

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32">
+  <!-- Irregular natural stone -->
+  <polygon points="29,7.5 44,11 49,17 38,24 21,21.5 15,15 21,10" fill="#2c3e23" opacity="0.45"/>
+  <polygon points="15.5,14.5 21,20.5 38,23 48,16.5 48,18.8 38,25 21,22.5 15.5,16.8" fill="#656d71"/>
+  <polygon points="29,7 43.5,10.5 48,16.5 38,23 21,20.5 15.5,14.5 21,9.5" fill="#959da1"/>
+  <polyline points="16,14.5 21,9.8 29,7.3 43.2,10.7" fill="none" stroke="#c4cbce" stroke-width="1.1"/>
+  <path d="M27,13 l6,3.5 M33,16.5 l-2,3" stroke="#6f777b" stroke-width="0.95" opacity="0.65" stroke-linecap="round"/>
+</svg>

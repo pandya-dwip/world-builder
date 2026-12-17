@@ -18,6 +18,31 @@ export type EditorTool =
 
 export type TerrainType = 'grass' | 'dirt' | 'sand' | 'stone';
 
+export type TerrainBrushCategory = 'grass' | 'grass_steps' | 'dirt' | 'sand' | 'stone';
+
+export type GrassVariantId =
+  | 'fresh'
+  | 'meadow'
+  | 'dense'
+  | 'wild'
+  | 'dry'
+  | 'flowering'
+  | 'mossy';
+
+export type StoneStepVariantId =
+  | 'single_rect'
+  | 'small_square'
+  | 'large_rect'
+  | 'irregular'
+  | 'twin_small'
+  | 'three_path'
+  | 'curved_path'
+  | 'broken_uneven'
+  | 'wide_pathway'
+  | 'diagonal_steps';
+
+export type VariationMode = 'auto' | 'manual';
+
 export type TerrainBrushSize = 1 | 2 | 3 | 5;
 
 export type TerrainPaintMode = 'paint' | 'erase';
@@ -39,7 +64,20 @@ export interface TerrainTile {
   variation: number;
   gx: number;
   gy: number;
+  /** Grass variation identifier when type is 'grass' */
+  grassVariant?: GrassVariantId;
+  grassVariationMode?: VariationMode;
+  /** Decorative embedded stone step overlay (base terrain remains 'grass') */
+  stoneStep?: StoneStepVariantId;
+  stoneStepMode?: VariationMode;
   transitions?: TerrainTransitionEdges;
+}
+
+export interface WorldVariationSettings {
+  grassMode: VariationMode;
+  grassVariant: GrassVariantId;
+  stoneStepMode: VariationMode;
+  stoneStepVariant: StoneStepVariantId;
 }
 
 export interface GridFootprint {
@@ -115,6 +153,8 @@ export interface WorldConfig {
 export interface WorldData {
   id: string;
   name: string;
+  seed?: number;
+  variationSettings?: WorldVariationSettings;
   config: WorldConfig;
   chunks: Record<string, WorldChunk>;
   objects: WorldObject[];

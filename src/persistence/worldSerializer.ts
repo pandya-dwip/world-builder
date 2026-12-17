@@ -1,33 +1,50 @@
 import { ASSET_MAP } from '../data/assetCatalog';
 import { getRotatedFootprint } from '../engine/isoMath';
-import { computeTerrainVariation, resolveTileTransitions } from '../engine/terrainSystem';
+import {
+  computeTerrainVariation,
+  computeWorldSeed,
+  DEFAULT_VARIATION_SETTINGS,
+  resolveTileTransitions,
+  VALID_GRASS_VARIANTS,
+  VALID_STONE_STEP_VARIANTS,
+} from '../engine/terrainSystem';
 import { chunkKey, getTerrainAt, getWorldTileDimensions, isTileInWorld } from '../engine/worldModel';
 import type {
   AssetDefinition,
   BuildingRotation,
+  GrassVariantId,
   GridFootprint,
   PlacementMode,
+  StoneStepVariantId,
   TerrainTile,
   TerrainTransitionEdges,
   TerrainType,
+  VariationMode,
   WorldChunk,
   WorldConfig,
   WorldData,
   WorldObject,
   WorldPosition,
+  WorldVariationSettings,
 } from '../types/world';
 
-export const WORLD_SCHEMA_VERSION = 1;
+export const WORLD_SCHEMA_VERSION = 2;
+export const SUPPORTED_LEGACY_SCHEMA_VERSIONS = new Set<number>([1]);
 
 const VALID_TERRAIN_TYPES = new Set<TerrainType>(['grass', 'dirt', 'sand', 'stone']);
 const VALID_ROTATIONS = new Set<BuildingRotation>([0, 90, 180, 270]);
 const VALID_PLACEMENT_MODES = new Set<PlacementMode>(['grid', 'free']);
+const VALID_VARIATION_MODES = new Set<VariationMode>(['auto', 'manual']);
 
 export interface SerializedWorldTile {
   type: TerrainType;
   variation: number;
   gx: number;
   gy: number;
+  grassVariant?: GrassVariantId;
+  grassVariationMode?: VariationMode;
+  stoneStep?: StoneStepVariantId;
+  stoneStepMode?: VariationMode;
   transitions?: TerrainTransitionEdges;
 }
 
@@ -52,11 +69,14 @@ export interface SerializedWorldData {
   schemaVersion: number;
   id: string;
   name: string;
+  seed?: number;
+  variationSettings?: WorldVariationSettings;
   exportedAt?: string;
   metadata: {
     app: 'Isometric World Builder';
     tileCount: number;
     objectCount: number;
+    decorativeStepTileCount?: number;
   };
   config: WorldConfig;
   chunks: SerializedWorldChunk[];
@@ -87,6 +107,7 @@ export function serializeWorld(
   );
 
   let tileCount = 0;
+  let decorativeStepTileCount = 0;
   const serializedChunks: SerializedWorldChunk[] = chunkList.map((chunk) => {
     tileCount += chunk.tiles.length;
     return {
@@ -100,6 +121,19 @@ export function serializeWorld(
           gx: t.gx,
           gy: t.gy,
         };
+        if (t.grassVariant) {
+          tile.grassVariant = t.grassVariant;
+        }
+        if (t.grassVariationMode) {
+          tile.grassVariationMode = t.grassVariationMode;
+        }
+        if (t.stoneStep) {
+          tile.stoneStep = t.stoneStep;
+          decorativeStepTileCount++;
+        }
+        if (t.stoneStepMode) {
+          tile.stoneStepMode = t.stoneStepMode;
+        }
         if (t.transitions) {
           tile.transitions = { ...t.transitions };
         }
@@ -140,10 +174,15 @@ export function serializeWorld(
     schemaVersion: WORLD_SCHEMA_VERSION,
     id: world.id,
     name: world.name,
+    seed: world.seed ?? computeWorldSeed(world.id),
+    variationSettings: world.variationSettings
+      ? { ...world.variationSettings }
+      : { ...DEFAULT_VARIATION_SETTINGS },
     metadata: {
       app: 'Isometric World Builder',
       tileCount,
       objectCount: serializedObjects.length,
+      decorativeStepTileCount,
     },
     config: { ...world.config },
     chunks: serializedChunks,
@@ -183,7 +222,10 @@ export function deserializeWorld(
     };
   }
 
-  if (raw.schemaVersion !== WORLD_SCHEMA_VERSION) {
+  if (
+    raw.schemaVersion !== WORLD_SCHEMA_VERSION &&
+    !SUPPORTED_LEGACY_SCHEMA_VERSIONS.has(raw.schemaVersion)
+  ) {
     return {
       ok: false,
       code: 'unsupported_schema',
@@ -317,12 +359,42 @@ export function deserializeWorld(
           ? rawTile.variation
           : computeTerrainVariation(gx, gy);
 
-      tiles[i] = {
-        type: rawTile.type as TerrainType,
+      const tileType = rawTile.type as TerrainType;
+      const reconstructedTile: TerrainTile = {
+        type: tileType,
         variation,
         gx,
         gy,
       };
+
+      if (tileType === 'grass') {
+        const rawGrassVariant = rawTile.grassVariant;
+        reconstructedTile.grassVariant =
+          typeof rawGrassVariant === 'string' &&
+          VALID_GRASS_VARIANTS.has(rawGrassVariant as GrassVariantId)
+            ? (rawGrassVariant as GrassVariantId)
+            : 'fresh';
+
+        reconstructedTile.grassVariationMode =
+          typeof rawTile.grassVariationMode === 'string' &&
+          VALID_VARIATION_MODES.has(rawTile.grassVariationMode as VariationMode)
+            ? (rawTile.grassVariationMode as VariationMode)
+            : 'auto';
+
+        if (
+          typeof rawTile.stoneStep === 'string' &&
+          VALID_STONE_STEP_VARIANTS.has(rawTile.stoneStep as StoneStepVariantId)
+        ) {
+          reconstructedTile.stoneStep = rawTile.stoneStep as StoneStepVariantId;
+          reconstructedTile.stoneStepMode =
+            typeof rawTile.stoneStepMode === 'string' &&
+            VALID_VARIATION_MODES.has(rawTile.stoneStepMode as VariationMode)
+              ? (rawTile.stoneStepMode as VariationMode)
+              : 'auto';
+        }
+      }
+
+      tiles[i] = reconstructedTile;
     }
 
     const key = chunkKey(rawChunk.cx, rawChunk.cy);
@@ -364,9 +436,43 @@ export function deserializeWorld(
     };
   }
 
+  const rawVariation = isPlainObject(raw.variationSettings) ? raw.variationSettings : null;
+  const variationSettings: WorldVariationSettings = {
+    grassMode:
+      rawVariation &&
+      typeof rawVariation.grassMode === 'string' &&
+      VALID_VARIATION_MODES.has(rawVariation.grassMode as VariationMode)
+        ? (rawVariation.grassMode as VariationMode)
+        : DEFAULT_VARIATION_SETTINGS.grassMode,
+    grassVariant:
+      rawVariation &&
+      typeof rawVariation.grassVariant === 'string' &&
+      VALID_GRASS_VARIANTS.has(rawVariation.grassVariant as GrassVariantId)
+        ? (rawVariation.grassVariant as GrassVariantId)
+        : DEFAULT_VARIATION_SETTINGS.grassVariant,
+    stoneStepMode:
+      rawVariation &&
+      typeof rawVariation.stoneStepMode === 'string' &&
+      VALID_VARIATION_MODES.has(rawVariation.stoneStepMode as VariationMode)
+        ? (rawVariation.stoneStepMode as VariationMode)
+        : DEFAULT_VARIATION_SETTINGS.stoneStepMode,
+    stoneStepVariant:
+      rawVariation &&
+      typeof rawVariation.stoneStepVariant === 'string' &&
+      VALID_STONE_STEP_VARIANTS.has(rawVariation.stoneStepVariant as StoneStepVariantId)
+        ? (rawVariation.stoneStepVariant as StoneStepVariantId)
+        : DEFAULT_VARIATION_SETTINGS.stoneStepVariant,
+  };
+
+  const worldId = raw.id.trim();
   const reconstructedWorld: WorldData = {
-    id: raw.id.trim(),
+    id: worldId,
     name: raw.name.trim(),
+    seed:
+      typeof raw.seed === 'number' && Number.isFinite(raw.seed)
+        ? raw.seed
+        : computeWorldSeed(worldId),
+    variationSettings,
     config,
     chunks,
     objects: [],

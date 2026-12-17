@@ -1,4 +1,9 @@
 import Phaser from 'phaser';
+import {
+  getGrassVariantMeta,
+  grassTextureKey,
+  stoneStepTextureKey,
+} from '../data/terrainCatalog';
 import { gridToWorld } from '../engine/isoMath';
 import { TERRAIN_DEFINITIONS } from '../engine/terrainSystem';
 import { chunkKey } from '../engine/worldModel';
@@ -21,7 +26,7 @@ export interface ITerrainRenderer {
 /**
  * Renders chunked isometric terrain onto per-chunk CanvasTextures so that
  * rendering a 2x2 chunk (4,096 tiles) landscape requires only 4 sprites and
- * re-renders ONLY chunks whose revision changed.
+ * re-renders ONLY chunks whose revision or tile array reference changed.
  */
 export class ChunkedTerrainRenderer implements ITerrainRenderer {
   private scene: Phaser.Scene;
@@ -90,6 +95,16 @@ export class ChunkedTerrainRenderer implements ITerrainRenderer {
     return `terrain_chunk_${key}`;
   }
 
+  private getCanvasImageSource(key: string): CanvasImageSource | null {
+    if (!this.scene.textures.exists(key)) return null;
+    const tex = this.scene.textures.get(key);
+    const src = tex.getSourceImage();
+    if (src instanceof HTMLImageElement || src instanceof HTMLCanvasElement) {
+      return src;
+    }
+    return null;
+  }
+
   private renderChunk(chunk: WorldChunk, config: WorldConfig): void {
     const key = chunkKey(chunk.cx, chunk.cy);
     const texKey = this.textureKey(key);
@@ -119,7 +134,7 @@ export class ChunkedTerrainRenderer implements ITerrainRenderer {
         const cxPos = (chunk.size * tileWidth) / 2 + (lx - ly) * halfW;
         const cyPos = (lx + ly + 1) * halfH;
 
-        this.drawTerrainTile(ctx, cxPos, cyPos, halfW, halfH, tile);
+        this.drawTerrainTile(ctx, cxPos, cyPos, halfW, halfH, tileWidth, tileHeight, tile);
       }
     }
 
@@ -152,17 +167,19 @@ export class ChunkedTerrainRenderer implements ITerrainRenderer {
     cy: number,
     halfW: number,
     halfH: number,
+    tileWidth: number,
+    tileHeight: number,
     tile: TerrainTile
   ): void {
-    const { gx, gy, type, variation, transitions } = tile;
+    const { gx, gy, type, variation, transitions, grassVariant, stoneStep } = tile;
     const noise = hash2D(gx, gy);
     const wave =
       Math.sin(gx * 0.18 + gy * 0.11) * 0.5 +
       Math.cos(gx * 0.07 - gy * 0.21) * 0.5;
 
-    const fill = computeTileFillColor(type, variation, noise, wave);
+    const fill = computeTileFillColor(tile, noise, wave);
 
-    // Base isometric diamond
+    // 1. Base isometric diamond + 0.75px same-color stroke prevents subpixel seams
     ctx.beginPath();
     ctx.moveTo(cx, cy - halfH);
     ctx.lineTo(cx + halfW, cy);
@@ -172,25 +189,87 @@ export class ChunkedTerrainRenderer implements ITerrainRenderer {
 
     ctx.fillStyle = fill;
     ctx.fill();
-    // Same-color 0.75px stroke prevents subpixel seams between adjacent tiles
     ctx.strokeStyle = fill;
     ctx.lineWidth = 0.75;
     ctx.stroke();
 
-    // Terrain-specific visual details & variations
-    this.drawTerrainDetails(ctx, cx, cy, type, variation, noise, gx, gy);
+    // 2. Render independent SVG asset texture for grass variants (or stone) when loaded
+    if (type === 'grass') {
+      const grassImg = this.getCanvasImageSource(grassTextureKey(grassVariant ?? 'fresh'));
+      if (grassImg) {
+        ctx.drawImage(grassImg, cx - halfW, cy - halfH, tileWidth, tileHeight);
+      } else {
+        this.drawFallbackGrassDetails(ctx, cx, cy, tile, noise, gx, gy);
+      }
+    } else {
+      this.drawNonGrassDetails(ctx, cx, cy, type, variation, noise, gx, gy);
+    }
 
-    // Smooth organic neighbor edge transitions
+    // 3. Smooth organic neighbor edge transitions
     if (transitions) {
       this.drawTileTransitions(ctx, cx, cy, halfW, halfH, transitions, gx, gy);
     }
+
+    // 4. Embedded decorative stone steps on grass base (surface layer, below buildings)
+    if (type === 'grass' && stoneStep) {
+      const stepImg = this.getCanvasImageSource(stoneStepTextureKey(stoneStep));
+      if (stepImg) {
+        ctx.drawImage(stepImg, cx - halfW, cy - halfH, tileWidth, tileHeight);
+      } else {
+        // Fallback slate stepping stone diamond if SVG not loaded
+        ctx.fillStyle = '#929a9e';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 5);
+        ctx.lineTo(cx + 10, cy);
+        ctx.lineTo(cx, cy + 5);
+        ctx.lineTo(cx - 10, cy);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
   }
 
-  private drawTerrainDetails(
+  private drawFallbackGrassDetails(
     ctx: CanvasRenderingContext2D,
     cx: number,
     cy: number,
-    type: TerrainType,
+    tile: TerrainTile,
+    noise: number,
+    gx: number,
+    gy: number
+  ): void {
+    const dx = (hash2D(gx + 17, gy + 31) - 0.5) * 20;
+    const dy = (hash2D(gx + 5, gy + 9) - 0.5) * 8;
+
+    if (noise > 0.72) {
+      const bx = cx + (noise - 0.85) * 24;
+      const by = cy + dy;
+      ctx.strokeStyle =
+        tile.grassVariant === 'dry'
+          ? 'rgba(202, 208, 126, 0.6)'
+          : 'rgba(154, 206, 114, 0.58)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(bx - 2, by + 2);
+      ctx.lineTo(bx - 1, by - 2);
+      ctx.moveTo(bx + 1, by + 2);
+      ctx.lineTo(bx + 2.5, by - 1.5);
+      ctx.stroke();
+    }
+
+    if (tile.grassVariant === 'flowering' || (tile.variation === 3 && noise > 0.88)) {
+      ctx.fillStyle = noise > 0.94 ? 'rgba(248, 239, 173, 0.85)' : 'rgba(240, 245, 224, 0.8)';
+      ctx.beginPath();
+      ctx.arc(cx + dx, cy + dy, 1.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  private drawNonGrassDetails(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    type: Exclude<TerrainType, 'grass'>,
     variation: number,
     noise: number,
     gx: number,
@@ -199,30 +278,7 @@ export class ChunkedTerrainRenderer implements ITerrainRenderer {
     const dx = (hash2D(gx + 17, gy + 31) - 0.5) * 20;
     const dy = (hash2D(gx + 5, gy + 9) - 0.5) * 8;
 
-    if (type === 'grass') {
-      if (noise > 0.76) {
-        const bx = cx + (noise - 0.85) * 24;
-        const by = cy + dy;
-        ctx.strokeStyle = 'rgba(154, 206, 114, 0.58)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(bx - 2, by + 2);
-        ctx.lineTo(bx - 1, by - 2);
-        ctx.moveTo(bx + 1, by + 2);
-        ctx.lineTo(bx + 2.5, by - 1.5);
-        ctx.stroke();
-      }
-      if (variation === 3 && noise > 0.88) {
-        ctx.fillStyle = noise > 0.94 ? 'rgba(248, 239, 173, 0.82)' : 'rgba(240, 245, 224, 0.76)';
-        ctx.beginPath();
-        ctx.arc(cx + dx, cy + dy, 1.3, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      return;
-    }
-
     if (type === 'dirt') {
-      // Subtle soil pebbles and packed earth speckles
       ctx.fillStyle = 'rgba(98, 70, 44, 0.35)';
       ctx.beginPath();
       ctx.ellipse(cx + dx * 0.7, cy + dy * 0.6, 2.2, 1.1, 0.2, 0, Math.PI * 2);
@@ -237,13 +293,17 @@ export class ChunkedTerrainRenderer implements ITerrainRenderer {
     }
 
     if (type === 'sand') {
-      // Soft wind ripples and warm sand grains
       if (variation >= 1) {
         ctx.strokeStyle = 'rgba(240, 222, 168, 0.45)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(cx - 8 + dx * 0.3, cy + dy * 0.4);
-        ctx.quadraticCurveTo(cx + dx * 0.3, cy - 2 + dy * 0.4, cx + 8 + dx * 0.3, cy + 1 + dy * 0.4);
+        ctx.quadraticCurveTo(
+          cx + dx * 0.3,
+          cy - 2 + dy * 0.4,
+          cx + 8 + dx * 0.3,
+          cy + 1 + dy * 0.4
+        );
         ctx.stroke();
       }
       if (noise > 0.65) {
@@ -256,7 +316,15 @@ export class ChunkedTerrainRenderer implements ITerrainRenderer {
     }
 
     if (type === 'stone') {
-      // Stylized cobble / slate facets with crisp highlight & shadow
+      const stoneImg = this.getCanvasImageSource('terrain_stone_001');
+      if (stoneImg) {
+        ctx.save();
+        ctx.globalAlpha = 0.8;
+        ctx.drawImage(stoneImg, cx - 32, cy - 16, 64, 32);
+        ctx.restore();
+        return;
+      }
+
       const w = 8 + variation * 1.5;
       const h = 4 + (variation % 2);
       ctx.fillStyle = 'rgba(104, 111, 115, 0.45)';
@@ -267,14 +335,6 @@ export class ChunkedTerrainRenderer implements ITerrainRenderer {
       ctx.lineTo(cx + dx * 0.4 - w * 0.5, cy + dy * 0.4);
       ctx.closePath();
       ctx.fill();
-
-      ctx.strokeStyle = 'rgba(186, 194, 198, 0.35)';
-      ctx.lineWidth = 0.9;
-      ctx.beginPath();
-      ctx.moveTo(cx + dx * 0.4 - w * 0.45, cy + dy * 0.4);
-      ctx.lineTo(cx + dx * 0.4, cy + dy * 0.4 - h * 0.45);
-      ctx.lineTo(cx + dx * 0.4 + w * 0.45, cy + dy * 0.4);
-      ctx.stroke();
     }
   }
 
@@ -319,16 +379,13 @@ export class ChunkedTerrainRenderer implements ITerrainRenderer {
     const meta = TERRAIN_DEFINITIONS[neighborType];
     const [r, g, b] = meta.baseRgb;
 
-    // Soft multi-lobe scalloped edge overhanging gently toward the tile center
     const steps = 4;
     const inwardBase = 0.24;
 
-    // Soft outer fringe
     ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.42)`;
     this.traceScallopedEdge(ctx, p1, p2, cx, cy, steps, inwardBase + 0.08, seed);
     ctx.fill();
 
-    // Primary organic overlap
     ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.88)`;
     this.traceScallopedEdge(ctx, p1, p2, cx, cy, steps, inwardBase, seed + 3);
     ctx.fill();
@@ -375,13 +432,19 @@ export class ChunkedTerrainRenderer implements ITerrainRenderer {
 }
 
 function computeTileFillColor(
-  type: TerrainType,
-  variation: number,
+  tile: TerrainTile,
   noise: number,
   wave: number
 ): string {
-  const meta = TERRAIN_DEFINITIONS[type];
-  const [r, g, b] = variation >= 2 ? meta.altRgb : meta.baseRgb;
+  if (tile.type === 'grass') {
+    const grassMeta = getGrassVariantMeta(tile.grassVariant);
+    const [r, g, b] = tile.variation >= 2 ? grassMeta.altRgb : grassMeta.baseRgb;
+    const shift = Math.round(wave * 3 + (noise - 0.5) * 4);
+    return `rgb(${clampByte(r + shift)}, ${clampByte(g + shift)}, ${clampByte(b + Math.round(shift * 0.6))})`;
+  }
+
+  const meta = TERRAIN_DEFINITIONS[tile.type];
+  const [r, g, b] = tile.variation >= 2 ? meta.altRgb : meta.baseRgb;
   const shift = Math.round(wave * 5 + (noise - 0.5) * 6);
   return `rgb(${clampByte(r + shift)}, ${clampByte(g + shift)}, ${clampByte(b + Math.round(shift * 0.6))})`;
 }

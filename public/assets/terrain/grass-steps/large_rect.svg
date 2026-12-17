@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32">
+  <!-- Large rectangular stone -->
+  <polygon points="32,5.5 54,16.5 32,27.5 10,16.5" fill="#2c3e23" opacity="0.45"/>
+  <polygon points="11,15.5 32,26 53,15.5 53,18 32,28.2 11,18" fill="#656d71"/>
+  <polygon points="32,5 53,15.5 32,26 11,15.5" fill="#91999d"/>
+  <polyline points="11.5,15.5 32,5.4 52.5,15.5" fill="none" stroke="#c0c7ca" stroke-width="1.15"/>
+  <path d="M23,14 l6,3 m6,-4 l4,2.5 M29,19 l5,-2" stroke="#71797d" stroke-width="1" opacity="0.65" stroke-linecap="round"/>
+</svg>

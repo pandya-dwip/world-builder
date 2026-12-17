@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32">
+  <!-- Three stepping stones arranged in a path -->
+  <polygon points="20,17 28,21 20,25 12,21" fill="#2c3e23" opacity="0.42"/>
+  <polygon points="12.5,20 20,23.8 27.5,20 27.5,21.8 20,25.5 12.5,21.8" fill="#646c70"/>
+  <polygon points="20,16.2 27.5,20 20,23.8 12.5,20" fill="#949ca0"/>
+  <polyline points="13,20 20,16.5 27,20" fill="none" stroke="#c1c8cb" stroke-width="0.9"/>
+
+  <polygon points="32,12 41,16.5 32,21 23,16.5" fill="#2c3e23" opacity="0.42"/>
+  <polygon points="23.5,15.5 32,19.8 40.5,15.5 40.5,17.4 32,21.6 23.5,17.4" fill="#666e72"/>
+  <polygon points="32,11.2 40.5,15.5 32,19.8 23.5,15.5" fill="#99a1a5"/>
+  <polyline points="24,15.5 32,11.5 40,15.5" fill="none" stroke="#c6cdd0" stroke-width="0.95"/>
+
+  <polygon points="45,7.5 52.5,11.2 45,15 37.5,11.2" fill="#2c3e23" opacity="0.42"/>
+  <polygon points="38,10.5 45,14 52,10.5 52,12.2 45,15.7 38,12.2" fill="#60686c"/>
+  <polygon points="45,7 52,10.5 45,14 38,10.5" fill="#8f979b"/>
+  <polyline points="38.5,10.5 45,7.3 51.5,10.5" fill="none" stroke="#bbc2c5" stroke-width="0.9"/>
+</svg>

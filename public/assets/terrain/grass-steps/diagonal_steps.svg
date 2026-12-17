@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32">
+  <!-- Diagonal stone stepping arrangement -->
+  <polygon points="22,9.5 30,13.5 22,17.5 14,13.5" fill="#2c3e23" opacity="0.42"/>
+  <polygon points="14.5,12.8 22,16.6 29.5,12.8 29.5,14.6 22,18.4 14.5,14.6" fill="#656d71"/>
+  <polygon points="22,9 29.5,12.8 22,16.6 14.5,12.8" fill="#979fa3"/>
+  <polyline points="15,12.8 22,9.3 29,12.8" fill="none" stroke="#c4cbce" stroke-width="0.95"/>
+
+  <polygon points="42,15.5 50,19.5 42,23.5 34,19.5" fill="#2c3e23" opacity="0.42"/>
+  <polygon points="34.5,18.8 42,22.6 49.5,18.8 49.5,20.6 42,24.4 34.5,20.6" fill="#60686c"/>
+  <polygon points="42,15 49.5,18.8 42,22.6 34.5,18.8" fill="#8f979b"/>
+  <polyline points="35,18.8 42,15.3 49,18.8" fill="none" stroke="#bcc3c6" stroke-width="0.95"/>
+</svg>
