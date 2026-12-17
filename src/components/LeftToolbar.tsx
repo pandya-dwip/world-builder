@@ -49,10 +49,10 @@ const TOOLS: ToolButtonDef[] = [
   },
   {
     id: 'decorate',
-    label: 'Decorate',
+    label: 'Nature',
     icon: Sparkles,
-    enabled: false,
-    hint: 'Props & trees (Coming Soon)',
+    enabled: true,
+    hint: 'Nature brush: paint trees, bushes, flowers & rocks',
   },
   {
     id: 'erase',

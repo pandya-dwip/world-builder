@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 import { ASSET_MAP, getAssetById } from '../data/assetCatalog';
 import {
+  DEFAULT_NATURE_BRUSH_CONFIG,
+  findObjectsInBrushRadius,
+  generateNatureBrushObjects,
+} from '../engine/natureBrush';
+import {
   computeWorldSeed,
   DEFAULT_VARIATION_SETTINGS,
 } from '../engine/terrainSystem';
@@ -12,9 +17,12 @@ import {
 import type { SavedWorldSummary } from '../persistence/indexedDbStorage';
 import type {
   AssetCategory,
+  AssetSubcategory,
+  AssetTypeFilter,
   BuildingRotation,
   EditorTool,
   GrassVariantId,
+  NatureBrushConfig,
   PlacementMode,
   StoneStepVariantId,
   TerrainBrushCategory,
@@ -42,18 +50,28 @@ interface PendingTerrainStroke {
   changed: boolean;
 }
 
+interface PendingNatureStroke {
+  snapshot: HistorySnapshot;
+  changed: boolean;
+  step: number;
+}
+
 export interface EditorState {
   world: WorldData;
   worldRevision: number;
   worldLoadToken: number;
   activeTool: EditorTool;
   selectedCategory: AssetCategory;
+  assetTypeFilter: AssetTypeFilter;
+  assetSubcategoryFilter: AssetSubcategory | 'all';
   selectedAssetId: string | null;
   selectedObjectId: string | null;
   movingObjectId: string | null;
   placementMode: PlacementMode;
   gridSnapping: boolean;
   previewRotation: BuildingRotation;
+  previewFlipX: boolean;
+  previewScale: number;
   alwaysShowGrid: boolean;
   assetPanelOpen: boolean;
   searchQuery: string;
@@ -82,6 +100,10 @@ export interface EditorState {
   selectedStoneStepVariant: StoneStepVariantId;
   pendingTerrainStroke: PendingTerrainStroke | null;
 
+  // Nature brush state (Milestone 02C)
+  natureBrush: NatureBrushConfig;
+  pendingNatureStroke: PendingNatureStroke | null;
+
   historyPast: HistorySnapshot[];
   historyFuture: HistorySnapshot[];
 
@@ -96,12 +118,15 @@ export interface EditorState {
   // Actions
   setActiveTool: (tool: EditorTool) => void;
   setSelectedCategory: (category: AssetCategory) => void;
+  setAssetTypeFilter: (filter: AssetTypeFilter) => void;
+  setAssetSubcategoryFilter: (subcategory: AssetSubcategory | 'all') => void;
   selectAsset: (assetId: string | null) => void;
   selectObject: (objectId: string | null) => void;
   startMovingObject: (objectId: string | null) => void;
   setPlacementMode: (mode: PlacementMode) => void;
   toggleGridSnapping: () => void;
   rotatePreview: () => void;
+  togglePreviewFlip: () => void;
   setAlwaysShowGrid: (show: boolean) => void;
   setAssetPanelOpen: (open: boolean) => void;
   setSearchQuery: (query: string) => void;
@@ -149,18 +174,28 @@ export interface EditorState {
     assetId: string,
     position: WorldPosition,
     rotation: BuildingRotation,
-    placementMode: PlacementMode
+    placementMode: PlacementMode,
+    options?: { flipX?: boolean; scale?: number }
   ) => WorldObject | null;
 
   moveObject: (
     objectId: string,
     position: WorldPosition,
     rotation: BuildingRotation,
-    placementMode: PlacementMode
+    placementMode: PlacementMode,
+    options?: { flipX?: boolean }
   ) => boolean;
 
   rotateSelectedObject: () => boolean;
+  flipSelectedObject: () => boolean;
+  duplicateSelectedObject: () => boolean;
   deleteObject: (objectId: string) => boolean;
+
+  // Nature brush actions (Milestone 02C)
+  setNatureBrushConfig: (partial: Partial<NatureBrushConfig>) => void;
+  beginNatureStroke: () => void;
+  applyNatureBrushAt: (centerGx: number, centerGy: number) => number;
+  endNatureStroke: () => void;
 
   undo: () => void;
   redo: () => void;
@@ -216,12 +251,16 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   worldLoadToken: 0,
   activeTool: 'select',
   selectedCategory: 'residential',
+  assetTypeFilter: 'all',
+  assetSubcategoryFilter: 'all',
   selectedAssetId: 'house_001',
   selectedObjectId: null,
   movingObjectId: null,
   placementMode: 'grid',
   gridSnapping: true,
   previewRotation: 0,
+  previewFlipX: false,
+  previewScale: 1,
   alwaysShowGrid: false,
   assetPanelOpen: true,
   searchQuery: '',
@@ -247,6 +286,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   stoneStepVariationMode: DEFAULT_VARIATION_SETTINGS.stoneStepMode,
   selectedStoneStepVariant: DEFAULT_VARIATION_SETTINGS.stoneStepVariant,
   pendingTerrainStroke: null,
+  natureBrush: { ...DEFAULT_NATURE_BRUSH_CONFIG },
+  pendingNatureStroke: null,
 
   historyPast: [],
   historyFuture: [],
@@ -259,6 +300,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (state.pendingTerrainStroke) {
       state.endTerrainStroke();
     }
+    if (state.pendingNatureStroke) {
+      state.endNatureStroke();
+    }
     set((curr) => ({
       activeTool: tool,
       movingObjectId: null,
@@ -267,17 +311,30 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }));
   },
 
-  setSelectedCategory: (category) => set({ selectedCategory: category }),
+  setSelectedCategory: (category) =>
+    set({ selectedCategory: category, assetSubcategoryFilter: 'all' }),
 
-  selectAsset: (assetId) =>
+  setAssetTypeFilter: (filter) => set({ assetTypeFilter: filter }),
+
+  setAssetSubcategoryFilter: (subcategory) =>
+    set({ assetSubcategoryFilter: subcategory }),
+
+  selectAsset: (assetId) => {
+    const asset = getAssetById(assetId);
+    const defaultMode: PlacementMode = asset?.placement ?? 'grid';
     set({
       selectedAssetId: assetId,
       activeTool: assetId ? 'build' : 'select',
       selectedObjectId: null,
       movingObjectId: null,
-      previewRotation: 0,
+      previewRotation: asset?.defaultRotation ?? 0,
+      previewFlipX: false,
+      previewScale: 1,
+      placementMode: defaultMode,
+      gridSnapping: defaultMode === 'grid',
       lastError: null,
-    }),
+    });
+  },
 
   selectObject: (objectId) =>
     set({
@@ -298,6 +355,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         selectedObjectId: objectId,
         movingObjectId: objectId,
         previewRotation: existing.rotation,
+        previewFlipX: Boolean(existing.flipX),
+        previewScale: existing.scale ?? 1,
+        placementMode: existing.placementMode,
+        gridSnapping: existing.placementMode === 'grid',
         lastError: null,
       };
     }),
@@ -320,6 +381,11 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   rotatePreview: () =>
     set((state) => ({
       previewRotation: nextRotationMap[state.previewRotation],
+    })),
+
+  togglePreviewFlip: () =>
+    set((state) => ({
+      previewFlipX: !state.previewFlipX,
     })),
 
   setAlwaysShowGrid: (show) => set({ alwaysShowGrid: show }),
@@ -559,7 +625,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
   },
 
-  placeObject: (assetId, position, rotation, placementMode) => {
+  placeObject: (assetId, position, rotation, placementMode, options) => {
     const state = get();
     const asset = getAssetById(assetId);
     const validation = validatePlacement(
@@ -581,12 +647,17 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       return null;
     }
 
+    const assetKind = asset?.assetType ?? 'individual';
     const newObject: WorldObject = {
       id: createId('obj'),
       assetId,
+      assetType: assetKind,
       position: { ...position },
       placementMode,
       rotation,
+      ...(options?.flipX ? { flipX: true } : {}),
+      ...(options?.scale !== undefined && options.scale !== 1 ? { scale: options.scale } : {}),
+      ...(assetKind === 'cluster' && asset ? { clusterId: asset.id } : {}),
       createdAt: Date.now(),
     };
 
@@ -605,7 +676,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return newObject;
   },
 
-  moveObject: (objectId, position, rotation, placementMode) => {
+  moveObject: (objectId, position, rotation, placementMode, options) => {
     const state = get();
     const existing = state.world.objects.find((o) => o.id === objectId);
     if (!existing) return false;
@@ -639,6 +710,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
             position: { ...position },
             rotation,
             placementMode,
+            ...(options?.flipX !== undefined ? { flipX: options.flipX } : {}),
           }
         : obj
     );
@@ -675,7 +747,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     );
 
     if (!validation.valid) {
-      set({ lastError: 'Not enough space to rotate building here.' });
+      set({ lastError: 'Not enough space to rotate object here.' });
       return false;
     }
 
@@ -690,6 +762,57 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       previewRotation: nextRotation,
       historyPast: pushSnapshot(state.historyPast, snapshot),
       historyFuture: [],
+      lastError: null,
+    });
+    return true;
+  },
+
+  flipSelectedObject: () => {
+    const state = get();
+    if (!state.selectedObjectId) return false;
+    const existing = state.world.objects.find((o) => o.id === state.selectedObjectId);
+    if (!existing) return false;
+
+    const asset = getAssetById(existing.assetId);
+    if (asset?.flippable === false) return false;
+
+    const nextFlip = !existing.flipX;
+    const snapshot = createSnapshot(state.world);
+    const nextObjects = state.world.objects.map((obj) =>
+      obj.id === existing.id ? { ...obj, flipX: nextFlip } : obj
+    );
+
+    set({
+      world: { ...state.world, objects: nextObjects },
+      worldRevision: state.worldRevision + 1,
+      previewFlipX: nextFlip,
+      historyPast: pushSnapshot(state.historyPast, snapshot),
+      historyFuture: [],
+      lastError: null,
+    });
+    return true;
+  },
+
+  duplicateSelectedObject: () => {
+    const state = get();
+    if (!state.selectedObjectId) return false;
+    const existing = state.world.objects.find((o) => o.id === state.selectedObjectId);
+    if (!existing) return false;
+
+    const asset = getAssetById(existing.assetId);
+    if (!asset) return false;
+
+    set({
+      selectedAssetId: existing.assetId,
+      selectedCategory: asset.category,
+      activeTool: 'build',
+      selectedObjectId: null,
+      movingObjectId: null,
+      previewRotation: existing.rotation,
+      previewFlipX: Boolean(existing.flipX),
+      previewScale: existing.scale ?? 1,
+      placementMode: existing.placementMode,
+      gridSnapping: existing.placementMode === 'grid',
       lastError: null,
     });
     return true;
@@ -712,6 +835,118 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       lastError: null,
     });
     return true;
+  },
+
+  setNatureBrushConfig: (partial) =>
+    set((state) => ({
+      natureBrush: { ...state.natureBrush, ...partial },
+    })),
+
+  beginNatureStroke: () => {
+    const state = get();
+    set({
+      pendingNatureStroke: {
+        snapshot: createSnapshot(state.world),
+        changed: false,
+        step: 0,
+      },
+    });
+  },
+
+  applyNatureBrushAt: (centerGx, centerGy) => {
+    const state = get();
+    const cfg = state.natureBrush;
+    const strokeStep = state.pendingNatureStroke?.step ?? 0;
+
+    if (cfg.mode === 'erase') {
+      const toDelete = new Set(
+        findObjectsInBrushRadius(
+          state.world.objects,
+          centerGx,
+          centerGy,
+          cfg.radius,
+          ASSET_MAP
+        )
+      );
+      if (toDelete.size === 0) return 0;
+
+      const nextObjects = state.world.objects.filter((o) => !toDelete.has(o.id));
+      const nextWorld = { ...state.world, objects: nextObjects };
+
+      if (state.pendingNatureStroke) {
+        set({
+          world: nextWorld,
+          pendingNatureStroke: {
+            ...state.pendingNatureStroke,
+            changed: true,
+            step: strokeStep + 1,
+          },
+          lastError: null,
+        });
+      } else {
+        set({
+          world: nextWorld,
+          worldRevision: state.worldRevision + 1,
+          historyPast: pushSnapshot(state.historyPast, createSnapshot(state.world)),
+          historyFuture: [],
+          lastError: null,
+        });
+      }
+      return toDelete.size;
+    }
+
+    const generated = generateNatureBrushObjects(
+      state.world,
+      centerGx,
+      centerGy,
+      cfg,
+      { strokeStep, assetLookup: ASSET_MAP }
+    );
+    if (generated.length === 0) return 0;
+
+    const nextWorld: WorldData = {
+      ...state.world,
+      objects: [...state.world.objects, ...generated],
+    };
+
+    if (state.pendingNatureStroke) {
+      set({
+        world: nextWorld,
+        pendingNatureStroke: {
+          ...state.pendingNatureStroke,
+          changed: true,
+          step: strokeStep + 1,
+        },
+        lastError: null,
+      });
+    } else {
+      set({
+        world: nextWorld,
+        worldRevision: state.worldRevision + 1,
+        historyPast: pushSnapshot(state.historyPast, createSnapshot(state.world)),
+        historyFuture: [],
+        lastError: null,
+      });
+    }
+
+    return generated.length;
+  },
+
+  endNatureStroke: () => {
+    const state = get();
+    const pending = state.pendingNatureStroke;
+    if (!pending) return;
+
+    if (pending.changed) {
+      set({
+        pendingNatureStroke: null,
+        worldRevision: state.worldRevision + 1,
+        historyPast: pushSnapshot(state.historyPast, pending.snapshot),
+        historyFuture: [],
+      });
+    } else {
+      set({ pendingNatureStroke: null });
+    }
   },
 
   undo: () =>
@@ -788,12 +1023,16 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       worldLoadToken: 0,
       activeTool: 'select',
       selectedCategory: 'residential',
+      assetTypeFilter: 'all',
+      assetSubcategoryFilter: 'all',
       selectedAssetId: 'house_001',
       selectedObjectId: null,
       movingObjectId: null,
       placementMode: 'grid',
       gridSnapping: true,
       previewRotation: 0,
+      previewFlipX: false,
+      previewScale: 1,
       alwaysShowGrid: false,
       assetPanelOpen: true,
       searchQuery: '',
@@ -817,6 +1056,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       stoneStepVariationMode: DEFAULT_VARIATION_SETTINGS.stoneStepMode,
       selectedStoneStepVariant: DEFAULT_VARIATION_SETTINGS.stoneStepVariant,
       pendingTerrainStroke: null,
+      natureBrush: { ...DEFAULT_NATURE_BRUSH_CONFIG },
+      pendingNatureStroke: null,
       historyPast: [],
       historyFuture: [],
     }),

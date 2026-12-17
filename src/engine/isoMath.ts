@@ -1,4 +1,5 @@
 import type {
+  AnchorMode,
   BuildingRotation,
   GridFootprint,
   GridPoint,
@@ -174,6 +175,23 @@ export function getFootprintBottomCornerWorld(
     effectiveGy + footprint.height - 0.5,
     config
   );
+}
+
+/**
+ * Resolves the world pixel anchor point for a sprite based on its `anchorMode`:
+ * - `'center'`: center of the isometric ground footprint diamond (used by Nature_Asset_Pack_01)
+ * - `'bottom'`: bottom-most corner of the footprint diamond (used by buildings)
+ */
+export function getAssetAnchorWorld(
+  position: WorldPosition,
+  footprint: GridFootprint,
+  anchorMode: AnchorMode = 'bottom',
+  config: Pick<WorldConfig, 'tileWidth' | 'tileHeight'> = DEFAULT_WORLD_CONFIG
+): ScreenPoint {
+  if (anchorMode === 'center') {
+    return getFootprintGroundCenterWorld(position, footprint, config);
+  }
+  return getFootprintBottomCornerWorld(position, footprint, config);
 }
 
 /**

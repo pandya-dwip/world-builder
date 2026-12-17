@@ -6,6 +6,43 @@ export type AssetCategory =
   | 'decorations'
   | 'infrastructure';
 
+export type AssetKind = 'individual' | 'cluster';
+
+export type AssetSubcategory =
+  | 'trees'
+  | 'bushes_plants'
+  | 'flowers'
+  | 'rocks'
+  | 'decorations'
+  | 'forest_clusters'
+  | 'mixed_clusters';
+
+export type AnchorMode = 'bottom' | 'center';
+
+export type AssetFormat = 'svg' | 'png' | 'webp';
+
+export type AssetTypeFilter = 'all' | 'individual' | 'cluster';
+
+export type NatureBrushPalette =
+  | 'trees'
+  | 'bushes'
+  | 'flowers'
+  | 'rocks'
+  | 'mixed';
+
+export type NatureBrushMode = 'paint' | 'erase';
+
+export interface NatureBrushConfig {
+  palette: NatureBrushPalette;
+  mode: NatureBrushMode;
+  radius: 1 | 2 | 3 | 5;
+  density: number; // 1..10
+  minSpacing: number; // in grid tiles (e.g. 0.5..2.5)
+  randomRotation: boolean;
+  randomScale: boolean;
+  randomFlip: boolean;
+}
+
 export type PlacementMode = 'grid' | 'free';
 
 export type EditorTool =
@@ -94,14 +131,22 @@ export interface AssetDefinition {
   id: string;
   name: string;
   category: AssetCategory;
+  subcategory?: AssetSubcategory;
+  assetType?: AssetKind;
   description?: string;
   image: string;
   footprint: GridFootprint;
   anchor: SpriteAnchor;
+  anchorMode?: AnchorMode;
+  format?: AssetFormat;
+  legacy?: boolean;
   placement: PlacementMode;
+  defaultRotation?: BuildingRotation;
   rotatable: boolean;
+  flippable?: boolean;
   allowOverlap?: boolean;
   renderScale?: number;
+  tags?: string[];
   spriteSize: {
     width: number;
     height: number;
@@ -121,9 +166,13 @@ export type BuildingRotation = 0 | 90 | 180 | 270;
 export interface WorldObject {
   id: string;
   assetId: string;
+  assetType?: AssetKind;
   position: WorldPosition;
   placementMode: PlacementMode;
   rotation: BuildingRotation;
+  flipX?: boolean;
+  scale?: number;
+  clusterId?: string;
   createdAt: number;
 }
 

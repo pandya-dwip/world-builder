@@ -1,7 +1,9 @@
 import React from 'react';
 import {
   AlertCircle,
+  Copy,
   Eraser,
+  FlipHorizontal2,
   Grid3x3,
   Move,
   Paintbrush,
@@ -9,7 +11,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { getAssetById } from '../data/assetCatalog';
+import { getAssetById, NATURE_BRUSH_PALETTES } from '../data/assetCatalog';
 import { getGrassVariantMeta, getStoneStepMeta } from '../data/terrainCatalog';
 import { TERRAIN_BRUSH_SIZES, TERRAIN_DEFINITIONS } from '../engine/terrainSystem';
 import { useEditorStore } from '../store/editorStore';
@@ -23,7 +25,9 @@ export const BottomContextBar: React.FC = () => {
   const gridSnapping = useEditorStore((s) => s.gridSnapping);
   const placementMode = useEditorStore((s) => s.placementMode);
   const previewRotation = useEditorStore((s) => s.previewRotation);
+  const previewFlipX = useEditorStore((s) => s.previewFlipX);
   const lastError = useEditorStore((s) => s.lastError);
+  const natureBrush = useEditorStore((s) => s.natureBrush);
   const selectedTerrain = useEditorStore((s) => s.selectedTerrain);
   const terrainBrushCategory = useEditorStore((s) => s.terrainBrushCategory);
   const terrainBrushSize = useEditorStore((s) => s.terrainBrushSize);
@@ -35,10 +39,14 @@ export const BottomContextBar: React.FC = () => {
 
   const toggleGridSnapping = useEditorStore((s) => s.toggleGridSnapping);
   const rotatePreview = useEditorStore((s) => s.rotatePreview);
+  const togglePreviewFlip = useEditorStore((s) => s.togglePreviewFlip);
   const rotateSelectedObject = useEditorStore((s) => s.rotateSelectedObject);
+  const flipSelectedObject = useEditorStore((s) => s.flipSelectedObject);
+  const duplicateSelectedObject = useEditorStore((s) => s.duplicateSelectedObject);
   const startMovingObject = useEditorStore((s) => s.startMovingObject);
   const deleteObject = useEditorStore((s) => s.deleteObject);
   const setActiveTool = useEditorStore((s) => s.setActiveTool);
+  const setNatureBrushConfig = useEditorStore((s) => s.setNatureBrushConfig);
   const setTerrainBrushSize = useEditorStore((s) => s.setTerrainBrushSize);
   const setTerrainPaintMode = useEditorStore((s) => s.setTerrainPaintMode);
   const clearError = useEditorStore((s) => s.clearError);
@@ -54,6 +62,7 @@ export const BottomContextBar: React.FC = () => {
   const isMoving = Boolean(movingObjectId);
   const isBuilding = activeTool === 'build' && Boolean(buildAsset);
   const isTerrain = activeTool === 'terrain';
+  const isNatureBrush = activeTool === 'decorate';
   const grassMeta = getGrassVariantMeta(selectedGrassVariant);
   const stepMeta = getStoneStepMeta(selectedStoneStepVariant);
   const terrainLabel =
@@ -129,14 +138,30 @@ export const BottomContextBar: React.FC = () => {
               <span>{placementMode === 'grid' ? 'Grid Snap' : 'Free Mode'}</span>
             </button>
 
+            {(isMoving ? selectedObjectAsset?.rotatable : buildAsset?.rotatable) && (
+              <button
+                type="button"
+                onClick={rotatePreview}
+                title="Rotate 90° (R)"
+                className="flex items-center gap-1.5 rounded-lg bg-white/5 px-2.5 py-1 font-medium text-stone-200 transition hover:bg-white/10"
+              >
+                <RotateCw className="h-3.5 w-3.5" />
+                <span>Rotate</span>
+              </button>
+            )}
+
             <button
               type="button"
-              onClick={rotatePreview}
-              title="Rotate 90° (R)"
-              className="flex items-center gap-1.5 rounded-lg bg-white/5 px-2.5 py-1 font-medium text-stone-200 transition hover:bg-white/10"
+              onClick={togglePreviewFlip}
+              title="Flip Horizontally (F)"
+              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition ${
+                previewFlipX
+                  ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40'
+                  : 'bg-white/5 text-stone-200 hover:bg-white/10'
+              }`}
             >
-              <RotateCw className="h-3.5 w-3.5" />
-              <span>Rotate</span>
+              <FlipHorizontal2 className="h-3.5 w-3.5" />
+              <span>Flip</span>
             </button>
 
             <button
@@ -145,6 +170,51 @@ export const BottomContextBar: React.FC = () => {
                 isMoving ? startMovingObject(null) : setActiveTool('select')
               }
               title="Cancel (Esc)"
+              className="flex items-center gap-1 rounded-lg bg-white/5 px-2 py-1 text-stone-400 transition hover:bg-white/10 hover:text-stone-100"
+            >
+              <X className="h-3.5 w-3.5" />
+              <span>Done</span>
+            </button>
+          </>
+        )}
+
+        {/* Nature Brush Controls */}
+        {isNatureBrush && (
+          <>
+            <div className="flex items-center gap-2 pr-1">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              <span className="font-semibold text-stone-100">
+                {natureBrush.mode === 'erase'
+                  ? 'Nature Erase'
+                  : `Nature: ${NATURE_BRUSH_PALETTES[natureBrush.palette].label}`}
+              </span>
+              <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-stone-300 tabular-nums">
+                R:{natureBrush.radius} • D:{natureBrush.density}
+              </span>
+            </div>
+
+            <div className="h-4 w-px bg-white/10" />
+
+            <button
+              type="button"
+              onClick={() =>
+                setNatureBrushConfig({
+                  mode: natureBrush.mode === 'paint' ? 'erase' : 'paint',
+                })
+              }
+              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                natureBrush.mode === 'erase'
+                  ? 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-400/40'
+                  : 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40'
+              }`}
+            >
+              {natureBrush.mode === 'erase' ? 'Erase Mode' : 'Scatter Mode'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTool('select')}
+              title="Done (Esc)"
               className="flex items-center gap-1 rounded-lg bg-white/5 px-2 py-1 text-stone-400 transition hover:bg-white/10 hover:text-stone-100"
             >
               <X className="h-3.5 w-3.5" />
@@ -225,7 +295,7 @@ export const BottomContextBar: React.FC = () => {
         )}
 
         {/* Selected Object Controls */}
-        {!isBuilding && !isMoving && !isTerrain && selectedObject && selectedObjectAsset && (
+        {!isBuilding && !isMoving && !isTerrain && !isNatureBrush && selectedObject && selectedObjectAsset && (
           <>
             <div className="flex items-center gap-2 pr-1">
               <span className="h-2 w-2 rounded-full bg-amber-400" />
@@ -261,10 +331,36 @@ export const BottomContextBar: React.FC = () => {
               </button>
             )}
 
+            {selectedObjectAsset.flippable !== false && (
+              <button
+                type="button"
+                onClick={flipSelectedObject}
+                title="Flip Horizontally (F)"
+                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition ${
+                  selectedObject.flipX
+                    ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40'
+                    : 'bg-white/5 text-stone-200 hover:bg-white/10'
+                }`}
+              >
+                <FlipHorizontal2 className="h-3.5 w-3.5" />
+                <span>Flip</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={duplicateSelectedObject}
+              title="Duplicate (Ctrl+D)"
+              className="flex items-center gap-1.5 rounded-lg bg-white/5 px-2.5 py-1 font-medium text-stone-200 transition hover:bg-white/10"
+            >
+              <Copy className="h-3.5 w-3.5" />
+              <span>Duplicate</span>
+            </button>
+
             <button
               type="button"
               onClick={() => deleteObject(selectedObject.id)}
-              title="Delete building (Del)"
+              title="Delete object (Del)"
               className="flex items-center gap-1.5 rounded-lg bg-rose-500/15 px-2.5 py-1 font-medium text-rose-300 ring-1 ring-rose-400/30 transition hover:bg-rose-500/25"
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -274,7 +370,7 @@ export const BottomContextBar: React.FC = () => {
         )}
 
         {/* Default Idle / Pan / Erase Context Hint */}
-        {!isBuilding && !isMoving && !isTerrain && !selectedObject && (
+        {!isBuilding && !isMoving && !isTerrain && !isNatureBrush && !selectedObject && (
           <>
             <span className="text-stone-400">
               {activeTool === 'erase'

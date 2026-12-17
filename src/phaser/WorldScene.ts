@@ -1,5 +1,10 @@
 import Phaser from 'phaser';
-import { ASSET_CATALOG, ASSET_MAP, getAssetById } from '../data/assetCatalog';
+import {
+  ASSET_CATALOG,
+  ASSET_MAP,
+  getAssetById,
+  LEGACY_FALLBACK_CATALOG,
+} from '../data/assetCatalog';
 import {
   GRASS_VARIANTS,
   grassTextureKey,
@@ -10,7 +15,7 @@ import {
 import { computeDepthOrder } from '../engine/depthSort';
 import {
   fractionalGridToFreePosition,
-  getFootprintBottomCornerWorld,
+  getAssetAnchorWorld,
   getFootprintDiamondCorners,
   getRotatedFootprint,
   getWorldCenterPixel,
@@ -19,6 +24,10 @@ import {
   worldToFractionalGrid,
   worldToGrid,
 } from '../engine/isoMath';
+import {
+  applyCrispAssetTextureFilter,
+  queueAssetTextureLoad,
+} from './assetLoader';
 import {
   findObjectAtGridPoint,
   getWorldTileDimensions,
@@ -85,44 +94,59 @@ export class WorldScene extends Phaser.Scene {
   private lastAnimatedObjectId: string | null = null;
   private isPaintingTerrain = false;
   private lastTerrainAnchorKey: string | null = null;
+  private isPaintingNature = false;
+  private lastNatureAnchorKey: string | null = null;
+  private failedAssetKeys = new Set<string>();
 
   constructor() {
     super({ key: 'WorldScene' });
   }
 
   preload(): void {
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: { key?: string }) => {
+      if (file?.key) {
+        this.failedAssetKeys.add(file.key);
+      }
+    });
+
+    this.load.on(Phaser.Loader.Events.FILE_COMPLETE, (key: string) => {
+      applyCrispAssetTextureFilter(this, key);
+    });
+
     for (const asset of ASSET_CATALOG) {
-      this.load.svg(asset.id, asset.image, {
-        width: asset.spriteSize.width,
-        height: asset.spriteSize.height,
-      });
+      queueAssetTextureLoad(this, asset);
+    }
+
+    for (const legacyAsset of LEGACY_FALLBACK_CATALOG) {
+      queueAssetTextureLoad(this, legacyAsset);
     }
 
     for (const grass of GRASS_VARIANTS) {
-      this.load.svg(grassTextureKey(grass.id), grass.image, {
-        width: 64,
-        height: 32,
-      });
+      const key = grassTextureKey(grass.id);
+      if (!this.textures.exists(key)) {
+        this.load.svg(key, grass.image, { width: 64, height: 32 });
+      }
     }
 
     for (const step of STONE_STEP_VARIANTS) {
-      this.load.svg(stoneStepTextureKey(step.id), step.image, {
-        width: 64,
-        height: 32,
-      });
+      const key = stoneStepTextureKey(step.id);
+      if (!this.textures.exists(key)) {
+        this.load.svg(key, step.image, { width: 64, height: 32 });
+      }
     }
 
     for (const stone of STONE_TERRAIN_ASSETS) {
-      this.load.svg(`terrain_${stone.id}`, stone.image, {
-        width: 64,
-        height: 32,
-      });
+      const key = `terrain_${stone.id}`;
+      if (!this.textures.exists(key)) {
+        this.load.svg(key, stone.image, { width: 64, height: 32 });
+      }
     }
   }
 
   create(): void {
     const state = useEditorStore.getState();
 
+    this.ensureFallbackTexture();
     this.input.mouse?.disableContextMenu();
 
     // 1. World skirt & terrain chunks
@@ -164,6 +188,8 @@ export class WorldScene extends Phaser.Scene {
     let prevAssetId = state.selectedAssetId;
     let prevPlacementMode = state.placementMode;
     let prevRotation = state.previewRotation;
+    let prevFlipX = state.previewFlipX;
+    let prevScale = state.previewScale;
     let prevAlwaysShowGrid = state.alwaysShowGrid;
     let prevTerrain = state.selectedTerrain;
     let prevTerrainCategory = state.terrainBrushCategory;
@@ -173,6 +199,7 @@ export class WorldScene extends Phaser.Scene {
     let prevGrassMode = state.grassVariationMode;
     let prevStepVariant = state.selectedStoneStepVariant;
     let prevStepMode = state.stoneStepVariationMode;
+    let prevNatureBrush = state.natureBrush;
 
     this.unsubscribeStore = useEditorStore.subscribe((next) => {
       if (next.worldLoadToken !== prevLoadToken) {
@@ -183,6 +210,8 @@ export class WorldScene extends Phaser.Scene {
         this.dragMoveCandidate = null;
         this.isPaintingTerrain = false;
         this.lastTerrainAnchorKey = null;
+        this.isPaintingNature = false;
+        this.lastNatureAnchorKey = null;
         this.hoveredObjectId = null;
         this.drawWorldSkirt(next.world.config);
         this.configureCamera(next.world.config);
@@ -209,6 +238,8 @@ export class WorldScene extends Phaser.Scene {
         next.selectedAssetId !== prevAssetId ||
         next.placementMode !== prevPlacementMode ||
         next.previewRotation !== prevRotation ||
+        next.previewFlipX !== prevFlipX ||
+        next.previewScale !== prevScale ||
         next.alwaysShowGrid !== prevAlwaysShowGrid ||
         next.selectedTerrain !== prevTerrain ||
         next.terrainBrushCategory !== prevTerrainCategory ||
@@ -218,6 +249,7 @@ export class WorldScene extends Phaser.Scene {
         next.grassVariationMode !== prevGrassMode ||
         next.selectedStoneStepVariant !== prevStepVariant ||
         next.stoneStepVariationMode !== prevStepMode ||
+        next.natureBrush !== prevNatureBrush ||
         next.world.objects !== prevObjects
       ) {
         prevSelectedId = next.selectedObjectId;
@@ -226,6 +258,8 @@ export class WorldScene extends Phaser.Scene {
         prevAssetId = next.selectedAssetId;
         prevPlacementMode = next.placementMode;
         prevRotation = next.previewRotation;
+        prevFlipX = next.previewFlipX;
+        prevScale = next.previewScale;
         prevAlwaysShowGrid = next.alwaysShowGrid;
         prevTerrain = next.selectedTerrain;
         prevTerrainCategory = next.terrainBrushCategory;
@@ -235,6 +269,7 @@ export class WorldScene extends Phaser.Scene {
         prevGrassMode = next.grassVariationMode;
         prevStepVariant = next.selectedStoneStepVariant;
         prevStepMode = next.stoneStepVariationMode;
+        prevNatureBrush = next.natureBrush;
         this.refreshOverlays();
       }
     });
@@ -253,7 +288,10 @@ export class WorldScene extends Phaser.Scene {
   private cleanup(): void {
     this.isPaintingTerrain = false;
     this.lastTerrainAnchorKey = null;
+    this.isPaintingNature = false;
+    this.lastNatureAnchorKey = null;
     useEditorStore.getState().endTerrainStroke();
+    useEditorStore.getState().endNatureStroke();
 
     this.unsubscribeStore?.();
     this.unsubscribeStore = null;
@@ -390,6 +428,23 @@ export class WorldScene extends Phaser.Scene {
         return;
       }
 
+      if (e.key.toLowerCase() === 'f') {
+        if (store.activeTool === 'build' || store.movingObjectId) {
+          store.togglePreviewFlip();
+        } else if (store.selectedObjectId) {
+          store.flipSelectedObject();
+        }
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+        if (store.selectedObjectId && !store.movingObjectId) {
+          e.preventDefault();
+          store.duplicateSelectedObject();
+        }
+        return;
+      }
+
       if (e.key === 'Delete' || e.key === 'Backspace') {
         if (store.selectedObjectId && !store.movingObjectId) {
           e.preventDefault();
@@ -441,6 +496,15 @@ export class WorldScene extends Phaser.Scene {
         this.lastTerrainAnchorKey = null;
         store.beginTerrainStroke();
         this.paintTerrainAtWorldPoint(worldPt);
+        this.refreshOverlays();
+        return;
+      }
+
+      if (store.activeTool === 'decorate') {
+        this.isPaintingNature = true;
+        this.lastNatureAnchorKey = null;
+        store.beginNatureStroke();
+        this.paintNatureAtWorldPoint(worldPt);
         this.refreshOverlays();
         return;
       }
@@ -509,7 +573,17 @@ export class WorldScene extends Phaser.Scene {
         }
       }
 
-      if (store.activeTool !== 'terrain') {
+      if (this.isPaintingNature) {
+        if (pointer.leftButtonDown() && store.activeTool === 'decorate') {
+          this.paintNatureAtWorldPoint(worldPt);
+        } else {
+          this.isPaintingNature = false;
+          this.lastNatureAnchorKey = null;
+          store.endNatureStroke();
+        }
+      }
+
+      if (store.activeTool !== 'terrain' && store.activeTool !== 'decorate') {
         const hit = this.hitTestObject(worldPt);
         this.hoveredObjectId = hit?.id ?? null;
       } else {
@@ -526,6 +600,12 @@ export class WorldScene extends Phaser.Scene {
         this.isPaintingTerrain = false;
         this.lastTerrainAnchorKey = null;
         useEditorStore.getState().endTerrainStroke();
+      }
+
+      if (this.isPaintingNature) {
+        this.isPaintingNature = false;
+        this.lastNatureAnchorKey = null;
+        useEditorStore.getState().endNatureStroke();
       }
 
       if (this.isPanning) {
@@ -658,7 +738,8 @@ export class WorldScene extends Phaser.Scene {
       asset.id,
       pos,
       store.previewRotation,
-      store.placementMode
+      store.placementMode,
+      { flipX: store.previewFlipX, scale: store.previewScale }
     );
     if (created) {
       this.lastAnimatedObjectId = created.id;
@@ -684,7 +765,8 @@ export class WorldScene extends Phaser.Scene {
       movingObj.id,
       pos,
       store.previewRotation,
-      store.placementMode
+      store.placementMode,
+      { flipX: store.previewFlipX }
     );
     if (moved) {
       this.lastAnimatedObjectId = movingObj.id;
@@ -705,6 +787,17 @@ export class WorldScene extends Phaser.Scene {
     }
     this.lastTerrainAnchorKey = anchorKey;
     store.applyTerrainBrushAt(anchor.gx, anchor.gy);
+  }
+
+  private paintNatureAtWorldPoint(worldPt: { x: number; y: number }): void {
+    const store = useEditorStore.getState();
+    const tile = worldToGrid(worldPt.x, worldPt.y, store.world.config);
+    const anchorKey = `${tile.gx},${tile.gy}`;
+    if (anchorKey === this.lastNatureAnchorKey) {
+      return;
+    }
+    this.lastNatureAnchorKey = anchorKey;
+    store.applyNatureBrushAt(tile.gx, tile.gy);
   }
 
   private hitTestObject(worldPt: { x: number; y: number }): WorldObject | null {
@@ -729,7 +822,7 @@ export class WorldScene extends Phaser.Scene {
       const asset = getAssetById(obj.assetId);
       if (!asset) continue;
 
-      const sig = `${obj.assetId}|${obj.position.gx}|${obj.position.gy}|${obj.position.offsetX ?? 0}|${obj.position.offsetY ?? 0}|${obj.rotation}`;
+      const sig = `${obj.assetId}|${obj.position.gx}|${obj.position.gy}|${obj.position.offsetX ?? 0}|${obj.position.offsetY ?? 0}|${obj.rotation}|${obj.flipX ? 1 : 0}|${obj.scale ?? 1}`;
       const depth = this.depthOrder.get(obj.id) ?? DEPTH_OBJECTS_BASE;
       const existing = this.objectSprites.get(obj.id);
 
@@ -762,13 +855,39 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
+  private ensureFallbackTexture(): void {
+    if (this.textures.exists('__missing_asset')) return;
+    const canvasTex = this.textures.createCanvas('__missing_asset', 64, 48);
+    if (!canvasTex) return;
+    const ctx = canvasTex.getContext();
+    ctx.fillStyle = 'rgba(244, 63, 94, 0.55)';
+    ctx.beginPath();
+    ctx.moveTo(32, 8);
+    ctx.lineTo(56, 24);
+    ctx.lineTo(32, 40);
+    ctx.lineTo(8, 24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#fda4af';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    canvasTex.refresh();
+  }
+
+  private resolveSpriteTextureKey(assetId: string): string {
+    if (!this.failedAssetKeys.has(assetId) && this.textures.exists(assetId)) {
+      return assetId;
+    }
+    return '__missing_asset';
+  }
+
   private createObjectSprite(
     obj: WorldObject,
     asset: AssetDefinition,
     config = useEditorStore.getState().world.config,
     depth = DEPTH_OBJECTS_BASE
   ): Phaser.GameObjects.Image {
-    const sprite = this.add.image(0, 0, asset.id).setDepth(depth);
+    const sprite = this.add.image(0, 0, this.resolveSpriteTextureKey(asset.id)).setDepth(depth);
     this.applyObjectTransform(sprite, obj, asset, config);
     return sprite;
   }
@@ -780,16 +899,23 @@ export class WorldScene extends Phaser.Scene {
     config = useEditorStore.getState().world.config
   ): void {
     const fp = getRotatedFootprint(asset.footprint, obj.rotation);
-    const anchorWorld = getFootprintBottomCornerWorld(obj.position, fp, config);
-    const flipX = obj.rotation === 90 || obj.rotation === 270;
-    const originX = flipX ? 1 - asset.anchor.x : asset.anchor.x;
+    const anchorWorld = getAssetAnchorWorld(
+      obj.position,
+      fp,
+      asset.anchorMode ?? 'bottom',
+      config
+    );
+    const rotFlip = obj.rotation === 90 || obj.rotation === 270;
+    const effectiveFlipX = rotFlip !== Boolean(obj.flipX);
+    const originX = effectiveFlipX ? 1 - asset.anchor.x : asset.anchor.x;
+    const scale = (asset.renderScale ?? 1) * (obj.scale ?? 1);
 
     sprite
-      .setTexture(asset.id)
+      .setTexture(this.resolveSpriteTextureKey(asset.id))
       .setPosition(anchorWorld.x, anchorWorld.y)
       .setOrigin(originX, asset.anchor.y)
-      .setFlipX(flipX)
-      .setScale(asset.renderScale ?? 1);
+      .setFlipX(effectiveFlipX)
+      .setScale(scale);
   }
 
   private playPlacementAnimation(objectId: string): void {
@@ -827,11 +953,12 @@ export class WorldScene extends Phaser.Scene {
       }
     }
 
-    // 2. Grid lines (shown when placing, moving, painting terrain, selecting an object, or alwaysShowGrid)
+    // 2. Grid lines (shown when placing, moving, painting terrain/nature, selecting an object, or alwaysShowGrid)
     this.renderGridOverlay(
       alwaysShowGrid ||
         activeTool === 'build' ||
         activeTool === 'terrain' ||
+        activeTool === 'decorate' ||
         Boolean(movingObjectId) ||
         Boolean(selectedObjectId)
     );
@@ -865,16 +992,23 @@ export class WorldScene extends Phaser.Scene {
       );
 
       const fp = getRotatedFootprint(previewAsset.footprint, previewRotation);
-      const anchorWorld = getFootprintBottomCornerWorld(pos, fp, world.config);
-      const flipX = previewRotation === 90 || previewRotation === 270;
-      const originX = flipX ? 1 - previewAsset.anchor.x : previewAsset.anchor.x;
+      const anchorWorld = getAssetAnchorWorld(
+        pos,
+        fp,
+        previewAsset.anchorMode ?? 'bottom',
+        world.config
+      );
+      const rotFlip = previewRotation === 90 || previewRotation === 270;
+      const effectiveFlipX = rotFlip !== Boolean(store.previewFlipX);
+      const originX = effectiveFlipX ? 1 - previewAsset.anchor.x : previewAsset.anchor.x;
+      const previewScale = (previewAsset.renderScale ?? 1) * (store.previewScale ?? 1);
 
       this.previewSprite
-        .setTexture(previewAsset.id)
+        .setTexture(this.resolveSpriteTextureKey(previewAsset.id))
         .setPosition(anchorWorld.x, anchorWorld.y)
         .setOrigin(originX, previewAsset.anchor.y)
-        .setFlipX(flipX)
-        .setScale(previewAsset.renderScale ?? 1)
+        .setFlipX(effectiveFlipX)
+        .setScale(previewScale)
         .setAlpha(0.68)
         .setTint(validation.valid ? 0x7ef29d : 0xff7070)
         .setVisible(true);
@@ -887,6 +1021,33 @@ export class WorldScene extends Phaser.Scene {
         validation.valid ? 0x10b981 : 0xef4444,
         0.24
       );
+    } else if (activeTool === 'decorate' && this.hoveredWorldPoint) {
+      this.previewSprite?.setVisible(false);
+
+      const centerTile = worldToGrid(
+        this.hoveredWorldPoint.x,
+        this.hoveredWorldPoint.y,
+        world.config
+      );
+      if (isTileInWorld(world, centerTile.gx, centerTile.gy)) {
+        const radius = store.natureBrush.radius;
+        const isErase = store.natureBrush.mode === 'erase';
+        const strokeHex = isErase ? 0xf87171 : 0x34d399;
+        const fillHex = isErase ? 0xef4444 : 0x10b981;
+        const anchorPos = {
+          gx: centerTile.gx - radius + 0.5,
+          gy: centerTile.gy - radius + 0.5,
+        };
+        this.drawDiamondOutline(
+          this.highlightGraphics!,
+          anchorPos,
+          { width: radius * 2, height: radius * 2 },
+          strokeHex,
+          fillHex,
+          0.14,
+          0.85
+        );
+      }
     } else if (activeTool === 'terrain' && this.hoveredWorldPoint) {
       this.previewSprite?.setVisible(false);
 

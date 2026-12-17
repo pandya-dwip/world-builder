@@ -3,6 +3,7 @@ import { AlertTriangle, X } from 'lucide-react';
 import { AssetLibraryPanel } from './components/AssetLibraryPanel';
 import { BottomContextBar } from './components/BottomContextBar';
 import { LeftToolbar } from './components/LeftToolbar';
+import { NatureBrushPanel } from './components/NatureBrushPanel';
 import { SettingsModal } from './components/SettingsModal';
 import { TerrainPanel } from './components/TerrainPanel';
 import { TopNavBar } from './components/TopNavBar';
@@ -60,6 +61,7 @@ export const App: React.FC = () => {
 
         <LeftToolbar />
         <TerrainPanel />
+        <NatureBrushPanel />
         <AssetLibraryPanel />
         <BottomContextBar />
       </main>

@@ -72,7 +72,8 @@ export const SettingsModal: React.FC = () => {
             <ul className="space-y-1 text-[11px] text-stone-400">
               <li>• Mouse wheel: Zoom towards cursor</li>
               <li>• Right-drag / Middle-drag / Space+drag: Pan camera</li>
-              <li>• R: Rotate preview or selected building</li>
+              <li>• R / F: Rotate or Flip preview/selected object</li>
+              <li>• Ctrl+D: Duplicate selected object</li>
               <li>• G: Toggle Grid Snap / Free placement mode</li>
               <li>• Del / Backspace: Delete selected building</li>
               <li>• Ctrl+S: Save world immediately</li>

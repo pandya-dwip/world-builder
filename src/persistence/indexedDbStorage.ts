@@ -299,10 +299,15 @@ export function createWorldStorage(
 
     const primary = deserializeWorld(record.worldData);
     if (primary.ok) {
+      const legacyNotice =
+        primary.warnings.length > 0
+          ? Array.from(new Set(primary.warnings)).slice(0, 3).join(' ')
+          : undefined;
       return {
         world: primary.world,
         summary: toSummary(record),
         recoveredFromBackup: false,
+        ...(legacyNotice ? { recoveryMessage: legacyNotice } : {}),
       };
     }
 

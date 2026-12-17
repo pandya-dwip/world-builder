@@ -1,4 +1,4 @@
-import { ASSET_MAP } from '../data/assetCatalog';
+import { ASSET_MAP, mapLegacyAssetId } from '../data/assetCatalog';
 import { getRotatedFootprint } from '../engine/isoMath';
 import {
   computeTerrainVariation,
@@ -11,6 +11,7 @@ import {
 import { chunkKey, getTerrainAt, getWorldTileDimensions, isTileInWorld } from '../engine/worldModel';
 import type {
   AssetDefinition,
+  AssetKind,
   BuildingRotation,
   GrassVariantId,
   GridFootprint,
@@ -58,9 +59,13 @@ export interface SerializedWorldChunk {
 export interface SerializedWorldObject {
   id: string;
   assetId: string;
+  assetType?: AssetKind;
   position: WorldPosition;
   placementMode: PlacementMode;
   rotation: BuildingRotation;
+  flipX?: boolean;
+  scale?: number;
+  clusterId?: string;
   footprint: GridFootprint;
   createdAt: number;
 }
@@ -91,7 +96,7 @@ export type DeserializationErrorCode =
   | 'invalid_object';
 
 export type WorldDeserializationResult =
-  | { ok: true; world: WorldData }
+  | { ok: true; world: WorldData; warnings: string[] }
   | { ok: false; code: DeserializationErrorCode; error: string };
 
 /**
@@ -159,15 +164,26 @@ export function serializeWorld(
       position.offsetY = obj.position.offsetY;
     }
 
-    return {
+    const serializedObj: SerializedWorldObject = {
       id: obj.id,
       assetId: obj.assetId,
+      assetType: obj.assetType ?? asset?.assetType ?? 'individual',
       position,
       placementMode: obj.placementMode,
       rotation: obj.rotation,
       footprint,
       createdAt: obj.createdAt,
     };
+    if (obj.flipX) {
+      serializedObj.flipX = true;
+    }
+    if (obj.scale !== undefined && obj.scale !== 1) {
+      serializedObj.scale = obj.scale;
+    }
+    if (obj.clusterId) {
+      serializedObj.clusterId = obj.clusterId;
+    }
+    return serializedObj;
   });
 
   const result: SerializedWorldData = {
@@ -492,10 +508,11 @@ export function deserializeWorld(
     }
   }
 
-  // Validate placed objects
+  // Validate placed objects (and migrate legacy Nature/Decoration IDs cleanly)
   const worldDims = getWorldTileDimensions(config);
   const seenObjectIds = new Set<string>();
   const validatedObjects: WorldObject[] = [];
+  const warnings: string[] = [];
 
   for (const rawObj of raw.objects) {
     if (!isPlainObject(rawObj)) {
@@ -522,14 +539,33 @@ export function deserializeWorld(
     }
     seenObjectIds.add(rawObj.id);
 
-    if (typeof rawObj.assetId !== 'string' || !assetLookup.has(rawObj.assetId)) {
+    if (typeof rawObj.assetId !== 'string') {
       return {
         ok: false,
         code: 'invalid_object',
         error: `Unknown assetId "${String(rawObj.assetId)}" on object "${rawObj.id}".`,
       };
     }
-    const asset = assetLookup.get(rawObj.assetId)!;
+
+    const mappedAssetId = mapLegacyAssetId(rawObj.assetId);
+    if (!assetLookup.has(mappedAssetId)) {
+      return {
+        ok: false,
+        code: 'invalid_object',
+        error: `Unknown assetId "${String(rawObj.assetId)}" on object "${rawObj.id}".`,
+      };
+    }
+    const asset = assetLookup.get(mappedAssetId)!;
+
+    if (mappedAssetId !== rawObj.assetId) {
+      warnings.push(
+        `Migrated legacy asset "${rawObj.assetId}" to "${mappedAssetId}".`
+      );
+    } else if (asset.legacy) {
+      warnings.push(
+        `Retained legacy asset "${rawObj.assetId}" using fallback artwork.`
+      );
+    }
 
     if (
       !isPlainObject(rawObj.position) ||
@@ -606,9 +642,13 @@ export function deserializeWorld(
     if (offsetX !== undefined) position.offsetX = offsetX;
     if (offsetY !== undefined) position.offsetY = offsetY;
 
-    validatedObjects.push({
+    const objData: WorldObject = {
       id: rawObj.id,
-      assetId: rawObj.assetId,
+      assetId: mappedAssetId,
+      assetType:
+        rawObj.assetType === 'cluster' || asset.assetType === 'cluster'
+          ? 'cluster'
+          : 'individual',
       position,
       placementMode: rawObj.placementMode as PlacementMode,
       rotation,
@@ -616,11 +656,29 @@ export function deserializeWorld(
         typeof rawObj.createdAt === 'number' && Number.isFinite(rawObj.createdAt)
           ? rawObj.createdAt
           : Date.now(),
-    });
+    };
+    if (typeof rawObj.flipX === 'boolean' && rawObj.flipX) {
+      objData.flipX = true;
+    }
+    if (
+      typeof rawObj.scale === 'number' &&
+      Number.isFinite(rawObj.scale) &&
+      rawObj.scale >= 0.25 &&
+      rawObj.scale <= 4
+    ) {
+      objData.scale = rawObj.scale;
+    }
+    if (objData.assetType === 'cluster') {
+      objData.clusterId = asset.id;
+    } else if (typeof rawObj.clusterId === 'string' && rawObj.clusterId.trim().length > 0) {
+      objData.clusterId = mapLegacyAssetId(rawObj.clusterId);
+    }
+
+    validatedObjects.push(objData);
   }
 
   reconstructedWorld.objects = validatedObjects;
-  return { ok: true, world: reconstructedWorld };
+  return { ok: true, world: reconstructedWorld, warnings };
 }
 
 /**
