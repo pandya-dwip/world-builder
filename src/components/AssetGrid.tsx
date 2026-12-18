@@ -63,10 +63,10 @@ export const AssetGrid: React.FC<AssetGridProps> = ({
   const favoriteSet = new Set(favoriteAssetIds);
   const gridClass =
     density === 'compact'
-      ? 'grid-cols-3 gap-1.5'
+      ? 'grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-1.5'
       : density === 'comfortable'
-        ? 'grid-cols-2 gap-2'
-        : 'grid-cols-1 gap-2';
+        ? 'grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2'
+        : 'grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-2';
 
   return (
     <div className="flex-1 overflow-y-auto p-2.5">

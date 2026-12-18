@@ -8,7 +8,13 @@ import {
   VALID_GRASS_VARIANTS,
   VALID_STONE_STEP_VARIANTS,
 } from '../engine/terrainSystem';
-import { chunkKey, getTerrainAt, getWorldTileDimensions, isTileInWorld } from '../engine/worldModel';
+import {
+  chunkKey,
+  getTerrainAt,
+  getWorldTileDimensions,
+  isTileInWorld,
+  repairGrassEraseMarks,
+} from '../engine/worldModel';
 import type {
   AssetDefinition,
   AssetKind,
@@ -497,6 +503,8 @@ export function deserializeWorld(
     chunks,
     objects: [],
   };
+
+  repairGrassEraseMarks(reconstructedWorld);
 
   // Re-resolve transition metadata deterministically for every tile
   const lookupType = (gx: number, gy: number): TerrainType | null =>

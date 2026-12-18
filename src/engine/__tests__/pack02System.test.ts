@@ -59,7 +59,7 @@ describe('M3-B Nature_Asset_Pack_02 & Architectural Integration', () => {
     const mansion = getAssetById('house_mansion_01')!;
     expect(mansion).toBeDefined();
     expect(detectAssetFormat(mansion)).toBe('png');
-    expect(mansion.renderScale).toBe(0.5);
+    expect(mansion.renderScale).toBe(0.4631); // fitted so its lawn spans exactly the 4-tile footprint
     expect(mansion.footprint).toEqual({ width: 4, height: 3 });
     expect(mansion.anchorMode).toBe('center');
     expect(mansion.rotatable).toBe(true);

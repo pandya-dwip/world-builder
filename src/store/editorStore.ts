@@ -11,6 +11,7 @@ import {
 } from '../engine/terrainSystem';
 import {
   createInitialWorld,
+  findObjectsInGridRect,
   paintTerrainBrush,
   validatePlacement,
 } from '../engine/worldModel';
@@ -22,6 +23,7 @@ import type {
   AssetTypeFilter,
   BuildingRotation,
   EditorTool,
+  GridPoint,
   GrassVariantId,
   NatureBrushConfig,
   PlacementMode,
@@ -78,7 +80,7 @@ export interface EditorState {
   assetPanelOpen: boolean;
   leftPanelOpen: boolean;
   rightPanelOpen: boolean;
-  leftPanelWidth: number;
+  assetSheetHeight: number;
   rightPanelWidth: number;
   thumbnailDensity: ThumbnailDensity;
   assetLibraryViewMode: AssetLibraryViewMode;
@@ -142,7 +144,7 @@ export interface EditorState {
   setAssetPanelOpen: (open: boolean) => void;
   setLeftPanelOpen: (open: boolean) => void;
   setRightPanelOpen: (open: boolean) => void;
-  setLeftPanelWidth: (width: number) => void;
+  setAssetSheetHeight: (height: number) => void;
   setRightPanelWidth: (width: number) => void;
   resetPanelLayout: () => void;
   setThumbnailDensity: (density: ThumbnailDensity) => void;
@@ -214,6 +216,8 @@ export interface EditorState {
   setObjectScale: (objectId: string, scale: number) => boolean;
   duplicateSelectedObject: () => boolean;
   deleteObject: (objectId: string) => boolean;
+  /** Deletes every unlocked object overlapping the grid rectangle between two corner cells, as one undo step. */
+  deleteObjectsInGridRect: (a: GridPoint, b: GridPoint) => number;
 
   // Nature brush actions (Milestone 02C)
   setNatureBrushConfig: (partial: Partial<NatureBrushConfig>) => void;
@@ -289,7 +293,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   assetPanelOpen: true,
   leftPanelOpen: true,
   rightPanelOpen: true,
-  leftPanelWidth: 340,
+  assetSheetHeight: 320,
   rightPanelWidth: 300,
   thumbnailDensity: 'comfortable',
   assetLibraryViewMode: 'all',
@@ -451,8 +455,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setAssetPanelOpen: (open) => set({ assetPanelOpen: open, leftPanelOpen: open }),
   setLeftPanelOpen: (open) => set({ leftPanelOpen: open, assetPanelOpen: open }),
   setRightPanelOpen: (open) => set({ rightPanelOpen: open }),
-  setLeftPanelWidth: (width) =>
-    set({ leftPanelWidth: Math.max(260, Math.min(520, Math.round(width))) }),
+  setAssetSheetHeight: (height) =>
+    set({ assetSheetHeight: Math.max(200, Math.min(720, Math.round(height))) }),
   setRightPanelWidth: (width) =>
     set({ rightPanelWidth: Math.max(240, Math.min(440, Math.round(width))) }),
   resetPanelLayout: () =>
@@ -460,7 +464,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       leftPanelOpen: true,
       assetPanelOpen: true,
       rightPanelOpen: true,
-      leftPanelWidth: 340,
+      assetSheetHeight: 320,
       rightPanelWidth: 300,
     }),
   setThumbnailDensity: (density) => set({ thumbnailDensity: density }),
@@ -650,7 +654,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       isStepsErase
         ? { eraseStoneStepsOnly: true }
         : isErase
-          ? { grassVariationMode: 'auto' }
+          ? { grassVariationMode: 'auto', restoreWorldGrass: true }
           : state.terrainBrushCategory === 'grass_steps'
             ? {
                 paintStoneSteps: true,
@@ -992,6 +996,28 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     return true;
   },
 
+  deleteObjectsInGridRect: (a, b) => {
+    const state = get();
+    const hits = findObjectsInGridRect(state.world, a, b);
+    const ids = new Set(hits.filter((o) => !o.locked).map((o) => o.id));
+    const lockedCount = hits.length - ids.size;
+    if (ids.size === 0) {
+      set({ lastError: lockedCount ? 'Locked objects were not deleted.' : null });
+      return 0;
+    }
+
+    set({
+      world: { ...state.world, objects: state.world.objects.filter((o) => !ids.has(o.id)) },
+      worldRevision: state.worldRevision + 1,
+      selectedObjectId: state.selectedObjectId && ids.has(state.selectedObjectId) ? null : state.selectedObjectId,
+      movingObjectId: state.movingObjectId && ids.has(state.movingObjectId) ? null : state.movingObjectId,
+      historyPast: pushSnapshot(state.historyPast, createSnapshot(state.world)),
+      historyFuture: [],
+      lastError: lockedCount ? `${lockedCount} locked object(s) were kept.` : null,
+    });
+    return ids.size;
+  },
+
   setNatureBrushConfig: (partial) =>
     set((state) => ({
       natureBrush: { ...state.natureBrush, ...partial },
@@ -1192,7 +1218,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       assetPanelOpen: true,
       leftPanelOpen: true,
       rightPanelOpen: true,
-      leftPanelWidth: 340,
+      assetSheetHeight: 320,
       rightPanelWidth: 300,
       thumbnailDensity: 'comfortable',
       assetLibraryViewMode: 'all',

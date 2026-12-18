@@ -8,7 +8,9 @@ import {
   createInitialWorld,
   findObjectAtGridPoint,
   getTerrainAt,
+  getTerrainTileAt,
   isTileInWorld,
+  paintTerrainBrush,
   validatePlacement,
 } from '../worldModel';
 
@@ -27,6 +29,45 @@ describe('worldModel & placement', () => {
 
     const terrain = getTerrainAt(world, 10, 10);
     expect(terrain).toBe('grass');
+  });
+
+  it('bulk-erases every unlocked object overlapping a dragged grid box in one undo step', () => {
+    const store = useEditorStore.getState();
+    const a = store.placeObject('house_001', { gx: 10, gy: 10 }, 0, 'grid')!; // 2x2: 10..11
+    const b = store.placeObject('house_001', { gx: 14, gy: 10 }, 0, 'grid')!;
+    const locked = store.placeObject('house_001', { gx: 10, gy: 14 }, 0, 'grid')!;
+    const outside = store.placeObject('house_001', { gx: 20, gy: 20 }, 0, 'grid')!;
+    useEditorStore.getState().toggleObjectLock(locked.id);
+
+    // Box from (11,11) to (14,14) touches a, b and locked by one tile each; outside is untouched
+    expect(useEditorStore.getState().deleteObjectsInGridRect({ gx: 14, gy: 14 }, { gx: 11, gy: 11 })).toBe(2);
+    const ids = () => useEditorStore.getState().world.objects.map((o) => o.id).sort();
+    expect(ids()).toEqual([locked.id, outside.id].sort());
+
+    useEditorStore.getState().undo();
+    expect(ids()).toEqual([a.id, b.id, locked.id, outside.id].sort());
+  });
+
+  it('terrain erase restores grass that blends with the untouched ground (no leftover marks)', () => {
+    const erase = { grassVariationMode: 'auto', restoreWorldGrass: true } as const;
+    const variantsAround = (w: ReturnType<typeof createInitialWorld>) => {
+      const out: (string | undefined)[] = [];
+      for (let gx = 16; gx <= 24; gx++)
+        for (let gy = 16; gy <= 24; gy++) out.push(getTerrainTileAt(w, gx, gy)!.grassVariant);
+      return out;
+    };
+
+    // Fresh world: erasing painted dirt brings back the exact auto-varied grass
+    const fresh = createInitialWorld();
+    const dirt = paintTerrainBrush(fresh, 20, 20, 5, 'dirt').world;
+    expect(variantsAround(paintTerrainBrush(dirt, 20, 20, 5, 'grass', erase).world)).toEqual(variantsAround(fresh));
+
+    // Older saves load as uniform 'fresh' grass: erased tiles must stay 'fresh' instead of auto-varied patches
+    const legacy = createInitialWorld();
+    for (const chunk of Object.values(legacy.chunks)) for (const t of chunk.tiles) t.grassVariant = 'fresh';
+    const legacyDirt = paintTerrainBrush(legacy, 20, 20, 5, 'dirt').world;
+    const restored = variantsAround(paintTerrainBrush(legacyDirt, 20, 20, 5, 'grass', erase).world);
+    expect(new Set(restored)).toEqual(new Set(['fresh']));
   });
 
   it('supports adding additional chunks for future world expansion', () => {

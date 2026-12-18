@@ -71,9 +71,9 @@ export const AssetSearch: React.FC<AssetSearchProps> = ({
   const trimmed = searchQuery.trim();
 
   return (
-    <div className="space-y-2 border-b border-[#222930] px-3 py-2.5">
+    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
       {/* Search Box + Density Controls */}
-      <div className="flex items-center gap-1.5">
+      <div className="flex min-w-[240px] max-w-md flex-1 items-center gap-1.5">
         <div className="relative flex flex-1 items-center">
           <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-slate-400" />
           <input
@@ -128,7 +128,7 @@ export const AssetSearch: React.FC<AssetSearchProps> = ({
       </div>
 
       {trimmed.length > 0 && viewMode === 'all' && (
-        <div className="flex items-center justify-between text-[11px] text-slate-400">
+        <div className="order-last flex w-full items-center gap-3 text-[11px] text-slate-400">
           <span>
             {resultCount} {resultCount === 1 ? 'match' : 'matches'}{' '}
             {searchAllCategories ? 'across all categories' : `in ${activeCategoryLabel}`}
@@ -144,7 +144,7 @@ export const AssetSearch: React.FC<AssetSearchProps> = ({
       )}
 
       {/* Browse / Favourites / Recent */}
-      <div className="grid grid-cols-3 gap-1 rounded-md border border-[#242b32] bg-[#0f1316] p-0.5">
+      <div className="flex gap-0.5 rounded-md border border-[#242b32] bg-[#0f1316] p-0.5">
         {viewModes.map((m) => {
           const Icon = m.icon;
           const active = viewMode === m.id;
@@ -154,7 +154,7 @@ export const AssetSearch: React.FC<AssetSearchProps> = ({
               type="button"
               onClick={() => setViewMode(m.id)}
               data-testid={`library-view-${m.id}`}
-              className={`flex items-center justify-center gap-1 rounded py-1 text-[11px] font-medium transition ${
+              className={`flex items-center justify-center gap-1 rounded px-2.5 py-1 text-[11px] font-medium transition ${
                 active
                   ? 'bg-[#1f272e] text-slate-100 ring-1 ring-[#34404b]'
                   : 'text-slate-400 hover:text-slate-200'
@@ -179,7 +179,7 @@ export const AssetSearch: React.FC<AssetSearchProps> = ({
       </div>
 
       {/* Type Filters */}
-      <div className="grid grid-cols-4 gap-1 rounded-md border border-[#242b32] bg-[#0f1316] p-0.5">
+      <div className="flex gap-0.5 rounded-md border border-[#242b32] bg-[#0f1316] p-0.5">
         {TYPE_FILTERS.map((f) => {
           const active = assetTypeFilter === f.id;
           return (
@@ -188,7 +188,7 @@ export const AssetSearch: React.FC<AssetSearchProps> = ({
               type="button"
               onClick={() => setAssetTypeFilter(f.id)}
               data-testid={`asset-filter-${f.id}`}
-              className={`rounded py-1 text-[11px] font-medium transition ${
+              className={`rounded px-2.5 py-1 text-[11px] font-medium transition ${
                 active
                   ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/35'
                   : 'text-slate-400 hover:text-slate-200'

@@ -21,11 +21,13 @@ const TOOL_LABELS: Record<string, string> = {
   terrain: 'Terrain Paint',
   decorate: 'Nature Brush',
   erase: 'Object Eraser',
+  bulkErase: 'Bulk Eraser',
 };
 
 const SHORTCUTS: Array<[string, string]> = [
   ['V / H / B', 'Select / Pan / Place'],
   ['T / N / E', 'Terrain / Nature / Eraser'],
+  ['X', 'Bulk erase (drag a box)'],
   ['R / F', 'Rotate / Flip object'],
   ['G', 'Toggle Grid Snap / Free'],
   ['Ctrl+D', 'Duplicate selected'],

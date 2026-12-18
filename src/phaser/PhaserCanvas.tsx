@@ -58,7 +58,7 @@ export const PhaserCanvas: React.FC = () => {
       ? 'cursor-grab active:cursor-grabbing'
       : activeTool === 'build' || activeTool === 'terrain' || activeTool === 'decorate' || movingObjectId
         ? 'cursor-cell'
-        : activeTool === 'erase'
+        : activeTool === 'erase' || activeTool === 'bulkErase'
           ? 'cursor-crosshair'
           : 'cursor-default';
 

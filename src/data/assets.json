@@ -13,7 +13,7 @@
     },
     "anchor": {
       "x": 0.5,
-      "y": 0.921
+      "y": 0.9211
     },
     "anchorMode": "bottom",
     "placement": "grid",
@@ -27,8 +27,8 @@
       "residential"
     ],
     "spriteSize": {
-      "width": 160,
-      "height": 152
+      "width": 190,
+      "height": 180
     },
     "subcategory": "traditional"
   },
@@ -46,7 +46,7 @@
     },
     "anchor": {
       "x": 0.5,
-      "y": 0.92
+      "y": 0.93
     },
     "anchorMode": "bottom",
     "placement": "grid",
@@ -60,8 +60,8 @@
       "residential"
     ],
     "spriteSize": {
-      "width": 224,
-      "height": 200
+      "width": 256,
+      "height": 229
     },
     "subcategory": "traditional"
   },
@@ -79,7 +79,7 @@
     },
     "anchor": {
       "x": 0.5615,
-      "y": 0.9322
+      "y": 0.9407
     },
     "anchorMode": "bottom",
     "placement": "grid",
@@ -94,8 +94,8 @@
       "residential"
     ],
     "spriteSize": {
-      "width": 260,
-      "height": 236
+      "width": 282,
+      "height": 256
     },
     "subcategory": "traditional"
   },
@@ -865,8 +865,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4058,
-      "y": 0.6481
+      "x": 0.3946,
+      "y": 0.6582
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -874,7 +874,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6826,
     "tags": [
       "building",
       "commercial",
@@ -900,8 +900,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3869,
-      "y": 0.6522
+      "x": 0.3791,
+      "y": 0.6403
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -909,7 +909,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.748,
     "tags": [
       "building",
       "commercial",
@@ -935,8 +935,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4425,
-      "y": 0.614
+      "x": 0.5459,
+      "y": 0.5647
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -944,7 +944,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5518,
     "tags": [
       "building",
       "commercial",
@@ -1006,8 +1006,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3828,
-      "y": 0.6415
+      "x": 0.3709,
+      "y": 0.6698
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1015,7 +1015,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7946,
     "tags": [
       "building",
       "commercial",
@@ -1041,8 +1041,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.379,
-      "y": 0.6442
+      "x": 0.3778,
+      "y": 0.6746
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1050,7 +1050,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.8157,
     "tags": [
       "building",
       "commercial",
@@ -1076,8 +1076,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.5086,
-      "y": 0.5921
+      "x": 0.4021,
+      "y": 0.625
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1085,7 +1085,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6386,
     "tags": [
       "building",
       "commercial",
@@ -1112,8 +1112,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3769,
-      "y": 0.62
+      "x": 0.3925,
+      "y": 0.6357
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1121,7 +1121,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7919,
     "tags": [
       "building",
       "commercial",
@@ -1148,8 +1148,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4224,
-      "y": 0.5854
+      "x": 0.4091,
+      "y": 0.628
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1157,7 +1157,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7583,
     "tags": [
       "building",
       "commercial",
@@ -1183,8 +1183,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3929,
-      "y": 0.6489
+      "x": 0.3703,
+      "y": 0.688
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1192,7 +1192,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.8288,
     "tags": [
       "building",
       "commercial",
@@ -1218,8 +1218,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3897,
-      "y": 0.6321
+      "x": 0.3601,
+      "y": 0.6604
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1227,7 +1227,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6842,
     "tags": [
       "building",
       "commercial",
@@ -1253,8 +1253,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4737,
-      "y": 0.5946
+      "x": 0.3747,
+      "y": 0.6284
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1262,7 +1262,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7106,
     "tags": [
       "building",
       "commercial",
@@ -1289,8 +1289,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.379,
-      "y": 0.625
+      "x": 0.3851,
+      "y": 0.6471
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1298,7 +1298,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.8828,
     "tags": [
       "building",
       "commercial",
@@ -1324,8 +1324,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4671,
-      "y": 0.6389
+      "x": 0.3337,
+      "y": 0.6305
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1333,7 +1333,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5795,
     "tags": [
       "building",
       "commercial",
@@ -1360,8 +1360,8 @@
       "height": 1
     },
     "anchor": {
-      "x": 0.4444,
-      "y": 0.6571
+      "x": 0.4601,
+      "y": 0.6627
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1369,7 +1369,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6919,
     "tags": [
       "building",
       "commercial",
@@ -1396,8 +1396,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4783,
-      "y": 0.5965
+      "x": 0.4565,
+      "y": 0.62
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1405,7 +1405,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6145,
     "tags": [
       "building",
       "commercial",
@@ -1431,8 +1431,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4322,
-      "y": 0.5875
+      "x": 0.4524,
+      "y": 0.5737
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1440,7 +1440,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.8134,
     "tags": [
       "building",
       "commercial",
@@ -1467,8 +1467,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4595,
-      "y": 0.6159
+      "x": 0.5015,
+      "y": 0.5839
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1476,7 +1476,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5279,
     "tags": [
       "building",
       "commercial",
@@ -1503,8 +1503,8 @@
       "height": 4
     },
     "anchor": {
-      "x": 0.4853,
-      "y": 0.5926
+      "x": 0.5221,
+      "y": 0.5469
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1512,7 +1512,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5265,
     "tags": [
       "building",
       "commercial",
@@ -1539,8 +1539,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.5213,
-      "y": 0.5364
+      "x": 0.5773,
+      "y": 0.4943
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1548,7 +1548,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5422,
     "tags": [
       "building",
       "public",
@@ -1575,8 +1575,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4625,
-      "y": 0.6818
+      "x": 0.5046,
+      "y": 0.6636
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1584,7 +1584,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6359,
     "tags": [
       "building",
       "public",
@@ -1611,8 +1611,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.433,
-      "y": 0.6371
+      "x": 0.4194,
+      "y": 0.6452
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1620,7 +1620,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6306,
     "tags": [
       "building",
       "public",
@@ -1646,8 +1646,8 @@
       "height": 4
     },
     "anchor": {
-      "x": 0.4158,
-      "y": 0.6753
+      "x": 0.5092,
+      "y": 0.654
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1655,7 +1655,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6446,
     "tags": [
       "building",
       "public",
@@ -1682,8 +1682,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.3736,
-      "y": 0.6311
+      "x": 0.4152,
+      "y": 0.6127
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1691,7 +1691,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6957,
     "tags": [
       "building",
       "public",
@@ -1717,8 +1717,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4364,
-      "y": 0.6338
+      "x": 0.4463,
+      "y": 0.6312
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1726,7 +1726,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6026,
     "tags": [
       "building",
       "public",
@@ -1752,8 +1752,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4875,
-      "y": 0.5918
+      "x": 0.4815,
+      "y": 0.6042
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1761,7 +1761,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.725,
     "tags": [
       "building",
       "public",
@@ -1788,8 +1788,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4342,
-      "y": 0.6273
+      "x": 0.485,
+      "y": 0.6462
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1797,7 +1797,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5659,
     "tags": [
       "building",
       "public",
@@ -1823,8 +1823,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4237,
-      "y": 0.6341
+      "x": 0.4444,
+      "y": 0.59
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1832,7 +1832,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7281,
     "tags": [
       "building",
       "public",
@@ -1858,8 +1858,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.6122,
-      "y": 0.55
+      "x": 0.6639,
+      "y": 0.5047
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1867,7 +1867,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5022,
     "tags": [
       "building",
       "public",
@@ -1894,8 +1894,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4946,
-      "y": 0.6667
+      "x": 0.4191,
+      "y": 0.6555
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1903,7 +1903,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7487,
     "tags": [
       "building",
       "public",
@@ -1929,8 +1929,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4457,
-      "y": 0.6194
+      "x": 0.4455,
+      "y": 0.6003
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1938,7 +1938,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.634,
     "tags": [
       "building",
       "public",
@@ -1965,8 +1965,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.434,
-      "y": 0.6646
+      "x": 0.4961,
+      "y": 0.6275
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -1974,7 +1974,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5604,
     "tags": [
       "building",
       "public",
@@ -2036,8 +2036,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4375,
-      "y": 0.6429
+      "x": 0.4568,
+      "y": 0.6296
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -2045,7 +2045,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5656,
     "tags": [
       "building",
       "residential",
@@ -2072,7 +2072,7 @@
     },
     "anchor": {
       "x": 0.4619,
-      "y": 0.5809
+      "y": 0.5862
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -2080,7 +2080,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5569,
     "tags": [
       "building",
       "residential",
@@ -2106,8 +2106,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4,
-      "y": 0.6667
+      "x": 0.4023,
+      "y": 0.6713
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -2115,7 +2115,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6643,
     "tags": [
       "building",
       "residential",
@@ -2142,8 +2142,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3958,
-      "y": 0.6346
+      "x": 0.426,
+      "y": 0.5917
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -2151,7 +2151,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6095,
     "tags": [
       "building",
       "residential",
@@ -2177,8 +2177,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4837,
-      "y": 0.6985
+      "x": 0.4986,
+      "y": 0.6956
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -2186,7 +2186,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6564,
     "tags": [
       "building",
       "residential",
@@ -2212,8 +2212,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4695,
-      "y": 0.5849
+      "x": 0.4985,
+      "y": 0.5696
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -2221,7 +2221,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.531,
     "tags": [
       "building",
       "residential",
@@ -2248,8 +2248,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4511,
-      "y": 0.6173
+      "x": 0.4743,
+      "y": 0.6027
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -2257,7 +2257,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.4631,
     "tags": [
       "building",
       "residential",
@@ -2284,8 +2284,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.5352,
-      "y": 0.6091
+      "x": 0.606,
+      "y": 0.5578
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -2293,7 +2293,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5264,
     "tags": [
       "building",
       "residential",
@@ -2319,8 +2319,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4524,
-      "y": 0.65
+      "x": 0.5057,
+      "y": 0.6632
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -2328,7 +2328,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5946,
     "tags": [
       "building",
       "residential",
@@ -2355,8 +2355,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4416,
-      "y": 0.6481
+      "x": 0.4966,
+      "y": 0.6231
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -2364,7 +2364,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5891,
     "tags": [
       "building",
       "residential",
@@ -2391,8 +2391,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4416,
-      "y": 0.6316
+      "x": 0.4622,
+      "y": 0.66
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -2400,7 +2400,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5846,
     "tags": [
       "building",
       "residential",
@@ -2426,8 +2426,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.443,
-      "y": 0.5952
+      "x": 0.55,
+      "y": 0.5254
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -2435,7 +2435,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5159,
     "tags": [
       "building",
       "residential",
@@ -2462,7 +2462,7 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4394,
+      "x": 0.4419,
       "y": 0.5889
     },
     "anchorMode": "center",
@@ -2471,7 +2471,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6029,
     "tags": [
       "building",
       "residential",
@@ -2499,7 +2499,7 @@
     },
     "anchor": {
       "x": 0.5,
-      "y": 0.5776
+      "y": 0.5831
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -2507,7 +2507,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5579,
     "tags": [
       "building",
       "residential",
@@ -2533,8 +2533,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4605,
-      "y": 0.6271
+      "x": 0.3814,
+      "y": 0.6238
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -2542,7 +2542,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5334,
     "tags": [
       "building",
       "residential",
@@ -5114,7 +5114,7 @@
     },
     "anchor": {
       "x": 0.5,
-      "y": 0.6
+      "y": 0.694
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -5122,7 +5122,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5915,
     "tags": [
       "landscape",
       "hill",
@@ -5181,8 +5181,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.5,
-      "y": 0.5662
+      "x": 0.5007,
+      "y": 0.5787
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -5190,7 +5190,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.532,
     "tags": [
       "landscape",
       "island",
@@ -5496,8 +5496,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.5,
-      "y": 0.5732
+      "x": 0.5029,
+      "y": 0.5826
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -5505,7 +5505,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5305,
     "tags": [
       "water",
       "fishing",
@@ -5531,8 +5531,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.5,
-      "y": 0.5673
+      "x": 0.5096,
+      "y": 0.5681
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -5540,7 +5540,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7133,
     "tags": [
       "water",
       "island",
@@ -5602,7 +5602,7 @@
     },
     "anchor": {
       "x": 0.5,
-      "y": 0.5
+      "y": 0.5091
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -5610,7 +5610,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5655,
     "tags": [
       "water",
       "rocks",
@@ -5636,8 +5636,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.45,
-      "y": 0.5667
+      "x": 0.4245,
+      "y": 0.6141
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -5645,7 +5645,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5279,
     "tags": [
       "water",
       "pond",
@@ -5670,8 +5670,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4412,
-      "y": 0.5909
+      "x": 0.4119,
+      "y": 0.6243
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -5679,7 +5679,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5349,
     "tags": [
       "water",
       "pool",
@@ -6262,8 +6262,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4922,
-      "y": 0.5147
+      "x": 0.5046,
+      "y": 0.5135
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -6271,7 +6271,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6051,
     "tags": [
       "water",
       "stream",
@@ -6297,8 +6297,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4508,
-      "y": 0.5
+      "x": 0.445,
+      "y": 0.5247
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -6306,7 +6306,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6162,
     "tags": [
       "water",
       "rapids",
@@ -6367,8 +6367,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.5,
-      "y": 0.6885
+      "x": 0.4932,
+      "y": 0.7796
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -6376,7 +6376,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5851,
     "tags": [
       "water",
       "waterfall",
@@ -6437,8 +6437,8 @@
       "height": 4
     },
     "anchor": {
-      "x": 0.5,
-      "y": 0.7424
+      "x": 0.4922,
+      "y": 0.8019
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -6446,7 +6446,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5729,
     "tags": [
       "water",
       "waterfall",
@@ -6472,8 +6472,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.5,
-      "y": 0.6984
+      "x": 0.4923,
+      "y": 0.7612
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -6481,7 +6481,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5746,
     "tags": [
       "water",
       "waterfall",
@@ -6684,8 +6684,8 @@
       "height": 5
     },
     "anchor": {
-      "x": 0.5,
-      "y": 0.7522
+      "x": 0.4723,
+      "y": 0.8364
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -6693,7 +6693,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6361,
     "tags": [
       "jungle",
       "tropical",
@@ -7101,8 +7101,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4295,
-      "y": 0.5169
+      "x": 0.4603,
+      "y": 0.6348
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -7110,7 +7110,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5322,
     "tags": [
       "jungle",
       "tropical",
@@ -7171,8 +7171,8 @@
       "height": 4
     },
     "anchor": {
-      "x": 0.5,
-      "y": 0.6771
+      "x": 0.5047,
+      "y": 0.7302
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -7180,7 +7180,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5769,
     "tags": [
       "jungle",
       "tropical",
@@ -7558,8 +7558,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4184,
-      "y": 0.7206
+      "x": 0.4511,
+      "y": 0.6415
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -7567,7 +7567,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7958,
     "tags": [
       "farm",
       "countryside",
@@ -7593,8 +7593,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4468,
-      "y": 0.625
+      "x": 0.4118,
+      "y": 0.6109
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -7602,7 +7602,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6857,
     "tags": [
       "farm",
       "countryside",
@@ -7627,8 +7627,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4179,
-      "y": 0.6373
+      "x": 0.4133,
+      "y": 0.6317
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -7636,7 +7636,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6635,
     "tags": [
       "farm",
       "countryside",
@@ -7835,7 +7835,7 @@
     },
     "anchor": {
       "x": 0.5,
-      "y": 0.5116
+      "y": 0.5201
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -7843,7 +7843,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5498,
     "tags": [
       "farm",
       "countryside",
@@ -7869,8 +7869,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3913,
-      "y": 0.6481
+      "x": 0.4058,
+      "y": 0.6496
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -7878,7 +7878,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6798,
     "tags": [
       "farm",
       "countryside",
@@ -7938,8 +7938,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4839,
-      "y": 0.5513
+      "x": 0.569,
+      "y": 0.494
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -7947,7 +7947,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6126,
     "tags": [
       "farm",
       "countryside",
@@ -7972,8 +7972,8 @@
       "height": 1
     },
     "anchor": {
-      "x": 0.5,
-      "y": 0.6481
+      "x": 0.4512,
+      "y": 0.6123
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -7981,7 +7981,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5039,
     "tags": [
       "farm",
       "countryside",
@@ -8075,7 +8075,7 @@
     },
     "anchor": {
       "x": 0.5,
-      "y": 0.6172
+      "y": 0.6247
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -8083,7 +8083,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5538,
     "tags": [
       "farm",
       "countryside",
@@ -8384,7 +8384,7 @@
     },
     "anchor": {
       "x": 0.4844,
-      "y": 0.6389
+      "y": 0.6602
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -8392,7 +8392,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5348,
     "tags": [
       "landmark",
       "castle",
@@ -8585,8 +8585,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3833,
-      "y": 0.6667
+      "x": 0.4646,
+      "y": 0.6282
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -8594,7 +8594,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.8247,
     "tags": [
       "landmark",
       "gate",
@@ -8754,8 +8754,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.5,
-      "y": 0.5727
+      "x": 0.5187,
+      "y": 0.5636
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -8763,7 +8763,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5579,
     "tags": [
       "landmark",
       "ruins",
@@ -8822,8 +8822,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4634,
-      "y": 0.6393
+      "x": 0.4704,
+      "y": 0.64
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -8831,7 +8831,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6151,
     "tags": [
       "landmark",
       "ruins",
@@ -11204,8 +11204,8 @@
       "height": 7
     },
     "anchor": {
-      "x": 0.4848,
-      "y": 0.5986
+      "x": 0.4798,
+      "y": 0.605
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -11213,7 +11213,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5377,
     "tags": [
       "composition",
       "environment",
@@ -11447,8 +11447,8 @@
       "height": 7
     },
     "anchor": {
-      "x": 0.5,
-      "y": 0.5439
+      "x": 0.5142,
+      "y": 0.5343
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -11456,7 +11456,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5866,
     "tags": [
       "composition",
       "environment",
@@ -11483,8 +11483,8 @@
       "height": 4
     },
     "anchor": {
-      "x": 0.4832,
-      "y": 0.597
+      "x": 0.4605,
+      "y": 0.582
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -11492,7 +11492,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6658,
     "tags": [
       "building",
       "residential",
@@ -11521,8 +11521,8 @@
       "height": 4
     },
     "anchor": {
-      "x": 0.4153,
-      "y": 0.6111
+      "x": 0.4831,
+      "y": 0.5612
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -11530,7 +11530,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6888,
     "tags": [
       "building",
       "residential",
@@ -11559,8 +11559,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4176,
-      "y": 0.6462
+      "x": 0.4931,
+      "y": 0.553
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -11568,7 +11568,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6789,
     "tags": [
       "building",
       "residential",
@@ -11597,8 +11597,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.3805,
-      "y": 0.6739
+      "x": 0.4061,
+      "y": 0.6536
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -11606,7 +11606,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6314,
     "tags": [
       "building",
       "residential",
@@ -11635,8 +11635,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4286,
-      "y": 0.5989
+      "x": 0.4587,
+      "y": 0.5967
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -11644,7 +11644,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5884,
     "tags": [
       "building",
       "residential",
@@ -11673,8 +11673,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.3968,
-      "y": 0.6071
+      "x": 0.4627,
+      "y": 0.562
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -11682,7 +11682,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5962,
     "tags": [
       "building",
       "residential",
@@ -11711,8 +11711,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4021,
-      "y": 0.6747
+      "x": 0.4,
+      "y": 0.7063
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -11720,7 +11720,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 1.091,
     "tags": [
       "building",
       "residential",
@@ -11749,8 +11749,8 @@
       "height": 4
     },
     "anchor": {
-      "x": 0.3778,
-      "y": 0.6
+      "x": 0.4914,
+      "y": 0.5115
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -11758,7 +11758,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5245,
     "tags": [
       "building",
       "residential",
@@ -11787,8 +11787,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4189,
-      "y": 0.689
+      "x": 0.4788,
+      "y": 0.6523
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -11796,7 +11796,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6349,
     "tags": [
       "building",
       "residential",
@@ -11825,8 +11825,8 @@
       "height": 4
     },
     "anchor": {
-      "x": 0.4252,
-      "y": 0.6633
+      "x": 0.4445,
+      "y": 0.6216
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -11834,7 +11834,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7103,
     "tags": [
       "building",
       "residential",
@@ -11863,8 +11863,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4286,
-      "y": 0.6575
+      "x": 0.3398,
+      "y": 0.6263
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -11872,7 +11872,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.797,
     "tags": [
       "building",
       "residential",
@@ -11901,8 +11901,8 @@
       "height": 4
     },
     "anchor": {
-      "x": 0.4136,
-      "y": 0.5773
+      "x": 0.5108,
+      "y": 0.5074
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -11910,7 +11910,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5188,
     "tags": [
       "building",
       "residential",
@@ -11939,8 +11939,8 @@
       "height": 7
     },
     "anchor": {
-      "x": 0.5145,
-      "y": 0.544
+      "x": 0.4963,
+      "y": 0.5618
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -11948,7 +11948,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.4705,
     "tags": [
       "estate",
       "mansion",
@@ -11977,8 +11977,8 @@
       "height": 7
     },
     "anchor": {
-      "x": 0.5177,
-      "y": 0.5121
+      "x": 0.4956,
+      "y": 0.5358
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -11986,7 +11986,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5125,
     "tags": [
       "estate",
       "mansion",
@@ -12014,8 +12014,8 @@
       "height": 7
     },
     "anchor": {
-      "x": 0.5105,
-      "y": 0.5373
+      "x": 0.5096,
+      "y": 0.541
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12023,7 +12023,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.4699,
     "tags": [
       "estate",
       "mansion",
@@ -12051,8 +12051,8 @@
       "height": 6
     },
     "anchor": {
-      "x": 0.512,
-      "y": 0.5775
+      "x": 0.4999,
+      "y": 0.5898
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12060,7 +12060,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5103,
     "tags": [
       "estate",
       "mansion",
@@ -12089,8 +12089,8 @@
       "height": 6
     },
     "anchor": {
-      "x": 0.5087,
-      "y": 0.5238
+      "x": 0.4945,
+      "y": 0.5331
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12098,7 +12098,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.4616,
     "tags": [
       "estate",
       "mansion",
@@ -12127,8 +12127,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3968,
-      "y": 0.6698
+      "x": 0.4227,
+      "y": 0.6415
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12136,7 +12136,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6955,
     "tags": [
       "building",
       "residential",
@@ -12165,8 +12165,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4583,
-      "y": 0.6375
+      "x": 0.4437,
+      "y": 0.6203
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12174,7 +12174,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6499,
     "tags": [
       "building",
       "residential",
@@ -12203,8 +12203,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3906,
-      "y": 0.6531
+      "x": 0.4602,
+      "y": 0.6075
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12212,7 +12212,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6248,
     "tags": [
       "building",
       "residential",
@@ -12240,8 +12240,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3521,
-      "y": 0.6894
+      "x": 0.3431,
+      "y": 0.6591
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12249,7 +12249,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7614,
     "tags": [
       "building",
       "residential",
@@ -12278,8 +12278,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3448,
-      "y": 0.6735
+      "x": 0.3491,
+      "y": 0.6531
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12287,7 +12287,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.8825,
     "tags": [
       "building",
       "residential",
@@ -12316,8 +12316,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4016,
-      "y": 0.6596
+      "x": 0.5051,
+      "y": 0.6104
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12325,7 +12325,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.614,
     "tags": [
       "building",
       "residential",
@@ -12354,8 +12354,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3839,
-      "y": 0.6395
+      "x": 0.4313,
+      "y": 0.6047
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12363,7 +12363,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.8877,
     "tags": [
       "building",
       "residential",
@@ -12391,8 +12391,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4286,
-      "y": 0.6395
+      "x": 0.4178,
+      "y": 0.6279
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12400,7 +12400,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.8899,
     "tags": [
       "building",
       "residential",
@@ -12430,7 +12430,7 @@
     },
     "anchor": {
       "x": 0.4639,
-      "y": 0.6136
+      "y": 0.6039
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12438,7 +12438,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.584,
     "tags": [
       "building",
       "residential",
@@ -12466,8 +12466,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4444,
-      "y": 0.6667
+      "x": 0.4361,
+      "y": 0.6556
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12475,7 +12475,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6375,
     "tags": [
       "building",
       "residential",
@@ -12503,8 +12503,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4224,
-      "y": 0.6556
+      "x": 0.5049,
+      "y": 0.5925
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12512,7 +12512,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7009,
     "tags": [
       "building",
       "residential",
@@ -12541,8 +12541,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3889,
-      "y": 0.6852
+      "x": 0.3994,
+      "y": 0.6481
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12550,7 +12550,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.8403,
     "tags": [
       "building",
       "residential",
@@ -12579,8 +12579,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3814,
-      "y": 0.6562
+      "x": 0.4771,
+      "y": 0.5938
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12588,7 +12588,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.666,
     "tags": [
       "building",
       "residential",
@@ -12617,8 +12617,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4083,
-      "y": 0.6562
+      "x": 0.4211,
+      "y": 0.6244
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12626,7 +12626,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7922,
     "tags": [
       "building",
       "residential",
@@ -12694,8 +12694,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4348,
-      "y": 0.6383
+      "x": 0.4633,
+      "y": 0.5788
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12703,7 +12703,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7568,
     "tags": [
       "building",
       "residential",
@@ -12732,8 +12732,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4,
-      "y": 0.625
+      "x": 0.3723,
+      "y": 0.6146
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12741,7 +12741,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7606,
     "tags": [
       "building",
       "residential",
@@ -12770,8 +12770,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4541,
-      "y": 0.5763
+      "x": 0.5005,
+      "y": 0.544
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12779,7 +12779,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5383,
     "tags": [
       "building",
       "residential",
@@ -12808,8 +12808,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4403,
-      "y": 0.6023
+      "x": 0.4762,
+      "y": 0.5534
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12817,7 +12817,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5846,
     "tags": [
       "building",
       "residential",
@@ -12846,8 +12846,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4483,
-      "y": 0.6279
+      "x": 0.4347,
+      "y": 0.6221
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12855,7 +12855,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7587,
     "tags": [
       "building",
       "residential",
@@ -12884,8 +12884,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3818,
-      "y": 0.6702
+      "x": 0.3704,
+      "y": 0.6489
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12893,7 +12893,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.9409,
     "tags": [
       "building",
       "medieval",
@@ -12922,8 +12922,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3621,
-      "y": 0.7143
+      "x": 0.5001,
+      "y": 0.6546
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12931,7 +12931,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6383,
     "tags": [
       "building",
       "medieval",
@@ -12960,8 +12960,8 @@
       "height": 1
     },
     "anchor": {
-      "x": 0.4328,
-      "y": 0.6176
+      "x": 0.3892,
+      "y": 0.6162
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -12969,7 +12969,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6084,
     "tags": [
       "building",
       "medieval",
@@ -12998,8 +12998,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3814,
-      "y": 0.6635
+      "x": 0.4007,
+      "y": 0.6586
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13007,7 +13007,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6149,
     "tags": [
       "building",
       "medieval",
@@ -13036,8 +13036,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4058,
-      "y": 0.6491
+      "x": 0.4665,
+      "y": 0.6185
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13045,7 +13045,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7255,
     "tags": [
       "building",
       "medieval",
@@ -13074,8 +13074,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.427,
-      "y": 0.6194
+      "x": 0.4594,
+      "y": 0.5963
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13083,7 +13083,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.3965,
     "tags": [
       "building",
       "medieval",
@@ -13113,7 +13113,7 @@
     },
     "anchor": {
       "x": 0.4851,
-      "y": 0.6077
+      "y": 0.6212
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13121,7 +13121,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.4902,
     "tags": [
       "building",
       "medieval",
@@ -13150,8 +13150,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3855,
-      "y": 0.6875
+      "x": 0.3803,
+      "y": 0.6698
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13159,7 +13159,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7168,
     "tags": [
       "building",
       "medieval",
@@ -13189,7 +13189,7 @@
     },
     "anchor": {
       "x": 0.2778,
-      "y": 0.8026
+      "y": 0.8014
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13197,7 +13197,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6564,
     "tags": [
       "building",
       "medieval",
@@ -13227,7 +13227,7 @@
     },
     "anchor": {
       "x": 0.3621,
-      "y": 0.7213
+      "y": 0.7272
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13235,7 +13235,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6617,
     "tags": [
       "building",
       "medieval",
@@ -13264,8 +13264,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.3288,
-      "y": 0.6721
+      "x": 0.354,
+      "y": 0.6435
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13273,7 +13273,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.8876,
     "tags": [
       "building",
       "medieval",
@@ -13302,8 +13302,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.3875,
-      "y": 0.6765
+      "x": 0.447,
+      "y": 0.6369
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13311,7 +13311,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7866,
     "tags": [
       "building",
       "medieval",
@@ -13340,8 +13340,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4624,
-      "y": 0.6016
+      "x": 0.4666,
+      "y": 0.594
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13349,7 +13349,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.5843,
     "tags": [
       "building",
       "medieval",
@@ -13378,8 +13378,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4203,
-      "y": 0.6574
+      "x": 0.4585,
+      "y": 0.6296
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13387,7 +13387,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7997,
     "tags": [
       "building",
       "medieval",
@@ -13416,8 +13416,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.35,
-      "y": 0.6719
+      "x": 0.3366,
+      "y": 0.6396
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13425,7 +13425,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7464,
     "tags": [
       "building",
       "medieval",
@@ -13454,8 +13454,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3667,
-      "y": 0.6667
+      "x": 0.3939,
+      "y": 0.6373
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13463,7 +13463,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.8417,
     "tags": [
       "building",
       "medieval",
@@ -13492,7 +13492,7 @@
     },
     "anchor": {
       "x": 0.3973,
-      "y": 0.6552
+      "y": 0.6325
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13500,7 +13500,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.817,
     "tags": [
       "building",
       "medieval",
@@ -13529,8 +13529,8 @@
       "height": 1
     },
     "anchor": {
-      "x": 0.3158,
-      "y": 0.7222
+      "x": 0.3136,
+      "y": 0.7217
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13538,7 +13538,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6564,
     "tags": [
       "building",
       "medieval",
@@ -13567,8 +13567,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3879,
-      "y": 0.6354
+      "x": 0.4074,
+      "y": 0.6302
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13576,7 +13576,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.8419,
     "tags": [
       "building",
       "commercial",
@@ -13605,8 +13605,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3929,
-      "y": 0.6863
+      "x": 0.4389,
+      "y": 0.6925
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13614,7 +13614,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.8604,
     "tags": [
       "building",
       "commercial",
@@ -13643,8 +13643,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4453,
-      "y": 0.6383
+      "x": 0.3491,
+      "y": 0.6649
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13652,7 +13652,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6657,
     "tags": [
       "building",
       "commercial",
@@ -13681,8 +13681,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3494,
-      "y": 0.669
+      "x": 0.3539,
+      "y": 0.6518
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13690,7 +13690,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7467,
     "tags": [
       "building",
       "commercial",
@@ -13719,8 +13719,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4296,
-      "y": 0.6574
+      "x": 0.459,
+      "y": 0.6304
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13728,7 +13728,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7769,
     "tags": [
       "building",
       "commercial",
@@ -13757,8 +13757,8 @@
       "height": 3
     },
     "anchor": {
-      "x": 0.4105,
-      "y": 0.5952
+      "x": 0.4588,
+      "y": 0.5646
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13766,7 +13766,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6517,
     "tags": [
       "building",
       "commercial",
@@ -13796,8 +13796,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4643,
-      "y": 0.6146
+      "x": 0.3388,
+      "y": 0.6234
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13805,7 +13805,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.6397,
     "tags": [
       "building",
       "commercial",
@@ -13835,7 +13835,7 @@
     },
     "anchor": {
       "x": 0.3475,
-      "y": 0.6667
+      "y": 0.6733
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13843,7 +13843,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.9941,
     "tags": [
       "building",
       "commercial",
@@ -13871,8 +13871,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3898,
-      "y": 0.6569
+      "x": 0.3643,
+      "y": 0.6814
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13880,7 +13880,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.8256,
     "tags": [
       "building",
       "commercial",
@@ -13908,8 +13908,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4035,
-      "y": 0.6458
+      "x": 0.364,
+      "y": 0.6719
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13917,7 +13917,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.795,
     "tags": [
       "building",
       "commercial",
@@ -13945,8 +13945,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3983,
-      "y": 0.6429
+      "x": 0.3563,
+      "y": 0.6813
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13954,7 +13954,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.7401,
     "tags": [
       "building",
       "commercial",
@@ -13983,8 +13983,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3983,
-      "y": 0.6222
+      "x": 0.3644,
+      "y": 0.6458
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -13992,7 +13992,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.8205,
     "tags": [
       "building",
       "commercial",
@@ -14020,8 +14020,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.3839,
-      "y": 0.6739
+      "x": 0.4174,
+      "y": 0.6413
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -14029,7 +14029,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.8312,
     "tags": [
       "building",
       "commercial",
@@ -14058,8 +14058,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4701,
-      "y": 0.6354
+      "x": 0.4083,
+      "y": 0.6825
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -14067,7 +14067,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.639,
     "tags": [
       "building",
       "commercial",
@@ -14096,8 +14096,8 @@
       "height": 2
     },
     "anchor": {
-      "x": 0.4211,
-      "y": 0.6375
+      "x": 0.4325,
+      "y": 0.6213
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -14105,7 +14105,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.8503,
     "tags": [
       "building",
       "commercial",
@@ -15008,8 +15008,8 @@
       "height": 1
     },
     "anchor": {
-      "x": 0.4286,
-      "y": 0.6667
+      "x": 0.4531,
+      "y": 0.6549
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -15017,7 +15017,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.8312,
     "tags": [
       "architectural-detail",
       "decoration",
@@ -15312,8 +15312,8 @@
       "height": 8
     },
     "anchor": {
-      "x": 0.509,
-      "y": 0.5414
+      "x": 0.5077,
+      "y": 0.5446
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -15321,7 +15321,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.4604,
     "tags": [
       "composition",
       "residential",
@@ -15349,8 +15349,8 @@
       "height": 6
     },
     "anchor": {
-      "x": 0.5109,
-      "y": 0.5276
+      "x": 0.5054,
+      "y": 0.5361
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -15358,7 +15358,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.4951,
     "tags": [
       "composition",
       "residential",
@@ -15386,8 +15386,8 @@
       "height": 8
     },
     "anchor": {
-      "x": 0.5435,
-      "y": 0.5528
+      "x": 0.4273,
+      "y": 0.5317
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -15395,7 +15395,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.4957,
     "tags": [
       "composition",
       "residential",
@@ -15423,8 +15423,8 @@
       "height": 7
     },
     "anchor": {
-      "x": 0.51,
-      "y": 0.4882
+      "x": 0.4987,
+      "y": 0.4994
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -15432,7 +15432,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.491,
     "tags": [
       "composition",
       "residential",
@@ -15460,8 +15460,8 @@
       "height": 7
     },
     "anchor": {
-      "x": 0.5105,
-      "y": 0.5194
+      "x": 0.4777,
+      "y": 0.5111
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -15469,7 +15469,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.491,
     "tags": [
       "composition",
       "residential",
@@ -15534,8 +15534,8 @@
       "height": 6
     },
     "anchor": {
-      "x": 0.5109,
-      "y": 0.5278
+      "x": 0.5308,
+      "y": 0.5129
     },
     "anchorMode": "center",
     "placement": "grid",
@@ -15543,7 +15543,7 @@
     "rotatable": true,
     "flippable": true,
     "allowOverlap": false,
-    "renderScale": 0.5,
+    "renderScale": 0.4598,
     "tags": [
       "composition",
       "residential",

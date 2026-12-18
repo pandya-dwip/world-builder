@@ -16,6 +16,36 @@ import {
 } from '../worldSerializer';
 
 describe('worldSerializer', () => {
+  it('repairs grass patches the old terrain eraser left in uniform-grass worlds on load', () => {
+    const world = createInitialWorld();
+    for (const chunk of Object.values(world.chunks)) for (const t of chunk.tiles) t.grassVariant = 'fresh';
+    // Old eraser: painted dirt, then erased back to auto-varied grass (the visible "marks")
+    let marked = paintTerrainBrush(world, 20, 20, 5, 'dirt').world;
+    marked = paintTerrainBrush(marked, 20, 20, 5, 'grass', { grassVariationMode: 'auto' }).world;
+    // A variant painted on purpose with the manual grass brush must survive
+    marked = paintTerrainBrush(marked, 40, 40, 1, 'grass', { grassVariationMode: 'manual', grassVariant: 'mossy' }).world;
+    const before = new Set<string | undefined>();
+    for (let gx = 18; gx <= 22; gx++) for (let gy = 18; gy <= 22; gy++) before.add(getTerrainTileAt(marked, gx, gy)!.grassVariant);
+    expect(before.size).toBeGreaterThan(1);
+
+    const loaded = deserializeWorld(serializeWorld(marked), ASSET_MAP);
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+    for (let gx = 18; gx <= 22; gx++)
+      for (let gy = 18; gy <= 22; gy++) expect(getTerrainTileAt(loaded.world, gx, gy)!.grassVariant).toBe('fresh');
+    expect(getTerrainTileAt(loaded.world, 40, 40)!.grassVariant).toBe('mossy');
+  });
+
+  it('leaves auto-varied grass untouched on load', () => {
+    const world = createInitialWorld();
+    const loaded = deserializeWorld(serializeWorld(world), ASSET_MAP);
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+    const variants = (w: typeof world) =>
+      Object.values(w.chunks).flatMap((c) => c.tiles.map((t) => t.grassVariant));
+    expect(variants(loaded.world)).toEqual(variants(world));
+  });
+
   it('serializes and deserializes a world with terrain, transitions, and grid/free buildings accurately', () => {
     let world = createInitialWorld('Sakura Valley');
     world.id = 'world_sakura';

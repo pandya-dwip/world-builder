@@ -92,7 +92,8 @@ export type EditorTool =
   | 'terrain'
   | 'build'
   | 'decorate'
-  | 'erase';
+  | 'erase'
+  | 'bulkErase';
 
 export type TerrainType = 'grass' | 'dirt' | 'sand' | 'stone';
 

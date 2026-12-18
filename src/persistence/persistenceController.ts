@@ -19,7 +19,7 @@ export const DEFAULT_AUTOSAVE_DEBOUNCE_MS = 1000;
 interface UiLayoutPref {
   leftPanelOpen?: boolean;
   rightPanelOpen?: boolean;
-  leftPanelWidth?: number;
+  assetSheetHeight?: number;
   rightPanelWidth?: number;
   thumbnailDensity?: ThumbnailDensity;
 }
@@ -196,7 +196,7 @@ export function createPersistenceController(
     let prevAlwaysShowGrid = useEditorStore.getState().alwaysShowGrid;
     let prevLeftOpen = useEditorStore.getState().leftPanelOpen;
     let prevRightOpen = useEditorStore.getState().rightPanelOpen;
-    let prevLeftWidth = useEditorStore.getState().leftPanelWidth;
+    let prevSheetHeight = useEditorStore.getState().assetSheetHeight;
     let prevRightWidth = useEditorStore.getState().rightPanelWidth;
     let prevDensity = useEditorStore.getState().thumbnailDensity;
     let prevFavorites = useEditorStore.getState().favoriteAssetIds;
@@ -213,20 +213,20 @@ export function createPersistenceController(
       if (
         next.leftPanelOpen !== prevLeftOpen ||
         next.rightPanelOpen !== prevRightOpen ||
-        next.leftPanelWidth !== prevLeftWidth ||
+        next.assetSheetHeight !== prevSheetHeight ||
         next.rightPanelWidth !== prevRightWidth ||
         next.thumbnailDensity !== prevDensity
       ) {
         prevLeftOpen = next.leftPanelOpen;
         prevRightOpen = next.rightPanelOpen;
-        prevLeftWidth = next.leftPanelWidth;
+        prevSheetHeight = next.assetSheetHeight;
         prevRightWidth = next.rightPanelWidth;
         prevDensity = next.thumbnailDensity;
         if (storage.isAvailable() && !next.isHydratingWorld) {
           const layoutPref: UiLayoutPref = {
             leftPanelOpen: next.leftPanelOpen,
             rightPanelOpen: next.rightPanelOpen,
-            leftPanelWidth: next.leftPanelWidth,
+            assetSheetHeight: next.assetSheetHeight,
             rightPanelWidth: next.rightPanelWidth,
             thumbnailDensity: next.thumbnailDensity,
           };
@@ -318,7 +318,7 @@ export function createPersistenceController(
         const s = useEditorStore.getState();
         if (typeof savedLayout.leftPanelOpen === 'boolean') s.setLeftPanelOpen(savedLayout.leftPanelOpen);
         if (typeof savedLayout.rightPanelOpen === 'boolean') s.setRightPanelOpen(savedLayout.rightPanelOpen);
-        if (typeof savedLayout.leftPanelWidth === 'number') s.setLeftPanelWidth(savedLayout.leftPanelWidth);
+        if (typeof savedLayout.assetSheetHeight === 'number') s.setAssetSheetHeight(savedLayout.assetSheetHeight);
         if (typeof savedLayout.rightPanelWidth === 'number') s.setRightPanelWidth(savedLayout.rightPanelWidth);
         if (
           savedLayout.thumbnailDensity === 'compact' ||

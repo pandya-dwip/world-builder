@@ -37,8 +37,6 @@ export const App: React.FC = () => {
       <AppHeader />
 
       <main className="flex min-h-0 flex-1 overflow-hidden">
-        <AssetLibrary />
-
         <section
           aria-label="World Canvas"
           className="relative min-w-0 flex-1 overflow-hidden bg-[#111518]"
@@ -64,6 +62,7 @@ export const App: React.FC = () => {
           )}
 
           <ToolDock />
+          <AssetLibrary />
         </section>
 
         <InspectorPanel />

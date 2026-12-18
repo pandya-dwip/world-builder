@@ -17,7 +17,7 @@ import type {
   WorldObject,
   WorldPosition,
 } from '../types/world';
-import { isBridgeAsset, isWaterSurfaceAsset } from '../data/assetCatalog';
+import { getAssetById, isBridgeAsset, isWaterSurfaceAsset } from '../data/assetCatalog';
 import {
   DEFAULT_WORLD_CONFIG,
   getRotatedFootprint,
@@ -166,6 +166,57 @@ export interface TerrainPaintOptions {
   stoneStepVariant?: StoneStepVariantId;
   /** When true, removes decorative stone steps while preserving underlying grass */
   eraseStoneStepsOnly?: boolean;
+  /** Terrain erase: restore grass that matches the world's untouched ground instead of always the auto pattern */
+  restoreWorldGrass?: boolean;
+}
+
+/**
+ * The grass variant an erased tile should get so it blends with the untouched ground:
+ * null when the world follows the auto variation pattern (fresh worlds), otherwise its dominant
+ * variant (e.g. worlds saved before grass variants existed load as uniform 'fresh').
+ */
+export function getWorldBaseGrassVariant(world: WorldData): GrassVariantId | null {
+  // ponytail: full-world scan per brush dab (~4k tiles at 64x64); cache by world revision if worlds grow large
+  const seed = world.seed ?? computeWorldSeed(world.id);
+  const lookup = (gx: number, gy: number) => {
+    const t = getTerrainTileAt(world, gx, gy);
+    return t?.type === 'grass' ? (t.grassVariant ?? null) : null;
+  };
+  const counts = new Map<GrassVariantId, number>();
+  let grass = 0;
+  let autoMatches = 0;
+  for (const chunk of Object.values(world.chunks)) {
+    for (const t of chunk.tiles) {
+      if (t?.type !== 'grass') continue;
+      const variant = t.grassVariant ?? 'fresh';
+      grass++;
+      counts.set(variant, (counts.get(variant) ?? 0) + 1);
+      if (selectAutoGrassVariant(t.gx, t.gy, seed, lookup) === variant) autoMatches++;
+    }
+  }
+  // Auto-pattern worlds match ~99% of tiles; uniform worlds only ~23% (where auto happens to pick that variant)
+  if (grass === 0 || autoMatches / grass >= 0.6) return null;
+  return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]![0];
+}
+
+/**
+ * Repairs patches left by the old terrain eraser, which always restored auto-varied grass even in
+ * uniform-grass worlds. Non-manual grass tiles that differ from the world's base variant are reset
+ * to it; manually painted variants and stone steps are kept. Mutates the chunks; returns tiles fixed.
+ */
+export function repairGrassEraseMarks(world: WorldData): number {
+  const base = getWorldBaseGrassVariant(world);
+  if (!base) return 0;
+  let fixed = 0;
+  for (const chunk of Object.values(world.chunks)) {
+    for (let i = 0; i < chunk.tiles.length; i++) {
+      const t = chunk.tiles[i]!;
+      if (t.type !== 'grass' || t.grassVariationMode === 'manual' || t.grassVariant === base) continue;
+      chunk.tiles[i] = { ...t, grassVariant: base };
+      fixed++;
+    }
+  }
+  return fixed;
 }
 
 /**
@@ -180,6 +231,7 @@ export function paintTerrainCells(
 ): TerrainPaintResult {
   const { chunkSize } = world.config;
   const seed = world.seed ?? computeWorldSeed(world.id);
+  const restoredGrass = options.restoreWorldGrass ? getWorldBaseGrassVariant(world) : null;
 
   // Deduplicate in-world target cells
   const uniqueCells: GridPoint[] = [];
@@ -296,12 +348,13 @@ export function paintTerrainCells(
     } else if (targetTerrain === 'grass') {
       const grassMode: VariationMode = options.grassVariationMode ?? 'auto';
       const grassVariant: GrassVariantId =
-        grassMode === 'manual' && options.grassVariant
+        restoredGrass ??
+        (grassMode === 'manual' && options.grassVariant
           ? options.grassVariant
           : selectAutoGrassVariant(cell.gx, cell.gy, seed, (nx, ny) => {
               const nt = getMutableOrExistingTile(nx, ny);
               return nt?.type === 'grass' ? (nt.grassVariant ?? null) : null;
-            });
+            }));
 
       if (
         prevTile.type === 'grass' &&
@@ -437,6 +490,23 @@ export function getOccupiedCells(
     }
   }
   return cells;
+}
+
+/**
+ * Returns the objects whose footprint overlaps the grid rectangle spanned by two corner cells (inclusive).
+ */
+export function findObjectsInGridRect(world: WorldData, a: GridPoint, b: GridPoint): WorldObject[] {
+  const minX = Math.min(a.gx, b.gx);
+  const maxX = Math.max(a.gx, b.gx);
+  const minY = Math.min(a.gy, b.gy);
+  const maxY = Math.max(a.gy, b.gy);
+  return world.objects.filter((obj) => {
+    const asset = getAssetById(obj.assetId);
+    const fp = asset ? getRotatedFootprint(asset.footprint, obj.rotation) : { width: 1, height: 1 };
+    const gx = Math.round(obj.position.gx);
+    const gy = Math.round(obj.position.gy);
+    return gx <= maxX && gx + fp.width - 1 >= minX && gy <= maxY && gy + fp.height - 1 >= minY;
+  });
 }
 
 /**

@@ -9,8 +9,8 @@ import {
   Grid3x3,
   Loader2,
   Minus,
-  PanelLeftClose,
-  PanelLeftOpen,
+  PanelBottomClose,
+  PanelBottomOpen,
   PanelRightClose,
   PanelRightOpen,
   Plus,
@@ -132,9 +132,9 @@ export const AppHeader: React.FC = () => {
           }`}
         >
           {leftPanelOpen ? (
-            <PanelLeftClose className="h-4 w-4" />
+            <PanelBottomClose className="h-4 w-4" />
           ) : (
-            <PanelLeftOpen className="h-4 w-4" />
+            <PanelBottomOpen className="h-4 w-4" />
           )}
         </button>
 

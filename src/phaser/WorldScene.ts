@@ -31,6 +31,7 @@ import {
 } from './assetLoader';
 import {
   findObjectAtGridPoint,
+  findObjectsInGridRect,
   getWorldTileDimensions,
   isTileInWorld,
   validatePlacement,
@@ -44,6 +45,7 @@ import { useEditorStore } from '../store/editorStore';
 import type {
   AssetDefinition,
   BuildingRotation,
+  GridPoint,
   PlacementMode,
   WorldObject,
   WorldPosition,
@@ -93,6 +95,8 @@ export class WorldScene extends Phaser.Scene {
 
   private hoveredWorldPoint: { x: number; y: number } | null = null;
   private hoveredObjectId: string | null = null;
+  /** Bulk-erase drag rectangle, as start/end grid cells. */
+  private bulkEraseRect: { start: GridPoint; end: GridPoint } | null = null;
   private lastAnimatedObjectId: string | null = null;
   private isPaintingTerrain = false;
   private lastTerrainAnchorKey: string | null = null;
@@ -543,6 +547,8 @@ export class WorldScene extends Phaser.Scene {
           store.setRightPanelOpen(true);
         } else if (lower === 'e') {
           store.setActiveTool('erase');
+        } else if (lower === 'x') {
+          store.setActiveTool('bulkErase');
         }
       }
     };
@@ -558,6 +564,11 @@ export class WorldScene extends Phaser.Scene {
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       const store = useEditorStore.getState();
+
+      // The canvas can't take focus, so release any focused panel control (e.g. the asset
+      // search box); otherwise shortcuts like R / F / Delete keep typing into it.
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement && focused !== document.body) focused.blur();
 
       // Right-click tracking (panning or cancelling active move)
       if (pointer.rightButtonDown()) {
@@ -600,6 +611,13 @@ export class WorldScene extends Phaser.Scene {
 
       if (store.activeTool === 'build') {
         this.handleBuildClick(worldPt);
+        return;
+      }
+
+      if (store.activeTool === 'bulkErase') {
+        const cell = worldToGrid(worldPt.x, worldPt.y, store.world.config);
+        this.bulkEraseRect = { start: cell, end: cell };
+        this.refreshOverlays();
         return;
       }
 
@@ -654,6 +672,10 @@ export class WorldScene extends Phaser.Scene {
       this.hoveredWorldPoint = worldPt;
 
       const store = useEditorStore.getState();
+      if (this.bulkEraseRect) {
+        this.bulkEraseRect.end = worldToGrid(worldPt.x, worldPt.y, store.world.config);
+      }
+
       if (this.isPaintingTerrain) {
         if (pointer.leftButtonDown() && store.activeTool === 'terrain') {
           this.paintTerrainAtWorldPoint(worldPt);
@@ -686,6 +708,14 @@ export class WorldScene extends Phaser.Scene {
 
     this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
       this.dragMoveCandidate = null;
+
+      if (this.bulkEraseRect) {
+        const { start, end } = this.bulkEraseRect;
+        this.bulkEraseRect = null;
+        const store = useEditorStore.getState();
+        if (store.activeTool === 'bulkErase') store.deleteObjectsInGridRect(start, end);
+        this.refreshOverlays();
+      }
 
       if (this.isPaintingTerrain) {
         this.isPaintingTerrain = false;
@@ -893,6 +923,25 @@ export class WorldScene extends Phaser.Scene {
 
   private hitTestObject(worldPt: { x: number; y: number }): WorldObject | null {
     const store = useEditorStore.getState();
+
+    // Front-most visible artwork wins, so clicking a wall or roof picks its building
+    let best: WorldObject | null = null;
+    let bestDepth = -Infinity;
+    for (const obj of store.world.objects) {
+      const sprite = this.objectSprites.get(obj.id)?.sprite;
+      if (!sprite || !sprite.visible || sprite.depth <= bestDepth) continue;
+      const local = sprite.getLocalPoint(worldPt.x, worldPt.y);
+      const { width, height } = sprite.frame;
+      if (local.x < 0 || local.y < 0 || local.x >= width || local.y >= height) continue;
+      // flipX mirrors the texture across the sprite, so mirror the sample point back
+      const px = Math.floor(sprite.flipX ? width - 1 - local.x : local.x);
+      const alpha = this.textures.getPixelAlpha(px, Math.floor(local.y), sprite.texture.key, sprite.frame.name);
+      if ((alpha ?? 0) < 96) continue;
+      best = obj;
+      bestDepth = sprite.depth;
+    }
+    if (best) return best;
+
     const fractional = worldToFractionalGrid(worldPt.x, worldPt.y, store.world.config);
     return findObjectAtGridPoint(
       store.world.objects,
@@ -1088,11 +1137,18 @@ export class WorldScene extends Phaser.Scene {
     const { world, activeTool, selectedAssetId, selectedObjectId, movingObjectId, placementMode, previewRotation, alwaysShowGrid } = store;
 
     // 1. Update sprite visual state for object being moved or hovered with eraser
+    const bulkErase = this.bulkEraseRect && activeTool === 'bulkErase' ? this.bulkEraseRect : null;
+    const bulkEraseIds = new Set(
+      bulkErase ? findObjectsInGridRect(world, bulkErase.start, bulkErase.end).map((o) => o.id) : []
+    );
     for (const [id, entry] of this.objectSprites.entries()) {
       if (movingObjectId === id) {
         entry.sprite.setAlpha(0.3);
         entry.sprite.clearTint();
-      } else if (activeTool === 'erase' && this.hoveredObjectId === id) {
+      } else if (
+        (activeTool === 'erase' && this.hoveredObjectId === id) ||
+        bulkEraseIds.has(id)
+      ) {
         entry.sprite.setAlpha(0.88);
         entry.sprite.setTint(0xff6b6b);
       } else {
@@ -1294,6 +1350,19 @@ export class WorldScene extends Phaser.Scene {
           0.95
         );
       }
+    }
+
+    if (bulkErase) {
+      const { start, end } = bulkErase;
+      this.drawDiamondOutline(
+        this.selectionGraphics!,
+        { gx: Math.min(start.gx, end.gx), gy: Math.min(start.gy, end.gy) },
+        { width: Math.abs(end.gx - start.gx) + 1, height: Math.abs(end.gy - start.gy) + 1 },
+        0xf87171,
+        0xef4444,
+        0.18,
+        0.95
+      );
     }
 
     if (activeTool === 'erase' && this.hoveredObjectId) {

@@ -84,7 +84,7 @@ describe('UI Redesign Studio State & Metadata Derivation', () => {
 
     try {
       const s = useEditorStore.getState();
-      s.setLeftPanelWidth(420);
+      s.setAssetSheetHeight(420);
       s.setRightPanelWidth(340);
       s.setThumbnailDensity('spacious');
       s.setLeftPanelOpen(false);
@@ -102,7 +102,7 @@ describe('UI Redesign Studio State & Metadata Derivation', () => {
       await controller2.initializeOnStartup();
 
       const restored = useEditorStore.getState();
-      expect(restored.leftPanelWidth).toBe(420);
+      expect(restored.assetSheetHeight).toBe(420);
       expect(restored.rightPanelWidth).toBe(340);
       expect(restored.thumbnailDensity).toBe('spacious');
       expect(restored.leftPanelOpen).toBe(false);
