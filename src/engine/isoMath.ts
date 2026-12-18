@@ -178,8 +178,22 @@ export function getFootprintBottomCornerWorld(
 }
 
 /**
+ * Returns the north (top-most) diamond corner `(u=0, v=0)` of a footprint in world pixel space.
+ * Used by modular road tiles, ground plates, and road markings that anchor at their north corner.
+ */
+export function getFootprintNorthCornerWorld(
+  position: WorldPosition,
+  config: Pick<WorldConfig, 'tileWidth' | 'tileHeight'> = DEFAULT_WORLD_CONFIG
+): ScreenPoint {
+  const effectiveGx = position.gx + (position.offsetX ?? 0);
+  const effectiveGy = position.gy + (position.offsetY ?? 0);
+  return gridToWorld(effectiveGx - 0.5, effectiveGy - 0.5, config);
+}
+
+/**
  * Resolves the world pixel anchor point for a sprite based on its `anchorMode`:
- * - `'center'`: center of the isometric ground footprint diamond (used by Nature_Asset_Pack_01)
+ * - `'north'`: north corner `(u=0, v=0)` of the isometric footprint diamond (roads, markings, plates)
+ * - `'center'`: center of the isometric ground footprint diamond (nature, vehicles, pedestrians, props)
  * - `'bottom'`: bottom-most corner of the footprint diamond (used by buildings)
  */
 export function getAssetAnchorWorld(
@@ -188,6 +202,9 @@ export function getAssetAnchorWorld(
   anchorMode: AnchorMode = 'bottom',
   config: Pick<WorldConfig, 'tileWidth' | 'tileHeight'> = DEFAULT_WORLD_CONFIG
 ): ScreenPoint {
+  if (anchorMode === 'north') {
+    return getFootprintNorthCornerWorld(position, config);
+  }
   if (anchorMode === 'center') {
     return getFootprintGroundCenterWorld(position, footprint, config);
   }

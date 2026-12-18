@@ -1,5 +1,6 @@
 import React from 'react';
 import { Layers, Puzzle, Star } from 'lucide-react';
+import { AssetThumbnail } from './AssetThumbnail';
 import type { AssetDefinition, ThumbnailDensity } from '../types/world';
 
 interface AssetCardProps {
@@ -48,12 +49,9 @@ export const AssetCard: React.FC<AssetCardProps> = ({
         }`}
       >
         <div className="bg-asset-thumb flex h-20 w-24 shrink-0 items-center justify-center rounded-md border border-[#252d36] p-1.5">
-          <img
-            src={asset.image}
-            alt={asset.name}
-            loading="lazy"
-            className="max-h-full max-w-full object-contain transition-transform duration-150 group-hover:scale-105"
-            draggable={false}
+          <AssetThumbnail
+            asset={asset}
+            imageClassName="transition-transform duration-150 group-hover:scale-105"
           />
         </div>
         <div className="min-w-0 flex-1 pr-5">
@@ -125,12 +123,9 @@ export const AssetCard: React.FC<AssetCardProps> = ({
       <div
         className={`bg-asset-thumb relative flex w-full items-center justify-center border-b border-[#222931] p-2 ${thumbHeight}`}
       >
-        <img
-          src={asset.image}
-          alt={asset.name}
-          loading="lazy"
-          className="max-h-full max-w-full object-contain transition-transform duration-150 group-hover:scale-105"
-          draggable={false}
+        <AssetThumbnail
+          asset={asset}
+          imageClassName="transition-transform duration-150 group-hover:scale-105"
         />
 
         {(isCluster || isModular) && (

@@ -18,7 +18,12 @@ import type {
   WorldPosition,
 } from '../types/world';
 import { cloneEnvironmentSettings } from './environmentSystem';
-import { getAssetById, isBridgeAsset, isWaterSurfaceAsset } from '../data/assetCatalog';
+import {
+  getAssetById,
+  isBridgeAsset,
+  isGroundSurfaceAsset,
+  isWaterSurfaceAsset,
+} from '../data/assetCatalog';
 import {
   DEFAULT_WORLD_CONFIG,
   getRotatedFootprint,
@@ -535,14 +540,56 @@ export function buildOccupancyMap(
   return occupied;
 }
 
+function isRoadStandingAsset(asset: AssetDefinition): boolean {
+  return (
+    asset.surfaceLayer !== 'ground' &&
+    (asset.category === 'vehicles' ||
+      asset.category === 'pedestrians' ||
+      asset.category === 'roadside_objects' ||
+      asset.category === 'transport_facilities' ||
+      asset.category === 'decorations')
+  );
+}
+
+function isTraversableGroundSurface(asset: AssetDefinition): boolean {
+  return isGroundSurfaceAsset(asset) && !isWaterSurfaceAsset(asset);
+}
+
 function canAssetsShareCell(
   candidateAsset: AssetDefinition,
   existingAsset: AssetDefinition
 ): boolean {
-  return (
+  if (
     (isBridgeAsset(candidateAsset) && isWaterSurfaceAsset(existingAsset)) ||
     (isWaterSurfaceAsset(candidateAsset) && isBridgeAsset(existingAsset))
-  );
+  ) {
+    return true;
+  }
+
+  const candLayer = candidateAsset.surfaceLayer ?? 'structure';
+  const existLayer = existingAsset.surfaceLayer ?? 'structure';
+
+  // Road overlays (markings SVGs) & road decals (manholes, drains, reflectors, speed bumps)
+  // sit cleanly over roads/plates and underneath vehicles, pedestrians, and props.
+  if (candLayer === 'ground-overlay' || candLayer === 'ground-decal') {
+    if (existLayer === 'ground-overlay' || existLayer === 'ground-decal') {
+      return candidateAsset.id !== existingAsset.id;
+    }
+    return !isWaterSurfaceAsset(existingAsset);
+  }
+  if (existLayer === 'ground-overlay' || existLayer === 'ground-decal') {
+    return !isWaterSurfaceAsset(candidateAsset);
+  }
+
+  // Vehicles, pedestrians, and roadside objects can be placed directly onto road/sidewalk/parking ground plates
+  if (
+    (isTraversableGroundSurface(existingAsset) && isRoadStandingAsset(candidateAsset)) ||
+    (isTraversableGroundSurface(candidateAsset) && isRoadStandingAsset(existingAsset))
+  ) {
+    return true;
+  }
+
+  return false;
 }
 
 function buildCellAssetsMap(

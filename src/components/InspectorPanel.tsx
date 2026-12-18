@@ -11,6 +11,7 @@ import {
 import { getAssetById } from '../data/assetCatalog';
 import { getWorldTileDimensions } from '../engine/worldModel';
 import { useEditorStore } from '../store/editorStore';
+import { AssetThumbnail } from './AssetThumbnail';
 import { EnvironmentPanel } from './EnvironmentPanel';
 import { NatureBrushPanel } from './NatureBrushPanel';
 import { ObjectProperties } from './ObjectProperties';
@@ -208,11 +209,9 @@ export const InspectorPanel: React.FC = () => {
             </div>
             {activeBuildAsset && (
               <div className="mt-1 flex items-center gap-2 rounded border border-[#20272e] bg-[#161b20] p-2">
-                <img
-                  src={activeBuildAsset.image}
-                  alt={activeBuildAsset.name}
-                  className="h-8 w-8 shrink-0 object-contain"
-                />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center">
+                  <AssetThumbnail asset={activeBuildAsset} />
+                </div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[11px] font-medium text-slate-100">
                     {activeBuildAsset.name}

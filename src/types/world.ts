@@ -3,6 +3,11 @@ export type AssetCategory =
   | 'commercial'
   | 'public'
   | 'infrastructure'
+  | 'roads'
+  | 'vehicles'
+  | 'pedestrians'
+  | 'roadside_objects'
+  | 'transport_facilities'
   | 'landscapes'
   | 'water'
   | 'jungle'
@@ -14,6 +19,37 @@ export type AssetCategory =
 
 export type AssetKind = 'individual' | 'modular' | 'cluster';
 
+export type AssetRole =
+  | 'road'
+  | 'road-overlay'
+  | 'vehicle'
+  | 'pedestrian'
+  | 'street-object'
+  | 'traffic-control'
+  | 'transport-facility'
+  | 'composition';
+
+export type IsoDirection = 'NE' | 'SE' | 'SW' | 'NW';
+
+export interface RoadConnectionPoint {
+  edge: IsoDirection;
+  offset: number;
+  u: number;
+  v: number;
+  roadClass: string;
+  roadWidthTiles?: number;
+  sidewalkWidthTiles?: number;
+}
+
+export interface AssetAnimationMeta {
+  frames: number;
+  frameWidth: number;
+  frameHeight: number;
+  suggestedFps?: number;
+  loop?: boolean;
+  sheets: Partial<Record<IsoDirection, string>>;
+}
+
 export type AssetSubcategory =
   | 'old_world'
   | 'traditional'
@@ -21,8 +57,34 @@ export type AssetSubcategory =
   | 'mansions_estates'
   | 'medieval'
   | 'roads'
+  | 'basic'
+  | 'corners'
+  | 'junctions'
+  | 'roundabouts'
+  | 'sidewalks'
+  | 'crossings'
+  | 'surface_variants'
+  | 'road_markings'
   | 'bridges'
   | 'paths'
+  | 'cars'
+  | 'buses'
+  | 'trucks'
+  | 'motorcycles'
+  | 'bicycles'
+  | 'emergency'
+  | 'everyday'
+  | 'village'
+  | 'workers'
+  | 'special_poses'
+  | 'walking_cycles'
+  | 'street_furniture'
+  | 'traffic_signs'
+  | 'traffic_controls'
+  | 'parking'
+  | 'fuel_stations'
+  | 'charging_stations'
+  | 'rail'
   | 'mountains'
   | 'cliffs'
   | 'hills'
@@ -41,11 +103,11 @@ export type AssetSubcategory =
   | 'architectural_details'
   | 'residential_compositions';
 
-export type AnchorMode = 'bottom' | 'center';
+export type AnchorMode = 'bottom' | 'center' | 'north';
 
 export type AssetFormat = 'svg' | 'png' | 'webp';
 
-export type AssetSurfaceLayer = 'ground' | 'structure';
+export type AssetSurfaceLayer = 'ground' | 'ground-overlay' | 'ground-decal' | 'structure';
 
 export type AssetTypeFilter = 'all' | 'individual' | 'modular' | 'cluster';
 
@@ -175,6 +237,7 @@ export interface AssetDefinition {
   category: AssetCategory;
   subcategory?: AssetSubcategory;
   assetType?: AssetKind;
+  role?: AssetRole;
   description?: string;
   image: string;
   footprint: GridFootprint;
@@ -189,6 +252,16 @@ export interface AssetDefinition {
   allowOverlap?: boolean;
   surfaceLayer?: AssetSurfaceLayer;
   connections?: ModularConnectionMeta;
+  roadConnections?: RoadConnectionPoint[];
+  roadClasses?: string[];
+  directionTextures?: Partial<Record<IsoDirection, string>>;
+  orientationVariants?: string[];
+  markingsOverlay?: string;
+  weatherOverlays?: {
+    wet?: string;
+    snow?: string;
+  };
+  animation?: AssetAnimationMeta;
   renderScale?: number;
   tags?: string[];
   spriteSize: {

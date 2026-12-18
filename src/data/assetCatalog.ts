@@ -37,6 +37,11 @@ export interface CategoryTreeNode extends CategoryMeta {
 }
 
 const CATEGORY_LABELS: Readonly<Record<string, string>> = {
+  roads: 'Roads',
+  vehicles: 'Vehicles',
+  pedestrians: 'Pedestrians',
+  roadside_objects: 'Roadside Objects',
+  transport_facilities: 'Transport Facilities',
   residential: 'Residential',
   commercial: 'Commercial',
   public: 'Public Buildings',
@@ -53,6 +58,32 @@ const CATEGORY_LABELS: Readonly<Record<string, string>> = {
 
 const SUBCATEGORY_LABELS: Readonly<Record<string, string>> = {
   all: 'All',
+  basic: 'Basic Roads',
+  corners: 'Corners & Curves',
+  junctions: 'Junctions',
+  roundabouts: 'Roundabouts',
+  sidewalks: 'Sidewalks',
+  crossings: 'Crossings',
+  road_markings: 'Road Markings',
+  surface_variants: 'Surface Variants',
+  cars: 'Cars',
+  buses: 'Buses',
+  trucks: 'Trucks',
+  motorcycles: 'Motorcycles',
+  bicycles: 'Bicycles',
+  emergency: 'Emergency Vehicles',
+  everyday: 'Everyday',
+  village: 'Village',
+  workers: 'Workers',
+  special_poses: 'Special Poses',
+  walking_cycles: 'Walking Cycles',
+  street_furniture: 'Street Furniture',
+  traffic_signs: 'Traffic Signs',
+  traffic_controls: 'Traffic Controls',
+  parking: 'Parking',
+  fuel_stations: 'Fuel Stations',
+  charging_stations: 'Charging Stations',
+  rail: 'Rail & Transit',
   old_world: 'Old-World',
   traditional: 'Traditional',
   modern: 'Modern',
@@ -81,6 +112,11 @@ const SUBCATEGORY_LABELS: Readonly<Record<string, string>> = {
 };
 
 const PREFERRED_CATEGORY_ORDER: readonly string[] = [
+  'roads',
+  'vehicles',
+  'pedestrians',
+  'roadside_objects',
+  'transport_facilities',
   'residential',
   'commercial',
   'public',

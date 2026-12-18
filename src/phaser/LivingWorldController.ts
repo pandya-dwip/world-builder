@@ -6,7 +6,7 @@ import { useEditorStore } from '../store/editorStore';
 import type { EnvironmentSettings, WorldConfig, WorldObject } from '../types/world';
 
 export interface RenderSpriteEntry {
-  sprite: Phaser.GameObjects.Image;
+  sprite: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
   signature: string;
 }
 

@@ -27,8 +27,14 @@ import {
 } from '../engine/isoMath';
 import {
   applyCrispAssetTextureFilter,
+  ensureWalkingAnimation,
+  parseVariantTextureKey,
   queueAssetTextureLoad,
 } from './assetLoader';
+import {
+  evaluateRoadPlacementConnections,
+  getDirectionTextureKey,
+} from '../engine/roadSystem';
 import {
   findObjectAtGridPoint,
   findObjectsInGridRect,
@@ -62,6 +68,9 @@ const CAMERA_BOUNDS_PADDING = 360;
 const DEPTH_TERRAIN_SKIRT = -10;
 const DEPTH_TERRAIN = 0;
 const DEPTH_GROUND_TILES_BASE = 10;
+const DEPTH_GROUND_WEATHER_BASE = 1200;
+const DEPTH_GROUND_OVERLAYS_BASE = 2500;
+const DEPTH_GROUND_DECALS_BASE = 3800;
 const DEPTH_GRID_OVERLAY = 5000;
 const DEPTH_HIGHLIGHT = 5010;
 const DEPTH_OBJECTS_BASE = 6000;
@@ -69,7 +78,7 @@ const DEPTH_PREVIEW = 100000;
 const DEPTH_SELECTION = 100100;
 
 interface RenderedObjectEntry {
-  sprite: Phaser.GameObjects.Image;
+  sprite: Phaser.GameObjects.Sprite;
   signature: string;
 }
 
@@ -80,9 +89,12 @@ export class WorldScene extends Phaser.Scene {
   private gridGraphics: Phaser.GameObjects.Graphics | null = null;
   private highlightGraphics: Phaser.GameObjects.Graphics | null = null;
   private selectionGraphics: Phaser.GameObjects.Graphics | null = null;
-  private previewSprite: Phaser.GameObjects.Image | null = null;
+  private previewSprite: Phaser.GameObjects.Sprite | null = null;
+  private previewMarkingSprite: Phaser.GameObjects.Image | null = null;
 
   private objectSprites = new Map<string, RenderedObjectEntry>();
+  private roadMarkingSprites = new Map<string, Phaser.GameObjects.Image>();
+  private roadWeatherSprites = new Map<string, Phaser.GameObjects.Image>();
   private depthOrder = new Map<string, number>();
 
   private unsubscribeStore: (() => void) | null = null;
@@ -143,7 +155,16 @@ export class WorldScene extends Phaser.Scene {
     const startupNeededIds = new Set<string>();
     for (const obj of state.world.objects) {
       const resolved = getAssetById(obj.assetId);
-      if (resolved) startupNeededIds.add(resolved.id);
+      if (resolved) {
+        startupNeededIds.add(resolved.id);
+        const dirKey = getDirectionTextureKey(resolved, obj.rotation);
+        if (dirKey !== resolved.id) {
+          queueAssetTextureLoad(this, resolved, dirKey);
+        }
+        if (resolved.markingsOverlay) {
+          queueAssetTextureLoad(this, resolved, `${resolved.id}__markings`);
+        }
+      }
     }
     if (state.selectedAssetId) {
       const selected = getAssetById(state.selectedAssetId);
@@ -204,10 +225,14 @@ export class WorldScene extends Phaser.Scene {
     this.highlightGraphics = this.add.graphics().setDepth(DEPTH_HIGHLIGHT);
     this.selectionGraphics = this.add.graphics().setDepth(DEPTH_SELECTION);
 
-    // 3. Placement preview sprite
+    // 3. Placement preview sprite & optional road markings overlay preview
     this.previewSprite = this.add
-      .image(0, 0, ASSET_CATALOG[0]?.id ?? 'house_001')
+      .sprite(0, 0, ASSET_CATALOG[0]?.id ?? 'house_001')
       .setDepth(DEPTH_PREVIEW)
+      .setVisible(false);
+    this.previewMarkingSprite = this.add
+      .image(0, 0, ASSET_CATALOG[0]?.id ?? 'house_001')
+      .setDepth(DEPTH_PREVIEW + 1)
       .setVisible(false);
 
     // 4. Camera bounds and initial framing & Living World layer
@@ -246,11 +271,16 @@ export class WorldScene extends Phaser.Scene {
     let prevStepMode = state.stoneStepVariationMode;
     let prevNatureBrush = state.natureBrush;
 
+    let prevWeatherType = state.world.environment?.weatherType ?? 'sunny';
+    let prevWeatherIntensity = state.world.environment?.weatherIntensity ?? 0;
+
     this.unsubscribeStore = useEditorStore.subscribe((next) => {
       if (next.worldLoadToken !== prevLoadToken) {
         prevLoadToken = next.worldLoadToken;
         prevChunks = next.world.chunks;
         prevObjects = next.world.objects;
+        prevWeatherType = next.world.environment?.weatherType ?? 'sunny';
+        prevWeatherIntensity = next.world.environment?.weatherIntensity ?? 0;
         this.lastAnimatedObjectId = null;
         this.dragMoveCandidate = null;
         this.isPaintingTerrain = false;
@@ -271,8 +301,16 @@ export class WorldScene extends Phaser.Scene {
         this.terrainRenderer?.syncWorld(next.world);
       }
 
-      if (next.world.objects !== prevObjects) {
+      const nextWeatherType = next.world.environment?.weatherType ?? 'sunny';
+      const nextWeatherIntensity = next.world.environment?.weatherIntensity ?? 0;
+      if (
+        next.world.objects !== prevObjects ||
+        nextWeatherType !== prevWeatherType ||
+        nextWeatherIntensity !== prevWeatherIntensity
+      ) {
         prevObjects = next.world.objects;
+        prevWeatherType = nextWeatherType;
+        prevWeatherIntensity = nextWeatherIntensity;
         this.syncObjects(next.world.objects);
       }
 
@@ -406,6 +444,19 @@ export class WorldScene extends Phaser.Scene {
       entry.sprite.destroy();
     }
     this.objectSprites.clear();
+
+    for (const sprite of this.roadMarkingSprites.values()) {
+      sprite.destroy();
+    }
+    this.roadMarkingSprites.clear();
+
+    for (const sprite of this.roadWeatherSprites.values()) {
+      sprite.destroy();
+    }
+    this.roadWeatherSprites.clear();
+
+    this.previewMarkingSprite?.destroy();
+    this.previewMarkingSprite = null;
 
     useEditorStore.getState().registerCameraActions(null);
   }
@@ -982,21 +1033,64 @@ export class WorldScene extends Phaser.Scene {
     );
   }
 
-  private ensureAssetTextures(assetIds: Iterable<string>): void {
+  private getRequiredTextureKeysForAsset(
+    asset: AssetDefinition,
+    rotation?: BuildingRotation
+  ): string[] {
+    const keys = [asset.id];
+    if (asset.directionTextures) {
+      if (rotation !== undefined) {
+        const dirKey = getDirectionTextureKey(asset, rotation);
+        if (dirKey !== asset.id) keys.push(dirKey);
+      } else {
+        for (const dir of ['NE', 'SW', 'NW'] as const) {
+          if (asset.directionTextures[dir]) {
+            keys.push(`${asset.id}__${dir}`);
+          }
+        }
+      }
+    }
+    if (asset.markingsOverlay) {
+      keys.push(`${asset.id}__markings`);
+    }
+    const weatherType = useEditorStore.getState().world.environment?.weatherType;
+    if (weatherType === 'rainy' && asset.weatherOverlays?.wet) {
+      keys.push(`${asset.id}__wet`);
+    }
+    if (weatherType === 'snowy' && asset.weatherOverlays?.snow) {
+      keys.push(`${asset.id}__snow`);
+    }
+    return keys;
+  }
+
+  private ensureAssetTextures(assetIds: Iterable<string>, includeAllDirections = false): void {
     let queuedAny = false;
     for (const rawId of assetIds) {
       const asset = getAssetById(rawId);
       if (!asset) continue;
-      if (
-        this.textures.exists(asset.id) ||
-        this.failedAssetKeys.has(asset.id) ||
-        this.queuedLoadKeys.has(asset.id)
-      ) {
-        continue;
+      const keys = includeAllDirections
+        ? this.getRequiredTextureKeysForAsset(asset)
+        : this.getRequiredTextureKeysForAsset(asset, 0);
+      if (asset.directionTextures && !includeAllDirections) {
+        // Also warm other directions for placed objects if needed via explicit rotation pass
+        for (const dir of ['NE', 'SW', 'NW'] as const) {
+          if (asset.directionTextures[dir]) {
+            keys.push(`${asset.id}__${dir}`);
+          }
+        }
       }
-      if (queueAssetTextureLoad(this, asset)) {
-        this.queuedLoadKeys.add(asset.id);
-        queuedAny = true;
+      for (const texKey of new Set(keys)) {
+        if (
+          this.textures.exists(texKey) ||
+          this.failedAssetKeys.has(texKey) ||
+          this.queuedLoadKeys.has(texKey)
+        ) {
+          continue;
+        }
+        if (queueAssetTextureLoad(this, asset, texKey)) {
+          this.queuedLoadKeys.add(texKey);
+          queuedAny = true;
+        }
       }
     }
     if (queuedAny && !this.load.isLoading()) {
@@ -1007,34 +1101,58 @@ export class WorldScene extends Phaser.Scene {
   private handleTextureReady(key: string): void {
     if (!this.sys?.isActive()) return;
     const store = useEditorStore.getState();
+    const { assetId: readyAssetId, suffix } = parseVariantTextureKey(key);
     let updatedAny = false;
+
     for (const obj of store.world.objects) {
       const asset = getAssetById(obj.assetId);
-      if (!asset || asset.id !== key) continue;
+      if (!asset || asset.id !== readyAssetId) continue;
       const entry = this.objectSprites.get(obj.id);
       if (!entry) continue;
-      this.applyObjectTransform(entry.sprite, obj, asset, store.world.config);
-      entry.sprite.setVisible(true);
+
+      if (suffix === 'markings') {
+        const marking = this.roadMarkingSprites.get(obj.id);
+        if (marking) {
+          this.applyCompanionTransform(marking, obj, asset, `${asset.id}__markings`, store.world.config);
+          marking.setVisible(true);
+        }
+      } else if (suffix === 'wet' || suffix === 'snow') {
+        const weatherSp = this.roadWeatherSprites.get(obj.id);
+        if (weatherSp) {
+          this.applyCompanionTransform(weatherSp, obj, asset, key, store.world.config);
+          weatherSp.setVisible(true);
+        }
+      } else {
+        this.applyObjectTransform(entry.sprite, obj, asset, store.world.config);
+        entry.sprite.setVisible(true);
+      }
       updatedAny = true;
     }
+
     const selectedResolved = store.selectedAssetId ? getAssetById(store.selectedAssetId)?.id : null;
     const movingObj = store.movingObjectId
       ? store.world.objects.find((o) => o.id === store.movingObjectId)
       : null;
     const movingResolved = movingObj ? getAssetById(movingObj.assetId)?.id : null;
-    if (updatedAny || selectedResolved === key || movingResolved === key) {
+    if (updatedAny || selectedResolved === readyAssetId || movingResolved === readyAssetId) {
       this.refreshOverlays();
     }
   }
 
   private syncObjects(objects: readonly WorldObject[]): void {
-    const config = useEditorStore.getState().world.config;
+    const state = useEditorStore.getState();
+    const config = state.world.config;
+    const weatherType = state.world.environment?.weatherType ?? 'sunny';
+    const weatherIntensity = state.world.environment?.weatherIntensity ?? 0.65;
+
     this.ensureAssetTextures(objects.map((o) => o.assetId));
     this.depthOrder = computeDepthOrder(
       objects,
       ASSET_MAP,
       DEPTH_OBJECTS_BASE,
-      DEPTH_GROUND_TILES_BASE
+      DEPTH_GROUND_TILES_BASE,
+      DEPTH_GROUND_OVERLAYS_BASE,
+      DEPTH_GROUND_DECALS_BASE
     );
 
     const activeIds = new Set<string>();
@@ -1044,10 +1162,11 @@ export class WorldScene extends Phaser.Scene {
       const asset = getAssetById(obj.assetId);
       if (!asset) continue;
 
+      const primaryTexKey = getDirectionTextureKey(asset, obj.rotation);
       const sig = `${obj.assetId}|${obj.position.gx}|${obj.position.gy}|${obj.position.offsetX ?? 0}|${obj.position.offsetY ?? 0}|${obj.rotation}|${obj.flipX ? 1 : 0}|${obj.scale ?? 1}`;
       const depth = this.depthOrder.get(obj.id) ?? DEPTH_OBJECTS_BASE;
       const isPendingTexture =
-        !this.textures.exists(asset.id) && !this.failedAssetKeys.has(asset.id);
+        !this.textures.exists(primaryTexKey) && !this.failedAssetKeys.has(primaryTexKey);
       const existing = this.objectSprites.get(obj.id);
 
       if (!existing) {
@@ -1072,6 +1191,64 @@ export class WorldScene extends Phaser.Scene {
           }
         }
       }
+
+      // Sync companion road markings overlay sprite (`road_markings` depth tier)
+      if (asset.markingsOverlay) {
+        const markKey = `${asset.id}__markings`;
+        const markPending = !this.textures.exists(markKey) && !this.failedAssetKeys.has(markKey);
+        const markDepth = DEPTH_GROUND_OVERLAYS_BASE + (depth - DEPTH_GROUND_TILES_BASE);
+        let markSprite = this.roadMarkingSprites.get(obj.id);
+        if (!markSprite) {
+          markSprite = this.add.image(0, 0, this.resolveSpriteTextureKey(markKey)).setDepth(markDepth);
+          this.applyCompanionTransform(markSprite, obj, asset, markKey, config);
+          markSprite.setVisible(!markPending);
+          this.roadMarkingSprites.set(obj.id, markSprite);
+        } else {
+          markSprite.setDepth(markDepth);
+          this.applyCompanionTransform(markSprite, obj, asset, markKey, config);
+          markSprite.setVisible(!markPending);
+        }
+      } else {
+        const oldMark = this.roadMarkingSprites.get(obj.id);
+        if (oldMark) {
+          oldMark.destroy();
+          this.roadMarkingSprites.delete(obj.id);
+        }
+      }
+
+      // Sync optional road weather overlay sprite (`wet` for rainy, `snow` for snowy)
+      const activeWeatherSuffix =
+        weatherType === 'rainy' && asset.weatherOverlays?.wet
+          ? 'wet'
+          : weatherType === 'snowy' && asset.weatherOverlays?.snow
+            ? 'snow'
+            : null;
+      if (activeWeatherSuffix) {
+        const weatherKey = `${asset.id}__${activeWeatherSuffix}`;
+        const weatherPending =
+          !this.textures.exists(weatherKey) && !this.failedAssetKeys.has(weatherKey);
+        const weatherDepth = DEPTH_GROUND_WEATHER_BASE + (depth - DEPTH_GROUND_TILES_BASE);
+        const weatherAlpha = Math.max(0.35, Math.min(0.95, 0.4 + weatherIntensity * 0.55));
+        let weatherSprite = this.roadWeatherSprites.get(obj.id);
+        if (!weatherSprite) {
+          weatherSprite = this.add
+            .image(0, 0, this.resolveSpriteTextureKey(weatherKey))
+            .setDepth(weatherDepth);
+          this.applyCompanionTransform(weatherSprite, obj, asset, weatherKey, config);
+          weatherSprite.setAlpha(weatherAlpha).setVisible(!weatherPending);
+          this.roadWeatherSprites.set(obj.id, weatherSprite);
+        } else {
+          weatherSprite.setDepth(weatherDepth);
+          this.applyCompanionTransform(weatherSprite, obj, asset, weatherKey, config);
+          weatherSprite.setAlpha(weatherAlpha).setVisible(!weatherPending);
+        }
+      } else {
+        const oldWeather = this.roadWeatherSprites.get(obj.id);
+        if (oldWeather) {
+          oldWeather.destroy();
+          this.roadWeatherSprites.delete(obj.id);
+        }
+      }
     }
 
     for (const [id, entry] of this.objectSprites.entries()) {
@@ -1079,6 +1256,20 @@ export class WorldScene extends Phaser.Scene {
         this.tweens.killTweensOf(entry.sprite);
         entry.sprite.destroy();
         this.objectSprites.delete(id);
+      }
+    }
+
+    for (const [id, markSprite] of this.roadMarkingSprites.entries()) {
+      if (!activeIds.has(id)) {
+        markSprite.destroy();
+        this.roadMarkingSprites.delete(id);
+      }
+    }
+
+    for (const [id, weatherSprite] of this.roadWeatherSprites.entries()) {
+      if (!activeIds.has(id)) {
+        weatherSprite.destroy();
+        this.roadWeatherSprites.delete(id);
       }
     }
 
@@ -1116,14 +1307,42 @@ export class WorldScene extends Phaser.Scene {
     asset: AssetDefinition,
     config = useEditorStore.getState().world.config,
     depth = DEPTH_OBJECTS_BASE
-  ): Phaser.GameObjects.Image {
-    const sprite = this.add.image(0, 0, this.resolveSpriteTextureKey(asset.id)).setDepth(depth);
+  ): Phaser.GameObjects.Sprite {
+    const texKey = getDirectionTextureKey(asset, obj.rotation);
+    const sprite = this.add.sprite(0, 0, this.resolveSpriteTextureKey(texKey)).setDepth(depth);
     this.applyObjectTransform(sprite, obj, asset, config);
     return sprite;
   }
 
-  private applyObjectTransform(
+  private applyCompanionTransform(
     sprite: Phaser.GameObjects.Image,
+    obj: WorldObject,
+    asset: AssetDefinition,
+    textureKey: string,
+    config = useEditorStore.getState().world.config
+  ): void {
+    const fp = getRotatedFootprint(asset.footprint, obj.rotation);
+    const anchorWorld = getAssetAnchorWorld(
+      obj.position,
+      fp,
+      asset.anchorMode ?? 'bottom',
+      config
+    );
+    const rotFlip = asset.directionTextures ? false : obj.rotation === 90 || obj.rotation === 270;
+    const effectiveFlipX = rotFlip !== Boolean(obj.flipX);
+    const originX = effectiveFlipX ? 1 - asset.anchor.x : asset.anchor.x;
+    const scale = (asset.renderScale ?? 1) * (obj.scale ?? 1);
+
+    sprite
+      .setTexture(this.resolveSpriteTextureKey(textureKey))
+      .setPosition(anchorWorld.x, anchorWorld.y)
+      .setOrigin(originX, asset.anchor.y)
+      .setFlipX(effectiveFlipX)
+      .setScale(scale);
+  }
+
+  private applyObjectTransform(
+    sprite: Phaser.GameObjects.Sprite,
     obj: WorldObject,
     asset: AssetDefinition,
     config = useEditorStore.getState().world.config
@@ -1135,19 +1354,30 @@ export class WorldScene extends Phaser.Scene {
       asset.anchorMode ?? 'bottom',
       config
     );
-    const rotFlip = obj.rotation === 90 || obj.rotation === 270;
+    const texKey = getDirectionTextureKey(asset, obj.rotation);
+    const resolvedKey = this.resolveSpriteTextureKey(texKey);
+    const rotFlip = asset.directionTextures ? false : obj.rotation === 90 || obj.rotation === 270;
     const effectiveFlipX = rotFlip !== Boolean(obj.flipX);
     const originX = effectiveFlipX ? 1 - asset.anchor.x : asset.anchor.x;
     const scale = (asset.renderScale ?? 1) * (obj.scale ?? 1);
 
     sprite
-      .setTexture(this.resolveSpriteTextureKey(asset.id))
+      .setTexture(resolvedKey)
       .setPosition(anchorWorld.x, anchorWorld.y)
       .setOrigin(originX, asset.anchor.y)
       .setFlipX(effectiveFlipX)
       .setScale(scale)
       .setData('baseScaleX', scale)
       .setData('baseScaleY', scale);
+
+    if (asset.animation && resolvedKey !== '__missing_asset') {
+      const animKey = ensureWalkingAnimation(this, resolvedKey, asset);
+      if (animKey && sprite.anims.currentAnim?.key !== animKey) {
+        sprite.play(animKey);
+      }
+    } else if (sprite.anims?.isPlaying) {
+      sprite.stop();
+    }
   }
 
   private playPlacementAnimation(objectId: string): void {
@@ -1217,8 +1447,8 @@ export class WorldScene extends Phaser.Scene {
           ? getAssetById(selectedAssetId)
           : undefined;
 
-    if (previewAsset && !this.textures.exists(previewAsset.id) && !this.failedAssetKeys.has(previewAsset.id)) {
-      this.ensureAssetTextures([previewAsset.id]);
+    if (previewAsset) {
+      this.ensureAssetTextures([previewAsset.id], true);
     }
 
     if (previewAsset && this.hoveredWorldPoint && this.previewSprite) {
@@ -1245,18 +1475,22 @@ export class WorldScene extends Phaser.Scene {
         previewAsset.anchorMode ?? 'bottom',
         world.config
       );
-      const rotFlip = previewRotation === 90 || previewRotation === 270;
+      const previewTexKey = getDirectionTextureKey(previewAsset, previewRotation);
+      const rotFlip = previewAsset.directionTextures
+        ? false
+        : previewRotation === 90 || previewRotation === 270;
       const effectiveFlipX = rotFlip !== Boolean(store.previewFlipX);
       const originX = effectiveFlipX ? 1 - previewAsset.anchor.x : previewAsset.anchor.x;
       const previewScale = (previewAsset.renderScale ?? 1) * (store.previewScale ?? 1);
       const isPendingPreview =
-        !this.textures.exists(previewAsset.id) && !this.failedAssetKeys.has(previewAsset.id);
+        !this.textures.exists(previewTexKey) && !this.failedAssetKeys.has(previewTexKey);
 
       if (isPendingPreview) {
         this.previewSprite.setVisible(false);
+        this.previewMarkingSprite?.setVisible(false);
       } else {
         this.previewSprite
-          .setTexture(this.resolveSpriteTextureKey(previewAsset.id))
+          .setTexture(this.resolveSpriteTextureKey(previewTexKey), previewAsset.animation ? 0 : undefined)
           .setPosition(anchorWorld.x, anchorWorld.y)
           .setOrigin(originX, previewAsset.anchor.y)
           .setFlipX(effectiveFlipX)
@@ -1264,6 +1498,25 @@ export class WorldScene extends Phaser.Scene {
           .setAlpha(0.68)
           .setTint(validation.valid ? 0x7ef29d : 0xff7070)
           .setVisible(true);
+
+        if (previewAsset.markingsOverlay && this.previewMarkingSprite) {
+          const markKey = `${previewAsset.id}__markings`;
+          if (this.textures.exists(markKey)) {
+            this.previewMarkingSprite
+              .setTexture(markKey)
+              .setPosition(anchorWorld.x, anchorWorld.y)
+              .setOrigin(originX, previewAsset.anchor.y)
+              .setFlipX(effectiveFlipX)
+              .setScale(previewScale)
+              .setAlpha(0.75)
+              .setTint(validation.valid ? 0xffffff : 0xff8080)
+              .setVisible(true);
+          } else {
+            this.previewMarkingSprite.setVisible(false);
+          }
+        } else {
+          this.previewMarkingSprite?.setVisible(false);
+        }
       }
 
       this.drawDiamondOutline(
@@ -1274,8 +1527,21 @@ export class WorldScene extends Phaser.Scene {
         validation.valid ? 0x10b981 : 0xef4444,
         0.24
       );
+
+      if (previewAsset.roadConnections && previewAsset.roadConnections.length > 0) {
+        const evals = evaluateRoadPlacementConnections(
+          previewAsset,
+          pos,
+          world.objects,
+          ASSET_MAP,
+          world.config,
+          movingObjectId ?? undefined
+        );
+        this.drawRoadConnectionMarkers(this.highlightGraphics!, evals);
+      }
     } else if (activeTool === 'decorate' && this.hoveredWorldPoint) {
       this.previewSprite?.setVisible(false);
+      this.previewMarkingSprite?.setVisible(false);
 
       const centerTile = worldToGrid(
         this.hoveredWorldPoint.x,
@@ -1303,6 +1569,7 @@ export class WorldScene extends Phaser.Scene {
       }
     } else if (activeTool === 'terrain' && this.hoveredWorldPoint) {
       this.previewSprite?.setVisible(false);
+      this.previewMarkingSprite?.setVisible(false);
 
       const anchor = getBrushAnchorFromWorld(
         this.hoveredWorldPoint,
@@ -1347,6 +1614,7 @@ export class WorldScene extends Phaser.Scene {
       }
     } else {
       this.previewSprite?.setVisible(false);
+      this.previewMarkingSprite?.setVisible(false);
 
       // Subtle single-tile cursor highlight when hovering ground in select/erase mode
       if (this.hoveredWorldPoint && activeTool !== 'move') {
@@ -1384,6 +1652,17 @@ export class WorldScene extends Phaser.Scene {
           0.16,
           0.95
         );
+        if (asset.roadConnections && asset.roadConnections.length > 0) {
+          const evals = evaluateRoadPlacementConnections(
+            asset,
+            selectedObj.position,
+            world.objects,
+            ASSET_MAP,
+            world.config,
+            selectedObj.id
+          );
+          this.drawRoadConnectionMarkers(this.selectionGraphics!, evals);
+        }
       }
     }
 
@@ -1473,6 +1752,33 @@ export class WorldScene extends Phaser.Scene {
       const start = gridToWorld(minX - 0.5, gy - 0.5, world.config);
       const end = gridToWorld(maxX - 0.5, gy - 0.5, world.config);
       g.lineBetween(start.x, start.y, end.x, end.y);
+    }
+  }
+
+  private drawRoadConnectionMarkers(
+    graphics: Phaser.GameObjects.Graphics,
+    evaluations: ReturnType<typeof evaluateRoadPlacementConnections>
+  ): void {
+    for (const item of evaluations) {
+      const { x, y } = item.worldPoint;
+      const fillColor =
+        item.status === 'matched'
+          ? 0x10b981
+          : item.status === 'class_mismatch'
+            ? 0xf43f5e
+            : 0xf59e0b;
+      const strokeColor =
+        item.status === 'matched'
+          ? 0xa7f3d0
+          : item.status === 'class_mismatch'
+            ? 0xfecdd3
+            : 0xfef08a;
+      const fillAlpha = item.status === 'open' ? 0.65 : 0.92;
+
+      graphics.fillStyle(fillColor, fillAlpha);
+      graphics.lineStyle(1.5, strokeColor, 0.95);
+      graphics.fillCircle(x, y, 4);
+      graphics.strokeCircle(x, y, 4);
     }
   }
 

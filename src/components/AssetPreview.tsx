@@ -6,6 +6,7 @@ import {
   getSubcategoryLabel,
 } from '../data/assetCatalog';
 import { useEditorStore } from '../store/editorStore';
+import { AssetThumbnail } from './AssetThumbnail';
 
 export const AssetPreview: React.FC = () => {
   const selectedAssetId = useEditorStore((s) => s.selectedAssetId);
@@ -55,12 +56,7 @@ export const AssetPreview: React.FC = () => {
       <div className="space-y-2.5 px-3 pb-3">
         <div className="flex gap-2.5">
           <div className="bg-asset-thumb flex h-24 w-28 shrink-0 items-center justify-center rounded-md border border-[#242c34] p-2">
-            <img
-              src={asset.image}
-              alt={asset.name}
-              className="max-h-full max-w-full object-contain"
-              draggable={false}
-            />
+            <AssetThumbnail asset={asset} />
           </div>
 
           <div className="min-w-0 flex-1 space-y-1">
@@ -101,14 +97,43 @@ export const AssetPreview: React.FC = () => {
           </div>
         </div>
 
-        {(asset.connections?.edges?.length || asset.connections?.axis) && (
-          <div className="flex items-center justify-between rounded-md border border-[#20272e] bg-[#161b20] px-2 py-1 text-[10.5px]">
-            <span className="text-slate-400">Connections</span>
-            <span className="font-mono text-sky-300">
-              {asset.connections.edges?.length
-                ? asset.connections.edges.join(' • ')
-                : asset.connections.axis}
-            </span>
+        {(asset.connections?.edges?.length ||
+          asset.connections?.axis ||
+          asset.roadConnections?.length ||
+          asset.animation) && (
+          <div className="space-y-1 rounded-md border border-[#20272e] bg-[#161b20] px-2 py-1 text-[10.5px]">
+            {(asset.roadConnections?.length ||
+              asset.connections?.edges?.length ||
+              asset.connections?.axis) && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400">Connections</span>
+                <span className="truncate font-mono text-sky-300">
+                  {asset.roadConnections?.length
+                    ? Array.from(
+                        new Set(asset.roadConnections.map((c) => c.edge))
+                      ).join(' • ')
+                    : asset.connections?.edges?.length
+                      ? asset.connections.edges.join(' • ')
+                      : asset.connections?.axis}
+                </span>
+              </div>
+            )}
+            {asset.roadClasses && asset.roadClasses.length > 0 && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400">Road Class</span>
+                <span className="truncate font-mono text-emerald-300">
+                  {asset.roadClasses.join(', ')}
+                </span>
+              </div>
+            )}
+            {asset.animation && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400">Walk Cycle</span>
+                <span className="font-mono text-amber-300">
+                  {asset.animation.frames}f @ {asset.animation.suggestedFps ?? 6} fps
+                </span>
+              </div>
+            )}
           </div>
         )}
 

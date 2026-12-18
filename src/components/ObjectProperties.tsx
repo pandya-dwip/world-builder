@@ -17,7 +17,9 @@ import {
   getSubcategoryLabel,
 } from '../data/assetCatalog';
 import { getRotatedFootprint } from '../engine/isoMath';
+import { rotationToIsoDirection } from '../engine/roadSystem';
 import { useEditorStore } from '../store/editorStore';
+import { AssetThumbnail } from './AssetThumbnail';
 import type { WorldObject } from '../types/world';
 
 interface ObjectPropertiesProps {
@@ -58,12 +60,7 @@ export const ObjectProperties: React.FC<ObjectPropertiesProps> = ({ object }) =>
       {/* Header Identity Card */}
       <div className="flex items-start gap-3 rounded-lg border border-[#242b33] bg-[#161b20] p-2.5">
         <div className="bg-asset-thumb flex h-16 w-16 shrink-0 items-center justify-center rounded-md border border-[#272f38] p-1.5">
-          <img
-            src={asset.image}
-            alt={asset.name}
-            className="max-h-full max-w-full object-contain"
-            draggable={false}
-          />
+          <AssetThumbnail asset={asset} />
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-xs font-semibold text-slate-100">
@@ -184,7 +181,13 @@ export const ObjectProperties: React.FC<ObjectPropertiesProps> = ({ object }) =>
                 className="flex items-center justify-center gap-1.5 rounded-md border border-[#283038] bg-[#171c21] px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-[#20272e] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <RotateCw className="h-3.5 w-3.5" />
-                <span>Rotate ({object.rotation}°)</span>
+                <span>
+                  {asset.directionTextures
+                    ? `Facing ${rotationToIsoDirection(object.rotation)}`
+                    : asset.orientationVariants?.length
+                      ? 'Cycle Variant (R)'
+                      : `Rotate (${object.rotation}°)`}
+                </span>
               </button>
             )}
 

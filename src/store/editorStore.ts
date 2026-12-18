@@ -20,6 +20,7 @@ import {
   paintTerrainBrush,
   validatePlacement,
 } from '../engine/worldModel';
+import { getNextOrientationVariantId } from '../engine/roadSystem';
 import type { SavedWorldSummary } from '../persistence/indexedDbStorage';
 import type {
   AssetCategory,
@@ -447,6 +448,18 @@ export const useEditorStore = create<EditorState>((set, get) => ({
             state.world.objects.find((o) => o.id === state.movingObjectId)?.assetId
           )
         : getAssetById(state.selectedAssetId);
+
+      // For modular road/marking/plate pieces, cycling orientationVariants swaps cleanly to the next oriented piece
+      if (!state.movingObjectId && activeAsset?.orientationVariants && activeAsset.orientationVariants.length > 1) {
+        const nextVariantId = getNextOrientationVariantId(activeAsset);
+        if (nextVariantId && getAssetById(nextVariantId)) {
+          return {
+            selectedAssetId: nextVariantId,
+            previewRotation: 0,
+          };
+        }
+      }
+
       if (activeAsset && !activeAsset.rotatable) {
         return {};
       }
@@ -854,6 +867,42 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
     const asset = getAssetById(existing.assetId);
     if (!asset?.rotatable) return false;
+
+    const nextVariantId = getNextOrientationVariantId(asset);
+    const nextAsset = nextVariantId ? getAssetById(nextVariantId) : undefined;
+
+    if (nextAsset) {
+      const validation = validatePlacement(
+        state.world,
+        nextAsset,
+        existing.position,
+        0,
+        existing.placementMode,
+        ASSET_MAP,
+        existing.id
+      );
+
+      if (!validation.valid) {
+        set({ lastError: 'Not enough space to rotate road piece here.' });
+        return false;
+      }
+
+      const snapshot = createSnapshot(state.world);
+      const nextObjects = state.world.objects.map((obj) =>
+        obj.id === existing.id ? { ...obj, assetId: nextAsset.id, rotation: 0 as BuildingRotation } : obj
+      );
+
+      set({
+        world: { ...state.world, objects: nextObjects },
+        worldRevision: state.worldRevision + 1,
+        selectedAssetId: nextAsset.id,
+        previewRotation: 0,
+        historyPast: pushSnapshot(state.historyPast, snapshot),
+        historyFuture: [],
+        lastError: null,
+      });
+      return true;
+    }
 
     const nextRotation = nextRotationMap[existing.rotation];
     const validation = validatePlacement(

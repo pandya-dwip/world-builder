@@ -44,8 +44,8 @@ describe('Nature_Asset_Pack_01 & decoration system', () => {
     const natureClusters = getAssetsByCategory('nature', '', 'cluster');
     const decorationsAll = getAssetsByCategory('decorations', '', 'all');
 
-    // 3 starter houses + 20 Pack 01 + 284 Pack 02 + 109 Pack 03 = 416 active catalog assets
-    expect(ASSET_CATALOG).toHaveLength(416);
+    // 3 starter houses + 20 Pack 01 + 284 Pack 02 + 109 Pack 03 + 453 Roads Pack 03 = 869 active catalog assets
+    expect(ASSET_CATALOG).toHaveLength(869);
     expect(natureIndividuals).toHaveLength(12); // 5 trees + 3 bushes/grass + 1 flowers + 3 rocks
     expect(natureClusters).toHaveLength(4); // 3 forest clusters + 1 rocks&veg cluster
     expect(natureAll).toHaveLength(16);

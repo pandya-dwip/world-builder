@@ -26,7 +26,9 @@ export function computeDepthOrder(
   objects: readonly WorldObject[],
   assetLookup: ReadonlyMap<string, AssetDefinition>,
   baseDepth = 100,
-  groundBaseDepth = 10
+  groundBaseDepth = 10,
+  groundOverlayBaseDepth = 2500,
+  groundDecalBaseDepth = 3800
 ): Map<string, number> {
   const depthMap = new Map<string, number>();
   if (objects.length === 0) {
@@ -34,19 +36,31 @@ export function computeDepthOrder(
   }
 
   const groundObjects: WorldObject[] = [];
+  const overlayObjects: WorldObject[] = [];
+  const decalObjects: WorldObject[] = [];
   const structureObjects: WorldObject[] = [];
 
   for (const obj of objects) {
     const asset = assetLookup.get(obj.assetId);
     if (asset?.surfaceLayer === 'ground') {
       groundObjects.push(obj);
+    } else if (asset?.surfaceLayer === 'ground-overlay') {
+      overlayObjects.push(obj);
+    } else if (asset?.surfaceLayer === 'ground-decal') {
+      decalObjects.push(obj);
     } else {
       structureObjects.push(obj);
     }
   }
 
-  sortGroupPainterOrder(groundObjects, assetLookup, groundBaseDepth, depthMap);
-  sortGroupPainterOrder(structureObjects, assetLookup, baseDepth, depthMap);
+  const groundSpan = Math.max(100, groundOverlayBaseDepth - groundBaseDepth - 50);
+  const overlaySpan = Math.max(100, groundDecalBaseDepth - groundOverlayBaseDepth - 50);
+  const decalSpan = 1000;
+
+  sortGroupPainterOrder(groundObjects, assetLookup, groundBaseDepth, depthMap, groundSpan);
+  sortGroupPainterOrder(overlayObjects, assetLookup, groundOverlayBaseDepth, depthMap, overlaySpan);
+  sortGroupPainterOrder(decalObjects, assetLookup, groundDecalBaseDepth, depthMap, decalSpan);
+  sortGroupPainterOrder(structureObjects, assetLookup, baseDepth, depthMap, 80000);
 
   return depthMap;
 }
@@ -55,7 +69,8 @@ function sortGroupPainterOrder(
   objects: readonly WorldObject[],
   assetLookup: ReadonlyMap<string, AssetDefinition>,
   baseDepth: number,
-  depthMap: Map<string, number>
+  depthMap: Map<string, number>,
+  tierSpan = 50000
 ): void {
   if (objects.length === 0) return;
 
@@ -137,9 +152,10 @@ function sortGroupPainterOrder(
     }
   }
 
+  const step = orderedIndices.length > 0 ? Math.min(1, tierSpan / orderedIndices.length) : 1;
   for (let rank = 0; rank < orderedIndices.length; rank++) {
     const box = boxes[orderedIndices[rank]!]!;
-    depthMap.set(box.id, baseDepth + rank);
+    depthMap.set(box.id, baseDepth + rank * step);
   }
 }
 

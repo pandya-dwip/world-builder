@@ -24,9 +24,9 @@ describe('M3-B Nature_Asset_Pack_02 & Architectural Integration', () => {
     useEditorStore.getState().resetStoreForTesting();
   });
 
-  it('registers all 307 baseline assets plus Pack 03 uniquely across 12 enabled categories', () => {
-    expect(ASSET_CATALOG).toHaveLength(416);
-    expect(ASSET_CATEGORIES).toHaveLength(12);
+  it('registers all 307 baseline assets plus Nature Pack 03 and Roads Pack 03 uniquely across 17 enabled categories', () => {
+    expect(ASSET_CATALOG).toHaveLength(869);
+    expect(ASSET_CATEGORIES).toHaveLength(17);
     expect(ASSET_CATEGORIES.every((c) => c.available)).toBe(true);
 
     expect(getAssetsByCategory('residential')).toHaveLength(73);
@@ -76,8 +76,8 @@ describe('M3-B Nature_Asset_Pack_02 & Architectural Integration', () => {
     expect(woodenBridge.connections?.edges).toEqual(['NW', 'SE']);
     expect(woodenBridge.rotatable).toBe(true);
 
-    expect(getAssetsByFilter({ typeFilter: 'modular' }).length).toBe(87); // 82 Pack 02 + 5 Pack 03
-    expect(getAssetsByFilter({ typeFilter: 'cluster' }).length).toBe(31); // 18 prior + 5 Estates + 8 Residential Compositions
+    expect(getAssetsByFilter({ typeFilter: 'modular' }).length).toBe(373); // 82 Pack 02 + 5 Nature Pack 03 + 286 Roads Pack 03
+    expect(getAssetsByFilter({ typeFilter: 'cluster' }).length).toBe(36); // 18 prior + 5 Estates + 8 Residential + 5 Pedestrian Groups
   });
 
   it('enforces large mansion and composition footprints across chunk boundaries', () => {
