@@ -50,7 +50,9 @@ import type {
   WorldObject,
   WorldPosition,
 } from '../types/world';
+import { DEFAULT_ENVIRONMENT_SETTINGS } from '../engine/environmentSystem';
 import { ChunkedTerrainRenderer } from './TerrainRenderer';
+import { LivingWorldController } from './LivingWorldController';
 
 const MIN_ZOOM = 0.35;
 const MAX_ZOOM = 2.5;
@@ -73,6 +75,7 @@ interface RenderedObjectEntry {
 
 export class WorldScene extends Phaser.Scene {
   private terrainRenderer: ChunkedTerrainRenderer | null = null;
+  private livingWorld: LivingWorldController | null = null;
   private skirtGraphics: Phaser.GameObjects.Graphics | null = null;
   private gridGraphics: Phaser.GameObjects.Graphics | null = null;
   private highlightGraphics: Phaser.GameObjects.Graphics | null = null;
@@ -109,6 +112,7 @@ export class WorldScene extends Phaser.Scene {
   private fileErrorHandler: ((file: { key?: string }) => void) | null = null;
   private lastViewportWidth = 0;
   private lastViewportHeight = 0;
+  private clockSyncAccumulatorSec = 0;
 
   constructor() {
     super({ key: 'WorldScene' });
@@ -206,8 +210,9 @@ export class WorldScene extends Phaser.Scene {
       .setDepth(DEPTH_PREVIEW)
       .setVisible(false);
 
-    // 4. Camera bounds and initial framing
+    // 4. Camera bounds and initial framing & Living World layer
     this.configureCamera(state.world.config);
+    this.livingWorld = new LivingWorldController(this);
 
     // 5. Initial object sync
     this.sceneInitialized = true;
@@ -339,6 +344,30 @@ export class WorldScene extends Phaser.Scene {
     this.lastViewportHeight = newH;
   }
 
+  update(_time: number, delta: number): void {
+    if (!this.sceneInitialized || !this.livingWorld) return;
+    if (typeof document !== 'undefined' && document.hidden) {
+      this.clockSyncAccumulatorSec = 0;
+      return;
+    }
+
+    const dtSec = Math.min(Math.max(delta / 1000, 0), 0.2);
+    const store = useEditorStore.getState();
+    const env = store.world.environment ?? DEFAULT_ENVIRONMENT_SETTINGS;
+
+    // Throttle React store clock updates cleanly so 60fps animations never spam React renders
+    const syncIntervalSec = env.timeSpeed >= 5 ? 0.1 : 0.25;
+    this.clockSyncAccumulatorSec += dtSec;
+    if (this.clockSyncAccumulatorSec >= syncIntervalSec) {
+      const elapsed = this.clockSyncAccumulatorSec;
+      this.clockSyncAccumulatorSec = 0;
+      store.advanceEnvironmentClock(elapsed);
+    }
+
+    const latestEnv = useEditorStore.getState().world.environment ?? DEFAULT_ENVIRONMENT_SETTINGS;
+    this.livingWorld.update(latestEnv, dtSec, this.objectSprites);
+  }
+
   private cleanup(): void {
     this.sceneInitialized = false;
     this.isPaintingTerrain = false;
@@ -370,6 +399,8 @@ export class WorldScene extends Phaser.Scene {
 
     this.terrainRenderer?.destroy();
     this.terrainRenderer = null;
+    this.livingWorld?.destroy();
+    this.livingWorld = null;
 
     for (const entry of this.objectSprites.values()) {
       entry.sprite.destroy();
@@ -1050,6 +1081,8 @@ export class WorldScene extends Phaser.Scene {
         this.objectSprites.delete(id);
       }
     }
+
+    this.livingWorld?.syncWorldObjects(objects, this.objectSprites, config);
   }
 
   private ensureFallbackTexture(): void {
@@ -1112,7 +1145,9 @@ export class WorldScene extends Phaser.Scene {
       .setPosition(anchorWorld.x, anchorWorld.y)
       .setOrigin(originX, asset.anchor.y)
       .setFlipX(effectiveFlipX)
-      .setScale(scale);
+      .setScale(scale)
+      .setData('baseScaleX', scale)
+      .setData('baseScaleY', scale);
   }
 
   private playPlacementAnimation(objectId: string): void {

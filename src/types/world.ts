@@ -224,6 +224,44 @@ export interface WorldObject {
 export type ThumbnailDensity = 'compact' | 'comfortable' | 'spacious';
 export type AssetLibraryViewMode = 'all' | 'favorites' | 'recent';
 
+export type TimePeriod = 'morning' | 'day' | 'evening' | 'night';
+export type TimeCycleMode = 'auto' | 'manual';
+export type TimeSpeed = 1 | 2 | 5 | 10;
+export type WeatherType = 'sunny' | 'cloudy' | 'rainy' | 'foggy' | 'snowy';
+export type LightingMode = 'auto' | 'manual';
+export type RightInspectorTab = 'inspector' | 'environment';
+
+export interface EnvironmentEffectsConfig {
+  enabled: boolean;
+  vegetationWind: boolean;
+  waterAnimation: boolean;
+  chimneySmoke: boolean;
+  birdsAndButterflies: boolean;
+  nightLights: boolean;
+}
+
+export interface EnvironmentSettings {
+  /** In-game 24-hour clock time in minutes [0, 1440) */
+  currentTimeMinutes: number;
+  currentDay: number;
+  cycleMode: TimeCycleMode;
+  isPaused: boolean;
+  timeSpeed: TimeSpeed;
+  /** Real-world minutes for a full 24h in-game day (default 20) */
+  dayDurationMinutes: number;
+  weatherType: WeatherType;
+  /** Weather strength multiplier 0..1 */
+  weatherIntensity: number;
+  /** Fog density 0..1 */
+  fogDensity: number;
+  /** Wind strength 0..1 */
+  windIntensity: number;
+  lightingMode: LightingMode;
+  /** Ambient brightness multiplier 0.4..1.4 */
+  ambientBrightness: number;
+  effects: EnvironmentEffectsConfig;
+}
+
 export interface ChunkCoord {
   cx: number;
   cy: number;
@@ -252,6 +290,7 @@ export interface WorldData {
   name: string;
   seed?: number;
   variationSettings?: WorldVariationSettings;
+  environment?: EnvironmentSettings;
   config: WorldConfig;
   chunks: Record<string, WorldChunk>;
   objects: WorldObject[];

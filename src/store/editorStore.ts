@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 import { ASSET_MAP, getAssetById } from '../data/assetCatalog';
 import {
+  cloneEnvironmentSettings,
+  DEFAULT_ENVIRONMENT_SETTINGS,
+  stepEnvironmentClock,
+} from '../engine/environmentSystem';
+import {
   DEFAULT_NATURE_BRUSH_CONFIG,
   findObjectsInBrushRadius,
   generateNatureBrushObjects,
@@ -23,10 +28,13 @@ import type {
   AssetTypeFilter,
   BuildingRotation,
   EditorTool,
+  EnvironmentEffectsConfig,
+  EnvironmentSettings,
   GridPoint,
   GrassVariantId,
   NatureBrushConfig,
   PlacementMode,
+  RightInspectorTab,
   StoneStepVariantId,
   TerrainBrushCategory,
   TerrainBrushSize,
@@ -80,6 +88,7 @@ export interface EditorState {
   assetPanelOpen: boolean;
   leftPanelOpen: boolean;
   rightPanelOpen: boolean;
+  rightInspectorTab: RightInspectorTab;
   assetSheetHeight: number;
   rightPanelWidth: number;
   thumbnailDensity: ThumbnailDensity;
@@ -144,6 +153,7 @@ export interface EditorState {
   setAssetPanelOpen: (open: boolean) => void;
   setLeftPanelOpen: (open: boolean) => void;
   setRightPanelOpen: (open: boolean) => void;
+  setRightInspectorTab: (tab: RightInspectorTab) => void;
   setAssetSheetHeight: (height: number) => void;
   setRightPanelWidth: (width: number) => void;
   resetPanelLayout: () => void;
@@ -225,6 +235,13 @@ export interface EditorState {
   applyNatureBrushAt: (centerGx: number, centerGy: number) => number;
   endNatureStroke: () => void;
 
+  // Environment actions (Milestone 05)
+  updateEnvironment: (partial: Partial<EnvironmentSettings>) => void;
+  updateEnvironmentEffects: (partial: Partial<EnvironmentEffectsConfig>) => void;
+  setEnvironmentTime: (minutes: number, switchToManual?: boolean) => void;
+  clearWeather: () => void;
+  advanceEnvironmentClock: (deltaSeconds: number) => void;
+
   undo: () => void;
   redo: () => void;
   resetStoreForTesting: () => void;
@@ -293,6 +310,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   assetPanelOpen: true,
   leftPanelOpen: true,
   rightPanelOpen: true,
+  rightInspectorTab: 'inspector',
   assetSheetHeight: 320,
   rightPanelWidth: 300,
   thumbnailDensity: 'comfortable',
@@ -377,11 +395,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   selectObject: (objectId) =>
-    set({
+    set((state) => ({
       selectedObjectId: objectId,
       movingObjectId: null,
+      rightInspectorTab: objectId ? 'inspector' : state.rightInspectorTab,
       lastError: null,
-    }),
+    })),
 
   startMovingObject: (objectId) =>
     set((state) => {
@@ -455,6 +474,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setAssetPanelOpen: (open) => set({ assetPanelOpen: open, leftPanelOpen: open }),
   setLeftPanelOpen: (open) => set({ leftPanelOpen: open, assetPanelOpen: open }),
   setRightPanelOpen: (open) => set({ rightPanelOpen: open }),
+  setRightInspectorTab: (tab) => set({ rightInspectorTab: tab, rightPanelOpen: true }),
   setAssetSheetHeight: (height) =>
     set({ assetSheetHeight: Math.max(200, Math.min(720, Math.round(height))) }),
   setRightPanelWidth: (width) =>
@@ -503,10 +523,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   hydrateWorld: (world, options) =>
     set((state) => {
       const variation = world.variationSettings ?? DEFAULT_VARIATION_SETTINGS;
+      const environment = cloneEnvironmentSettings(world.environment);
       const hydratedWorld: WorldData = {
         ...world,
         seed: world.seed ?? computeWorldSeed(world.id),
         variationSettings: { ...variation },
+        environment,
       };
       return {
         world: hydratedWorld,
@@ -1130,6 +1152,72 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
   },
 
+  updateEnvironment: (partial) =>
+    set((state) => {
+      const current = state.world.environment ?? DEFAULT_ENVIRONMENT_SETTINGS;
+      const nextEnv = cloneEnvironmentSettings({
+        ...current,
+        ...partial,
+        effects: partial.effects
+          ? { ...current.effects, ...partial.effects }
+          : current.effects,
+      });
+      return {
+        world: { ...state.world, environment: nextEnv },
+        worldRevision: state.worldRevision + 1,
+      };
+    }),
+
+  updateEnvironmentEffects: (partial) =>
+    set((state) => {
+      const current = state.world.environment ?? DEFAULT_ENVIRONMENT_SETTINGS;
+      const nextEnv = cloneEnvironmentSettings({
+        ...current,
+        effects: { ...current.effects, ...partial },
+      });
+      return {
+        world: { ...state.world, environment: nextEnv },
+        worldRevision: state.worldRevision + 1,
+      };
+    }),
+
+  setEnvironmentTime: (minutes, switchToManual = false) =>
+    set((state) => {
+      const current = state.world.environment ?? DEFAULT_ENVIRONMENT_SETTINGS;
+      const nextEnv = cloneEnvironmentSettings({
+        ...current,
+        currentTimeMinutes: minutes,
+        ...(switchToManual ? { cycleMode: 'manual' as const } : {}),
+      });
+      return {
+        world: { ...state.world, environment: nextEnv },
+        worldRevision: state.worldRevision + 1,
+      };
+    }),
+
+  clearWeather: () =>
+    set((state) => {
+      const current = state.world.environment ?? DEFAULT_ENVIRONMENT_SETTINGS;
+      const nextEnv = cloneEnvironmentSettings({
+        ...current,
+        weatherType: 'sunny',
+      });
+      return {
+        world: { ...state.world, environment: nextEnv },
+        worldRevision: state.worldRevision + 1,
+      };
+    }),
+
+  advanceEnvironmentClock: (deltaSeconds) =>
+    set((state) => {
+      const current = state.world.environment ?? DEFAULT_ENVIRONMENT_SETTINGS;
+      const stepped = stepEnvironmentClock(current, deltaSeconds);
+      if (stepped === current) return {};
+      return {
+        world: { ...state.world, environment: stepped },
+      };
+    }),
+
   undo: () =>
     set((state) => {
       if (state.historyPast.length === 0) return {};
@@ -1218,6 +1306,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       assetPanelOpen: true,
       leftPanelOpen: true,
       rightPanelOpen: true,
+      rightInspectorTab: 'inspector',
       assetSheetHeight: 320,
       rightPanelWidth: 300,
       thumbnailDensity: 'comfortable',

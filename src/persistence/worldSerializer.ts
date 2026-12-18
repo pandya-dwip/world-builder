@@ -1,4 +1,5 @@
 import { ASSET_MAP, mapLegacyAssetId } from '../data/assetCatalog';
+import { cloneEnvironmentSettings } from '../engine/environmentSystem';
 import { getRotatedFootprint } from '../engine/isoMath';
 import {
   computeTerrainVariation,
@@ -19,6 +20,7 @@ import type {
   AssetDefinition,
   AssetKind,
   BuildingRotation,
+  EnvironmentSettings,
   GrassVariantId,
   GridFootprint,
   PlacementMode,
@@ -35,8 +37,8 @@ import type {
   WorldVariationSettings,
 } from '../types/world';
 
-export const WORLD_SCHEMA_VERSION = 2;
-export const SUPPORTED_LEGACY_SCHEMA_VERSIONS = new Set<number>([1]);
+export const WORLD_SCHEMA_VERSION = 3;
+export const SUPPORTED_LEGACY_SCHEMA_VERSIONS = new Set<number>([1, 2]);
 
 const VALID_TERRAIN_TYPES = new Set<TerrainType>(['grass', 'dirt', 'sand', 'stone']);
 const VALID_ROTATIONS = new Set<BuildingRotation>([0, 90, 180, 270]);
@@ -83,6 +85,7 @@ export interface SerializedWorldData {
   name: string;
   seed?: number;
   variationSettings?: WorldVariationSettings;
+  environment?: EnvironmentSettings;
   exportedAt?: string;
   metadata: {
     app: 'Isometric World Builder';
@@ -204,6 +207,7 @@ export function serializeWorld(
     variationSettings: world.variationSettings
       ? { ...world.variationSettings }
       : { ...DEFAULT_VARIATION_SETTINGS },
+    environment: cloneEnvironmentSettings(world.environment),
     metadata: {
       app: 'Isometric World Builder',
       tileCount,
@@ -499,6 +503,9 @@ export function deserializeWorld(
         ? raw.seed
         : computeWorldSeed(worldId),
     variationSettings,
+    environment: cloneEnvironmentSettings(
+      isPlainObject(raw.environment) ? (raw.environment as Partial<EnvironmentSettings>) : undefined
+    ),
     config,
     chunks,
     objects: [],

@@ -17,6 +17,7 @@ import type {
   WorldObject,
   WorldPosition,
 } from '../types/world';
+import { cloneEnvironmentSettings } from './environmentSystem';
 import { getAssetById, isBridgeAsset, isWaterSurfaceAsset } from '../data/assetCatalog';
 import {
   DEFAULT_WORLD_CONFIG,
@@ -97,6 +98,7 @@ export function createInitialWorld(
     name,
     seed,
     variationSettings: { ...DEFAULT_VARIATION_SETTINGS },
+    environment: cloneEnvironmentSettings(),
     config: { ...config },
     chunks,
     objects: [],

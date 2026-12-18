@@ -83,7 +83,7 @@ export const ToolDock: React.FC = () => {
 
   const setActiveTool = useEditorStore((s) => s.setActiveTool);
   const setLeftPanelOpen = useEditorStore((s) => s.setLeftPanelOpen);
-  const setRightPanelOpen = useEditorStore((s) => s.setRightPanelOpen);
+  const setRightInspectorTab = useEditorStore((s) => s.setRightInspectorTab);
   const toggleGridSnapping = useEditorStore((s) => s.toggleGridSnapping);
   const startMovingObject = useEditorStore((s) => s.startMovingObject);
   const clearError = useEditorStore((s) => s.clearError);
@@ -93,7 +93,7 @@ export const ToolDock: React.FC = () => {
     if (tool.id === 'build') {
       setLeftPanelOpen(true);
     } else if (tool.id === 'terrain' || tool.id === 'decorate') {
-      setRightPanelOpen(true);
+      setRightInspectorTab('inspector');
     }
   };
 

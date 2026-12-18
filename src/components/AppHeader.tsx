@@ -4,11 +4,15 @@ import {
   Castle,
   CheckCircle2,
   CircleDot,
+  Cloud,
+  CloudFog,
+  CloudRain,
   Download,
   FolderOpen,
   Grid3x3,
   Loader2,
   Minus,
+  Moon,
   PanelBottomClose,
   PanelBottomOpen,
   PanelRightClose,
@@ -17,8 +21,18 @@ import {
   Redo2,
   Save,
   Settings,
+  Snowflake,
+  Sun,
+  Sunrise,
+  Sunset,
   Undo2,
 } from 'lucide-react';
+import {
+  DEFAULT_ENVIRONMENT_SETTINGS,
+  formatClockTime,
+  getTimePeriod,
+  WEATHER_DEFINITIONS,
+} from '../engine/environmentSystem';
 import { persistenceController } from '../persistence/persistenceController';
 import { exportWorldToJson } from '../persistence/worldSerializer';
 import { useEditorStore } from '../store/editorStore';
@@ -43,6 +57,8 @@ export const AppHeader: React.FC = () => {
   const alwaysShowGrid = useEditorStore((s) => s.alwaysShowGrid);
   const leftPanelOpen = useEditorStore((s) => s.leftPanelOpen);
   const rightPanelOpen = useEditorStore((s) => s.rightPanelOpen);
+  const rightInspectorTab = useEditorStore((s) => s.rightInspectorTab);
+  const env = useEditorStore((s) => s.world.environment ?? DEFAULT_ENVIRONMENT_SETTINGS);
   const saveStatus = useEditorStore((s) => s.saveStatus);
   const hasUnsavedChanges = useEditorStore((s) => s.hasUnsavedChanges);
   const lastSavedAt = useEditorStore((s) => s.lastSavedAt);
@@ -54,6 +70,7 @@ export const AppHeader: React.FC = () => {
   const setAlwaysShowGrid = useEditorStore((s) => s.setAlwaysShowGrid);
   const setLeftPanelOpen = useEditorStore((s) => s.setLeftPanelOpen);
   const setRightPanelOpen = useEditorStore((s) => s.setRightPanelOpen);
+  const setRightInspectorTab = useEditorStore((s) => s.setRightInspectorTab);
   const setSettingsOpen = useEditorStore((s) => s.setSettingsOpen);
   const setWorldManagerOpen = useEditorStore((s) => s.setWorldManagerOpen);
 
@@ -239,8 +256,58 @@ export const AppHeader: React.FC = () => {
         </div>
       </div>
 
-      {/* Right: Honest Save State, Save, Export, Settings, Right Panel Toggle */}
+      {/* Right: Live Clock/Weather, Honest Save State, Save, Export, Settings, Right Panel Toggle */}
       <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => {
+            if (rightPanelOpen && rightInspectorTab === 'environment') {
+              setRightPanelOpen(false);
+            } else {
+              setRightInspectorTab('environment');
+            }
+          }}
+          data-testid="header-environment-button"
+          title="Environment controls: time cycle, weather & effects"
+          className={`hidden h-8 items-center gap-1.5 rounded-md border px-2 text-[11px] font-medium transition md:flex ${
+            rightPanelOpen && rightInspectorTab === 'environment'
+              ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-200'
+              : 'border-[#262e36] bg-[#181d22] text-slate-200 hover:border-[#36414c] hover:bg-[#1f262d]'
+          }`}
+        >
+          {(() => {
+            const p = getTimePeriod(env.currentTimeMinutes);
+            const TimeIcon =
+              p === 'morning' ? Sunrise : p === 'day' ? Sun : p === 'evening' ? Sunset : Moon;
+            const WeatherIcon =
+              env.weatherType === 'cloudy'
+                ? Cloud
+                : env.weatherType === 'rainy'
+                  ? CloudRain
+                  : env.weatherType === 'foggy'
+                    ? CloudFog
+                    : env.weatherType === 'snowy'
+                      ? Snowflake
+                      : null;
+            return (
+              <>
+                <TimeIcon className="h-3.5 w-3.5 text-amber-300" />
+                <span className="font-mono tabular-nums">
+                  {formatClockTime(env.currentTimeMinutes)}
+                </span>
+                <span className="text-slate-500">•</span>
+                <span className="text-slate-300">Day {env.currentDay}</span>
+                {WeatherIcon && <WeatherIcon className="h-3.5 w-3.5 text-sky-300" />}
+                {!WeatherIcon && (
+                  <span className="hidden text-slate-400 xl:inline">
+                    {WEATHER_DEFINITIONS[env.weatherType].label}
+                  </span>
+                )}
+              </>
+            );
+          })()}
+        </button>
+
         <div
           data-testid="save-status-indicator"
           title={

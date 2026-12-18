@@ -6,10 +6,12 @@ import {
   Layers,
   PanelRightClose,
   RotateCcw,
+  SunMoon,
 } from 'lucide-react';
 import { getAssetById } from '../data/assetCatalog';
 import { getWorldTileDimensions } from '../engine/worldModel';
 import { useEditorStore } from '../store/editorStore';
+import { EnvironmentPanel } from './EnvironmentPanel';
 import { NatureBrushPanel } from './NatureBrushPanel';
 import { ObjectProperties } from './ObjectProperties';
 import { TerrainPanel } from './TerrainPanel';
@@ -38,6 +40,7 @@ const SHORTCUTS: Array<[string, string]> = [
 
 export const InspectorPanel: React.FC = () => {
   const isOpen = useEditorStore((s) => s.rightPanelOpen);
+  const rightInspectorTab = useEditorStore((s) => s.rightInspectorTab);
   const panelWidth = useEditorStore((s) => s.rightPanelWidth);
   const world = useEditorStore((s) => s.world);
   const activeTool = useEditorStore((s) => s.activeTool);
@@ -49,6 +52,7 @@ export const InspectorPanel: React.FC = () => {
   const cameraActions = useEditorStore((s) => s.cameraActions);
 
   const setRightPanelOpen = useEditorStore((s) => s.setRightPanelOpen);
+  const setRightInspectorTab = useEditorStore((s) => s.setRightInspectorTab);
   const setRightPanelWidth = useEditorStore((s) => s.setRightPanelWidth);
   const setAlwaysShowGrid = useEditorStore((s) => s.setAlwaysShowGrid);
   const toggleGridSnapping = useEditorStore((s) => s.toggleGridSnapping);
@@ -106,37 +110,73 @@ export const InspectorPanel: React.FC = () => {
         }`}
       />
 
-      {/* Panel Header */}
-      <div className="flex shrink-0 items-center justify-between border-b border-[#222930] px-3.5 py-2.5">
-        <div>
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-200">
-            {selectedObject
-              ? 'Object Inspector'
-              : activeTool === 'terrain'
-                ? 'Terrain Inspector'
-                : activeTool === 'decorate'
-                  ? 'Brush Inspector'
-                  : 'World Inspector'}
-          </h2>
-          <p className="text-[11px] text-slate-400">
-            {selectedObject
-              ? 'Properties & transforms'
-              : TOOL_LABELS[activeTool] ?? 'Editor overview'}
-          </p>
+      {/* Panel Header + Mode Tabs */}
+      <div className="shrink-0 border-b border-[#222930] px-3 pt-2.5 pb-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="truncate text-xs font-semibold uppercase tracking-wider text-slate-200">
+              {rightInspectorTab === 'environment'
+                ? 'Living World'
+                : selectedObject
+                  ? 'Object Inspector'
+                  : activeTool === 'terrain'
+                    ? 'Terrain Inspector'
+                    : activeTool === 'decorate'
+                      ? 'Brush Inspector'
+                      : 'World Inspector'}
+            </h2>
+            <p className="truncate text-[11px] text-slate-400">
+              {rightInspectorTab === 'environment'
+                ? 'Day cycle, weather & effects'
+                : selectedObject
+                  ? 'Properties & transforms'
+                  : TOOL_LABELS[activeTool] ?? 'Editor overview'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRightPanelOpen(false)}
+            title="Collapse Inspector Panel"
+            aria-label="Collapse Inspector Panel"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-slate-400 transition hover:bg-[#1f262d] hover:text-slate-100"
+          >
+            <PanelRightClose className="h-4 w-4" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setRightPanelOpen(false)}
-          title="Collapse Inspector Panel"
-          aria-label="Collapse Inspector Panel"
-          className="flex h-7 w-7 items-center justify-center rounded text-slate-400 transition hover:bg-[#1f262d] hover:text-slate-100"
-        >
-          <PanelRightClose className="h-4 w-4" />
-        </button>
+
+        <div className="mt-2 grid grid-cols-2 gap-1 rounded-md border border-[#242b32] bg-[#0f1316] p-0.5 text-[11px]">
+          <button
+            type="button"
+            onClick={() => setRightInspectorTab('inspector')}
+            data-testid="tab-inspector"
+            className={`rounded py-1 font-medium transition ${
+              rightInspectorTab === 'inspector'
+                ? 'bg-[#1f272e] text-slate-100 ring-1 ring-[#34404b]'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Inspector
+          </button>
+          <button
+            type="button"
+            onClick={() => setRightInspectorTab('environment')}
+            data-testid="tab-environment"
+            className={`flex items-center justify-center gap-1 rounded py-1 font-medium transition ${
+              rightInspectorTab === 'environment'
+                ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/35'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <SunMoon className="h-3 w-3" />
+            <span>Environment</span>
+          </button>
+        </div>
       </div>
 
       {/* Contextual Body */}
-      {selectedObject ? (
+      {rightInspectorTab === 'environment' ? (
+        <EnvironmentPanel />
+      ) : selectedObject ? (
         <ObjectProperties object={selectedObject} />
       ) : activeTool === 'terrain' ? (
         <TerrainPanel embedded />
